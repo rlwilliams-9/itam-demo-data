@@ -173,7 +173,7 @@ Tag filter per table: `instance_key` for installs (`source:itam-demo-data`), `co
 
 | Table | Manifest says | Instance says | Status |
 |---|---|---|---|
-| `cmdb_sam_sw_install` (tagged) | 86 | 97 | **Mismatch**: 11 more than the manifest. Not explained yet. Likely Oracle probe installs, which the manifest does not list as installs. Check before the next build |
+| `cmdb_sam_sw_install` (tagged) | 86 | 97 | **Explained (user confirmed 2026-11-16)**: the 11 extra are Oracle probe installs (scripts 75 to 122). The manifest's 86 covers the base build only. Oracle probe rows are not part of the demo dataset |
 | `alm_license` (tagged, all SAM builds) | 5 (base five products) | 24 | **Not comparable as written**: the manifest counts only the five base products. The 24 include Oracle, Windows Server, Okta and Adobe rows added later. Manifest needs a per-build breakdown |
 | `samp_sw_reclamation_rule` (`ITD` prefix) | 1 | 2 | **Mismatch**: the second is `ITD - Reclaim Oracle Database installs unused for 90 days`, which the manifest does not list |
 | `samp_sw_reclamation_candidate` (tagged) | 8 (`RCC0000001`-`8`) | 7 (`RCC0000001`-`7`) | **Mismatch**: `RCC0000008` is not found with the tag. Check whether it was deleted or re-tagged |
