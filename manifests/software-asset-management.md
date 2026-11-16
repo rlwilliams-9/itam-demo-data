@@ -1,6 +1,6 @@
 # SAM Dataset Manifest
 
-Instance release: Australia patch 5b (glide-australia-02-11-2026__patch5bw46-11-07-2026_11-11-2026_0042) | Plugin versions: sn_samp 1.0.0, sn_itam_samp 4.1.7, sn_sam_saas_int 17.6.0, sn_sam_workspace 11.0.18 (last read on patch 5a; NOT re-read on patch 5b) | Verified: 2026-11-16 counts re-read on patch 5b: **MISMATCH**, see "Count check 2026-11-16" below. Earlier: 2026-11-12 (Oracle section added, read-only counts; SAM counts not re-read); earlier: 2026-11-06 (read-only read-back, see "Read-back 2026-11-06"); earlier: 2026-11-02 (CMDB advisor tiles re-read, scripts 70 and 71 added; earlier: SaaS candidates run, `scripts/ui/sam-run-sso-job-ui.mjs`; scripts 61, 62 added; scripts 30-40 as of 2026-10-28; rlwap4 read-back 2026-10-29: 86 base installs, 86 `samp_sw_usage` rows, 0 `cmdb_sam_sw_usage` rows, 1 rule with 4 products, 21 candidates, reconciliation RR0001020, EOL request completed, change CHG0030001 Closed)
+Instance release: Australia patch 5b (glide-australia-02-11-2026__patch5bw46-11-07-2026_11-11-2026_0042) | Plugin versions: sn_samp 1.0.0, sn_itam_samp 4.1.7, sn_sam_saas_int 17.6.0, sn_sam_workspace 11.0.18 (last read on patch 5a; NOT re-read on patch 5b) | Verified: 2026-11-16 counts re-read on patch 5b: installs explained (Oracle probes), license, rule and candidate rows corrected; SAM product and usage counts not re-checked. See "Count check 2026-11-16" below. Earlier: 2026-11-12 (Oracle section added, read-only counts; SAM counts not re-read); earlier: 2026-11-06 (read-only read-back, see "Read-back 2026-11-06"); earlier: 2026-11-02 (CMDB advisor tiles re-read, scripts 70 and 71 added; earlier: SaaS candidates run, `scripts/ui/sam-run-sso-job-ui.mjs`; scripts 61, 62 added; scripts 30-40 as of 2026-10-28; rlwap4 read-back 2026-10-29: 86 base installs, 86 `samp_sw_usage` rows, 0 `cmdb_sam_sw_usage` rows, 1 rule with 4 products, 21 candidates, reconciliation RR0001020, EOL request completed, change CHG0030001 Closed)
 
 Target: rlwap4 (MCP `zboot`). Baseline before any build and how installs enter the platform: `reference/instance-notes/rlwap4_sam_baseline.md`. Tag convention: `reference/instance-notes/source_tag_convention.md`. Stage ladders: `reference/flows/SAM_stage_ladders.md`.
 
@@ -34,9 +34,9 @@ Status key as in the HAM manifest: **Built** = run and verify passed.
 | `cmdb_sam_sw_install` | 86 | Office Professional Plus 2021 x16 and Visio Professional 2021 x6 and Project Professional 2021 x4 on the 16 In-use, assigned `ITD-` computers (script 03); Acrobat Pro DC x40 and Photoshop 2025 x20 on 60 base-data Macs (asset tags in `scripts/lib/software-set.mjs`). Marker `instance_key` = `source:itam-demo-data` |
 | `cmdb_sam_sw_usage` | 0 | The 86 rows of script 35 were deleted by script 62 (2026-10-29): unused, reclamation reads `samp_sw_usage` |
 | `cmdb_software_product_model` | 5 | Microsoft Office, Microsoft Visio, Microsoft Project, Adobe Systems Acrobat, Adobe Systems Photoshop (created by the platform, tag in `description`) |
-| `alm_license` | 5 | Rights: Office 12, Visio 6, Project 5, Acrobat 30, Photoshop 25; metric Per Device; unit cost 439 / 589 / 619 / 239 / 263; vendors Microsoft and Adobe Systems; tag in `comments` |
-| `samp_sw_reclamation_rule` + `samp_m2m_rule_product` | 1 + 4 | `ITD - Reclaim installs unused for 90 days` (Installed Software, last used date, 90 days, notify user, 14 days before reclamation, group Software) covering Acrobat, Photoshop, Visio, Project |
-| `samp_sw_reclamation_candidate` | 8 ours + 13 platform | Ours (script 36): `RCC0000001`-`8` (Acrobat x4, Photoshop x3, Visio x1), tag in `description`; now 17 x1, 14 x1, 11 x6. Created by the platform job "SAM - Identifying New Reclamation Candidates" from the usage rows: 13 in state 11 (Acrobat 8, Photoshop 3, Visio 1, Project 1), justification Low Usage, no tag. Together they cover all 21 installs last used over 90 days ago, one candidate each |
+| `alm_license` | 24 tagged (base five, see the count check below) | Base five: Rights: Office 12, Visio 6, Project 5, Acrobat 30, Photoshop 25; metric Per Device; unit cost 439 / 589 / 619 / 239 / 263; vendors Microsoft and Adobe Systems; tag in `comments` |
+| `samp_sw_reclamation_rule` + `samp_m2m_rule_product` | 2 ours + 4 platform-made | Ours: `ITD - Reclaim installs unused for 90 days` (Installed Software, last used date, 90 days, notify user, 14 days before reclamation, group Software) covering Acrobat, Photoshop, Visio, Project (script 34). Also ours: `ITD - Reclaim Oracle Database installs unused for 90 days` (created 2026-11-06 with the Oracle reclamation probe; its product coverage is `UNVERIFIED`, because the m2m table returns 403 to this user). Platform-made: Slack, Smartsheet, DocuSign, Asana (created 2026-10-29 by the Okta SSO run) |
+| `samp_sw_reclamation_candidate` | 7 ours + 36 other | Ours (script 36): `RCC0000001`-`7` (Acrobat x4, Photoshop x3, Visio x1), tag in `description`. `RCC0000008` does not exist on the instance: the number was skipped, cause not known. States on 2026-11-16: 17 x1, 14 x1, 11 x5. The other candidates are platform-made and untagged: on-prem from the "SAM - Identifying New Reclamation Candidates" job, SaaS from the Okta SSO job (which keeps creating them, for example `RCC0000023`-`26` and `RCC0000044`), and Oracle from the probes (`RCC0000036`-`43`, probe output, not demo data). Not re-checked: whether the on-prem set still covers every install last used over 90 days ago |
 | `samp_sw_usage` | 86 | Written by the platform integration class from our installs (script 38); no tag field |
 | `samp_sw_eol_request` | 1 | `SEOLREQ00001001`, Office 2021, stage analysis; platform-made: 12 `samp_sw_eol_task`, 16 `samp_m2m_sw_eol_req_install` rows, flow context |
 
@@ -174,13 +174,22 @@ Tag filter per table: `instance_key` for installs (`source:itam-demo-data`), `co
 | Table | Manifest says | Instance says | Status |
 |---|---|---|---|
 | `cmdb_sam_sw_install` (tagged) | 86 | 97 | **Explained (user confirmed 2026-11-16)**: the 11 extra are Oracle probe installs (scripts 75 to 122). The manifest's 86 covers the base build only. Oracle probe rows are not part of the demo dataset |
-| `alm_license` (tagged, all SAM builds) | 5 (base five products) | 24 | **Not comparable as written**: the manifest counts only the five base products. The 24 include Oracle, Windows Server, Okta and Adobe rows added later. Manifest needs a per-build breakdown |
-| `samp_sw_reclamation_rule` (`ITD` prefix) | 1 | 2 | **Mismatch**: the second is `ITD - Reclaim Oracle Database installs unused for 90 days`, which the manifest does not list |
-| `samp_sw_reclamation_candidate` (tagged) | 8 (`RCC0000001`-`8`) | 7 (`RCC0000001`-`7`) | **Mismatch**: `RCC0000008` is not found with the tag. Check whether it was deleted or re-tagged |
+| `alm_license` (tagged, all SAM builds) | 5 (base five products) | 24 | **Explained**: breakdown below. The manifest's row above now shows 24 |
+| `samp_sw_reclamation_rule` (all rules) | 1 ours | 6 (2 ours, 4 platform-made) | **Corrected**: the second ours is the Oracle rule (2026-11-06). The four platform-made rules come from the Okta SSO run (2026-10-29) |
+| `samp_sw_reclamation_candidate` (tagged) | 8 (`RCC0000001`-`8`) | 7 (`RCC0000001`-`7`) | **Corrected**: the manifest was wrong. `RCC0000008` has never existed on the instance: the number was skipped, cause not known. The manifest now says 7 |
 | `cmdb_software_product_model` | 5 | not re-counted | Open |
 | `samp_sw_usage` | 86 | not re-counted | Open (no tag field) |
 
-Build scripts for SAM were not re-run. Counts above are a read, not a verify run.
+**`alm_license` breakdown (24 tagged, read 2026-11-16):**
+- Base five (script 57, through the UI): Office 12, Visio 6, Project 5, Acrobat 30, Photoshop 25 = **5**
+- Software Assurance records linked to base licenses (script 57): Visio 6, Project 5 = **2**
+- Windows Server Standard and Datacenter (scripts 43 and 57; the four rows are not traced one by one here) = **4**
+- Adobe user subscription (script 61): Acrobat 20 = **1**
+- Okta user subscriptions (script 67): Slack 10, Asana 5, Smartsheet 25, DocuSign 2 = **4**
+- Oracle licences from the probes (see the Oracle section; not traced line by line): Diagnostics Pack 10, Multitenant 10, Enterprise 12 and 250, Standard 4 and 50, Partitioning 10 = **7**
+- Oracle Java SE 500 (origin not traced to a script in this pass) = **1**
+
+Total 24. Build scripts for SAM were not re-run. Counts above are a read, not a verify run.
 
 ## Read-back 2026-11-06 (rlwap4, reads only, nothing written)
 
