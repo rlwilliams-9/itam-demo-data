@@ -17,7 +17,7 @@
 //   5 platform     reconciliation (scripts/ui/sam-run-reconciliation-ui.mjs) and PA jobs (scripts/60-sam-pa-jobs.server.js); never written here.
 //
 //   source <env with SN_INSTANCE_URL, SN_CLIENT_ID, SN_CLIENT_SECRET>
-//   node scripts/64-sam-okta-subscription-profile.mjs        dry run: reads only, prints the plan and the current state
+//   node scripts/64-sam-okta-subscription-profile.mjs        default: reads only, prints the plan and the current state
 // Live mode is intentionally not implemented until steps 2 and 4 are observed (see UNRESOLVED). DRY_RUN stays on.
 
 import { DRY_RUN, counts, query, confirmInstance, sourceTag, printSummary } from './lib/servicenow.mjs';

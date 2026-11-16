@@ -5,7 +5,7 @@
 // Okta - Download Group Memberships. The applications job already ran on publish (profile published 2026-10-29 21:36, 13 apps pulled).
 // RESULT 2026-10-29: gs.executeNow() fails for these job classes (directory_sysauto_script): "NullPointerException ... GlideJob.isUpgradeSafe() ...
 // fJob is null". It was not needed: publishing the profile had already run all three jobs at 21:37 (directory_job_log completed; directory_user 9,
-// directory_group 6, m2m_directory_group_user 17). Keep this script as the dry-run lister; to re-run a job use the job record's Execute Now button.
+// directory_group 6, m2m_directory_group_user 17). Keep this script as the lister (it writes nothing); to re-run a job use the job record's Execute Now button.
 // Not run here: "SAM - SSO Okta update connected applications" (needs apps in status connected).
 // Background script via MCP SN-Execute-Background-Script. Output: syslog, messageSTARTSWITHOKTAJOB.
 // DRY_RUN defaults to true (lists the jobs and their active state). Re-running is safe (the jobs upsert by external_id).

@@ -4,7 +4,7 @@
 // Flow: company = reference data a user would create (REST insert, tagged in notes); model = record form via scripts/ui/sam-create-software-model-ui.mjs
 // (the form's rules fill the rest); the script then tags the model's description (the form route leaves it empty).
 //   source <env>; export PLAYWRIGHT_MODULE_DIR=<node_modules with playwright>; PW_CDP=http://localhost:9222
-//   node scripts/65-sam-okta-software-model.mjs                         dry run
+//   node scripts/65-sam-okta-software-model.mjs  default: prints the plan, writes nothing
 //   DRY_RUN=0 ITAM_TARGET_HOST=<host> node scripts/65-sam-okta-software-model.mjs
 // Idempotent: company by name, model by product. Verify: model exists, product/manufacturer correct, appears with subscription condition data.
 import { spawnSync } from 'node:child_process';

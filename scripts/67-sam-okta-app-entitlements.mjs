@@ -7,7 +7,7 @@
 // Rights are chosen against the Okta assignments (Slack 8 users, Asana 4, DocuSign 2-3, Smartsheet 2) to give a small, readable compliance story.
 //
 //   source <env with SN_INSTANCE_URL, SN_CLIENT_ID, SN_CLIENT_SECRET>; export PLAYWRIGHT_MODULE_DIR=<node_modules with playwright>
-//   PW_CDP=http://localhost:9222   node scripts/67-sam-okta-app-entitlements.mjs      dry run: prints the plan
+//   PW_CDP=http://localhost:9222   node scripts/67-sam-okta-app-entitlements.mjs      default: prints the plan, writes nothing
 //   DRY_RUN=0 ITAM_TARGET_HOST=<host> PW_CDP=... node scripts/67-sam-okta-app-entitlements.mjs
 // Idempotent: a license is found by model + metric + source tag; existing ones are skipped. Dates are relative to the run (-30 / +335 days).
 

@@ -26,7 +26,7 @@ async function build() {
     const label = `${a.ci_name} (${a.asset_tag})`;
     const asset = assets.get(a.serial_number);
     if (!asset) {
-      // A dry run before 02 has been run for real cannot see the assets; that is expected, not a failure.
+      // Before 02 has been run for real, this cannot see the assets; that is expected, not a failure.
       if (DRY_RUN) { counts.skipped++; console.log(`SKIP    ${label}: asset not built yet (run 02 first)`); }
       else { counts.failed++; console.log(`FAIL    ${label}: tagged asset ${a.serial_number} not found (run 02 first)`); }
       continue;

@@ -163,7 +163,7 @@ Real flow, in order: Okta sandbox org `integrator-7469313` (groups, 8 users, app
 
 **Trap: order of events.** Connect ran before script 68 wrote `last_activity`, so all rows read not-stale and no candidate was made. Dates written after Connect are not picked up until the app is reconnected.
 
-**How to re-run (real flow).** The job "SAM - SSO Okta update connected applications" (`sam_sso_sysauto_script`, active after publish, daily 07:13 UTC) reconnects every connected app of the profile (`updateConnectedApplications` -> `connectApp`) and then starts the SAM daily PA job. Run it now with the form's **Execute Now** button: `scripts/ui/sam-run-sso-job-ui.mjs` (dry run by default; polls `sam_sso_job_log`). Run 2026-10-29 22:22 UTC: log `completed`; 4 rows `stale_license` true; 4 candidates, all state 11, justification low_usage:
+**How to re-run (real flow).** The job "SAM - SSO Okta update connected applications" (`sam_sso_sysauto_script`, active after publish, daily 07:13 UTC) reconnects every connected app of the profile (`updateConnectedApplications` -> `connectApp`) and then starts the SAM daily PA job. Run it now with the form's **Execute Now** button: `scripts/ui/sam-run-sso-job-ui.mjs` (read-only by default; polls `sam_sso_job_log`). Run 2026-10-29 22:22 UTC: log `completed`; 4 rows `stale_license` true; 4 candidates, all state 11, justification low_usage:
 
 | Candidate | App | Idle user | Idle days | Potential savings |
 |---|---|---|---|---|

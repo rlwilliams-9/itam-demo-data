@@ -70,7 +70,7 @@ export function update(table, sysId, fields) {
   return api('PATCH', `/api/now/table/${table}/${sysId}`, fields);
 }
 
-// Deletes one record. Same dry-run backstop; callers must have the user's confirmation for deletes (CLAUDE.md).
+// Deletes one record. Same guard; callers must have the user's confirmation for deletes (CLAUDE.md).
 export function remove(table, sysId) {
   if (DRY_RUN) throw new Error('remove() called during DRY_RUN');
   return api('DELETE', `/api/now/table/${table}/${sysId}`);
@@ -98,7 +98,7 @@ export function printSummary(verifyResult) {
   console.log(`Verify: ${verifyResult}`);
 }
 
-// Writes to a non-Table API (for example the IRE REST API). Same dry-run backstop; returns the raw `result`.
+// Writes to a non-Table API (for example the IRE REST API). Same guard; returns the raw `result`.
 export function post(path, body) {
   if (DRY_RUN) throw new Error('post() called during DRY_RUN');
   return api('POST', path, body);

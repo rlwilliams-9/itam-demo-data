@@ -6,7 +6,7 @@
 //   sys_updated_on and other platform-computed fields, the install records, the CI class (no reclass here), the `comments` source tag.
 // Values: reference/tables/CMDB_Server_Reference_Profiles.md (profiles A, D, V1, V3).
 // Fill-only: a field that already has a value is left alone, with one exception: discovery_source on the four R760 CIs reads
-// SNAssetManagement (set by the HAM asset-to-CI path) and is changed to ServiceNow; the dry run prints each such change.
+// SNAssetManagement (set by the HAM asset-to-CI path) and is changed to ServiceNow; the default run prints each such change.
 // Run order: after 03 and 41. Idempotent: a re-run finds nothing to fill.
 //
 // Real flow: Discovery would write these through the IRE; there is no Discovery and no UI action for it here, so the REST update below is the stand-in
@@ -58,7 +58,7 @@ async function build() {
 }
 
 // Read-only. Every target CI that exists and is tagged must have every field in its profile filled (existing values are kept, so the value itself is not compared) and discovery_source = ServiceNow.
-// In a dry run nothing is written, so verify is expected to report the gaps the run would fill.
+// Without DRY_RUN=0 nothing is written, so verify is expected to report the gaps the run would fill.
 // Informational: model socket_count against the CI's cpu_count (the model field is manual, so a gap is reported, not fixed here).
 async function verify() {
   let bad = 0; let checked = 0;
