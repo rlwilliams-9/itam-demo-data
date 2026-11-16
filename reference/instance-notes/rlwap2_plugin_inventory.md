@@ -2,6 +2,8 @@
 
 Instance release: Australia patch 5 (glide-australia-02-11-2026__patch5w42-10-09-2026_10-13-2026_1247) | Plugin versions: as listed | Verified: 2026-10-21
 
+> **Release not re-checked (2026-11-16):** this doc is stamped against rlwap2, a reference-only instance. Its current release was not read. Treat as possibly stale.
+
 Instance: `rlwap2.service-now.com` (Australia Patch 2 DemoHub). Source: `sys_scope` and `v_plugin`.
 
 ## Hardware (HAM)

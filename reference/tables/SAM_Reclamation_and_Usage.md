@@ -1,5 +1,7 @@
 Instance release: Australia patch 5a (glide-australia-02-11-2026__patch5aw42-10-08-2026_10-13-2026_1247) | Plugin versions: sn_samp 1.0.0, sn_itam_samp 4.1.7, sn_sam_saas_int 17.6.0, sn_sam_workspace 11.0.18, sn_now_assist_sam 10.4.0 | Verified: 2026-10-28 (rlwap4, read-only plus on-demand platform job classes); 2026-10-29 (mandatory flags, field comparison)
 
+> **Possibly stale (checked 2026-11-16):** rlwap4 now reports Australia patch 5b. This doc was verified on patch 5a. Re-verify before relying on it.
+
 # SAM Reclamation (Removal Candidates), Usage and Optimization Inputs
 
 Scope: how a removal candidate comes to exist, what it needs, what each state means and what drives it, how potential savings is computed, and the usage feed. Flow internals (approvals, subflows) are in `reference/flows/SAM_flows.md`; the walked ladder is in `reference/flows/SAM_stage_ladders.md`. Public docs read: `c_SAMOptimization`, `reclaiming-software-sam`, `sw-reclamation-rules`, `t_AddAReclamationRule`, `t_AddAReclCandidate`, `view-sw-usage-workspace`, `sccm-software-usage`. Field lists are from `sys_dictionary` on rlwap4 (own fields only; `task` fields are inherited by the candidate).

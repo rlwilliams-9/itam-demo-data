@@ -2,6 +2,8 @@
 
 Instance release: Australia patch 5 (glide-australia-02-11-2026__patch5w42-10-09-2026_10-13-2026_1247) | Plugin versions: sn_eam 10.0.0, sn_eam_now_assist 1.0.1 | Verified: 2026-10-22 (rlwap2)
 
+> **Release not re-checked (2026-11-16):** this doc is stamped against rlwap2, a reference-only instance. Its current release was not read. Treat as possibly stale.
+
 ## How to read this
 
 - Everything here was read from rlwap2 with read-only queries on 2026-10-22: flow structure tables (`sys_hub_trigger_instance`, `sys_hub_action_instance`, `sys_hub_flow_logic` and their `_v2` twins), business rules, script includes, UI actions, catalog items, `sys_decision`, `sn_aia_*`, and `sys_flow_context`.

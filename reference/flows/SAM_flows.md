@@ -2,6 +2,8 @@
 
 Instance release: Australia patch 5a (glide-australia-02-11-2026__patch5aw42-10-08-2026_10-13-2026_1247) | Plugin versions: sn_itam_samp 4.1.7, sn_samp 1.0.0, sn_sam_playbook 7.0.1 | Verified: 2026-10-29 (rlwap4: every table and view cited here exists; content first read on rlwap2 patch 5 / sn_itam_samp 4.1.5 on 2026-10-22; run results 2026-10-27)
 
+> **Possibly stale (checked 2026-11-16):** rlwap4 now reports Australia patch 5b. This doc was verified on patch 5a. Re-verify before relying on it.
+
 ## How to read this
 
 - Everything here was read from rlwap2 (read-only queries): flow definition tables (`sys_hub_flow`, `sys_hub_trigger_instance_v2`, `sys_hub_action_instance_v2`, `sys_hub_flow_logic_instance_v2`, `sys_hub_sub_flow_instance_v2`), custom action step scripts (`sys_hub_step_instance` + `sys_variable_value`), business rules (`sys_script`), script includes (`SampEOLUtil`, `SAMPReclamationUtil`, `ReclamationCandidateAPI`, `UpdateReclamationCandidates`), `sys_choice`, `sysevent_email_action`, `sys_properties` and `sys_flow_context`.

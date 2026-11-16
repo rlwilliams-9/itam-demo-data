@@ -1,5 +1,7 @@
 Instance release: Australia patch 5a (glide-australia-02-11-2026__patch5aw42-10-08-2026_10-13-2026_1247) | Plugin versions: sn_sam_workspace 11.0.18, sn_itam_samp / sn_samp_ibm_lic (versions not read) | Verified: 2026-11-03 (rlwap4 read-only: calculator source read over REST, live `cmdb_ci_server` and processor-map data)
 
+> **Possibly stale (checked 2026-11-16):** rlwap4 now reports Australia patch 5b. This doc was verified on patch 5a. Re-verify before relying on it.
+
 # Server CI data required by each SAM calculation
 
 Purpose: for each licence calculation, which server CI fields it reads, how it uses them, which server types can feed it, and what breaks when a field is empty. Use with `CMDB_Server_Reference_Profiles.md` (the mock values per profile) and the `SAM_Publisher_Packs_*` docs (the product rules).

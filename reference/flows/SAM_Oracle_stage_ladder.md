@@ -2,6 +2,8 @@
 
 Instance release: Australia patch 5a (glide-australia-02-11-2026__patch5aw42-10-08-2026_10-13-2026_1247) | Plugin versions: com.snc.samp.oracle Active, sn_itam_samp 4.1.7 | Verified: 2026-11-12 (rlwap4, rung E probes builds `sam-oracle-probe-2026.11.12.5` (VMware duplicate check, Multitenant GLAS feature input, hard partitioning two GLAS inputs) and `.6` (cloud BYOL to the install step), see "Rung E probes"; Probe F complete: Standard NUP seeded from DBA user CIs and a device allocation, build `sam-oracle-probe-2026.11.12.2`, script 105 verify PASS; E2b/E2c `rights_needed` re-read at host, vcenter and restored cluster, build `sam-oracle-probe-2026.11.12.1`; earlier probes 2026-11-11 (rlwap4, probes D-DIAG (script `103`, build `sam-oracle-probe-2026.11.10.3`) and OPT-2 (script `104`, build `sam-oracle-probe-2026.11.10.4`),  probes A to H, A9, A9b, A9c, A9d, A9e, I, I4, options D1 to D5 and multitenant E1, E1e, E2, E2 VMware V10 to V12 (manual install, script `scripts/101`, build `sam-oracle-probe-2026.11.10.1`), E2b/E2c reconlevel host and vcenter (script `scripts/102`, build `sam-oracle-probe-2026.11.10.2`), scripts `scripts/75` to `102`)
 
+> **Possibly stale (checked 2026-11-16):** rlwap4 now reports Australia patch 5b. This doc was verified on patch 5a. Re-verify before relying on it.
+
 Purpose: how to get Oracle Database data on the platform into a given state, rung by rung, so a demo build can stop at the stage a story needs. Pack-level rules (metrics, options, partitioning, multitenant, tables): `reference/tables/SAM_Publisher_Packs_Oracle.md`. Host CI field needs: `reference/tables/SAM_Server_CI_Data_Requirements.md`. `UNVERIFIED` = not yet run.
 
 ## Prerequisites (verified on rlwap4)

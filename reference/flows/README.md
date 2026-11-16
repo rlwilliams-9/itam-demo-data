@@ -2,6 +2,8 @@
 
 Instance release: Australia patch 5 (glide-australia-02-11-2026__patch5w42-10-09-2026_10-13-2026_1247) | Plugin versions: sn_hamp 15.0.0, sn_itam_common 15.0.0, sn_itam_aia 4.1.0, sn_eam 10.0.0, sn_eam_now_assist 1.0.1, sn_itam_samp 4.1.5, sn_samp 1.0.0, sn_sam_playbook 7.0.1 | Verified: 2026-10-22 (rlwap2)
 
+> **Release not re-checked (2026-11-16):** this doc is stamped against rlwap2, a reference-only instance. Its current release was not read. Treat as possibly stale.
+
 How Flow Designer flows start and what they produce for HAM, SAM, EAM and the shared ITAM Common layer. Table structure is in `../tables/`, scheduled jobs in `../instance-notes/`; this folder covers event-driven behaviour only.
 
 Why a separate folder: flows are product behaviour (start condition, steps, outcome), which fits neither table docs (structure), relationship docs (links) nor instance notes (quirks and job inventories). One doc per product, same prefix convention as `../tables/`.

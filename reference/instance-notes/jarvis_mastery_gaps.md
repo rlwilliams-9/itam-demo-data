@@ -2,6 +2,8 @@
 
 Instance release: Australia (JARVIS mastery set `australia/09-enterprise-asset-mgmt`, doc-derived; release string of rlwap4 not re-read this session, see `rlwap4_plugin_inventory.md`) | Plugin versions: see "Checked on rlwap4" | Verified: partly. Section "Checked on rlwap4" was read from rlwap4 on 2026-10-26; the rest of the note is still `UNVERIFIED`
 
+> **Possibly stale (checked 2026-11-16):** this stamp does not name a patch. Treat as possibly stale until re-verified.
+
 ## Checked on rlwap4 (2026-10-26, read-only)
 
 Read through the `zboot` MCP instance (confirmed `https://rlwap4.service-now.com` before reading). Queried `sys_user_role`, `sys_properties`, `sys_dictionary`, `sys_db_object`, `sys_scope`, `cmdb_health_config`. No writes.

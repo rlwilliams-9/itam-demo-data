@@ -2,6 +2,8 @@
 
 Instance release: Australia patch 5 (glide-australia-02-11-2026__patch5w42-10-09-2026_10-13-2026_1247) | Plugin versions: see `reference/instance-notes/rlwap2_plugin_inventory.md` | Verified: 2026-10-22 (rlwap2; the docs listed as 2026-10-22 below were built from `sys_db_object` and `sys_dictionary` reads, sample rows and read-only counts)
 
+> **Release not re-checked (2026-11-16):** this doc is stamped against rlwap2, a reference-only instance. Its current release was not read. Treat as possibly stale.
+
 ## Layout
 
 Table docs are split by product, plus one shared ITAM Common doc. `rlwap2_Table_Schema_Reference.md` stays as the cross-domain overview and table inventory; the product docs link to it instead of copying it.

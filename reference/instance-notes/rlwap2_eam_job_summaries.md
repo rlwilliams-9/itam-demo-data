@@ -2,6 +2,8 @@
 
 Instance release: Australia patch 5 (glide-australia-02-11-2026__patch5w42-10-09-2026_10-13-2026_1247) | Plugin versions: sn_eam 10.0.0, sn_ent 2.16.0 | Verified: 2026-10-22
 
+> **Release not re-checked (2026-11-16):** this doc is stamped against rlwap2, a reference-only instance. Its current release was not read. Treat as possibly stale.
+
 Source: read-only `sysauto` / `sysauto_script` / `cds_client_schedule` queries on rlwap2, 2026-10-22, filtered by scope (`sn_eam*`, `sn_ent*`, `sn_ai_eam_adv`) and by name. The `script` field of every `sn_eam` scripted job was read. Script includes read in full: `EAMRefreshEligibityCalculator`, `EAMUpdateModelRiskToAssetJob`, `EAMLoanerOrderAssetAllocations`, `EAMDemoData`, `EAMContentAPI`, `EnterpriseModelLifecycleAPI`, `EAMLicensingUtils`. `EAMEnterpriseNormalization` returned an empty script (likely protected), so its logic is inferred from run logs. Run history from `asset_job_log` (2026-08-07 to 2026-10-22). Flows, business rules and Now Assist content were surveyed by scope. Collection method quirks: see `rlwap2_population_state.md`.
 
 ## Scope findings

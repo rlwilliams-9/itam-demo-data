@@ -2,6 +2,8 @@
 
 Instance release: Australia patch 5a (glide-australia-02-11-2026__patch5aw42-10-08-2026_10-13-2026_1247) | Plugin versions: sn_itam_samp 4.1.7, sn_itam_common 15.1.4 | Verified: 2026-10-29 (rlwap4; field names, reference targets and mandatory flags compared for all 171 rows; types and descriptions not re-checked)
 
+> **Possibly stale (checked 2026-11-16):** rlwap4 now reports Australia patch 5b. This doc was verified on patch 5a. Re-verify before relying on it.
+
 **Source:** field table generated May 2026 from an Australia Patch 1 schema dump, then spot-checked against rlwap2.  
 **Verified 2026-10-29 on rlwap4:** every column row below was compared with `sys_dictionary` for `alm_license` and `alm_asset` (name, reference target, mandatory flag). 156 of 171 match; 15 are **not in the rlwap4 dictionary** (listed under "Not on rlwap4" at the end) and no reference or mandatory flag differs. The 7 mandatory fields hold (`purchased_rights`, `product_type`, `license_metric`, `software_model` on `alm_license`; `model_category`, `model`, `quantity` on `alm_asset`). One own field is not in this doc: `ai_automation_type` (string). Types, descriptions and the "Common values" lists were not re-checked, so those stay as first written.  
 **Earlier check, 2026-10-22 on rlwap2:** the 7 mandatory fields; type, reference target and mandatory flag for 11 fields (`software_model`, `purchased_rights`, `product_type`, `license_metric`, `metric_group`, `publisher_part_number`, `rights`, `unlimited_license`, `maintenance`, `license_duration`, `agreement_type`); the two `u_` fields and which table each sits on. **Description text and types were UNVERIFIED against patch 5 and still are.**  

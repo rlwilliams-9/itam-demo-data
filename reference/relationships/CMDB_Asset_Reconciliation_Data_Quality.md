@@ -1,5 +1,7 @@
 # CMDB ↔ Asset Reconciliation: Known Demo/Lab Data Quality Issue
 
+Instance release: UNRECORDED (no stamp when written; a lab instance, not rlwap2 or rlwap4) | Plugin versions: UNRECORDED | Verified: 2026-09-22 (discovery date, per the doc body; not re-checked). Treat as possibly stale.
+
 **Discovered:** 2026-09-22, on the Lab Models instance (`row-sep-9680-0002`)
 **Applies to:** Any "CIs without an asset record" / "assets without a CI" / HAM reconciliation
 ask on a lab or demo instance. The issue is **bidirectional** — CI→asset dangling references

@@ -1,5 +1,7 @@
 Instance release: Australia patch 5a (glide-australia-02-11-2026__patch5aw42-10-08-2026_10-13-2026_1247) | Plugin versions: sn_samp 1.0.0, sn_itam_samp 4.1.7, sn_sam_workspace 11.0.18 | Verified: 2026-11-06 (live reads on rlwap4); mechanics carried from `../tables/SAM_Normalization_and_Software_Models.md` (2026-10-28)
 
+> **Possibly stale (checked 2026-11-16):** rlwap4 now reports Australia patch 5b. This doc was verified on patch 5a. Re-verify before relying on it.
+
 # SAM: from discovered install to software model
 
 How a raw discovered install becomes a normalized discovery model, and how that discovery model is then mapped to a customer software model. Read this to answer "why did this install not land on a software model?" and "what must I create so a demo product shows up in reconciliation?". Field lists are in `../tables/SAM_Normalization_and_Software_Models.md`, `../tables/SAM_Discovery_Sources_and_Installs.md` and `../tables/SAM_Content_Library.md`; this page is the join between them.

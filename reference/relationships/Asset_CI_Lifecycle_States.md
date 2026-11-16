@@ -2,6 +2,8 @@
 
 Instance release: Australia patch 5a (glide-australia-02-11-2026__patch5aw42-10-08-2026_10-13-2026_1247) | Plugin versions: sn_hamp 15.2.0, sn_itam_common 15.1.4 | Verified: 2026-10-22 (rlwap4)
 
+> **Possibly stale (checked 2026-11-16):** rlwap4 now reports Australia patch 5b. This doc was verified on patch 5a. Re-verify before relying on it.
+
 How asset state and substate (`alm_asset`) relate to CI status fields (`cmdb_ci`, `cmdb_ci_hardware`), what the out-of-box mapping tables do, and where the CSDM life-cycle layer sits. Instance facts were read from `sys_choice`, `alm_asset_ci_state_mapping` (52 rows), `alm_hardware_state_mapping` (64 rows), `sys_properties` and row counts on rlwap4. Documented behaviour comes from the ServiceNow docs repo, `australia` branch (sources at the end); where the docs were not checked against the instance it is marked `UNVERIFIED`.
 
 Related: `../tables/HAM_alm_hardware_Table_Reference.md`, `CMDB_Asset_Reconciliation_Data_Quality.md`, `../instance-notes/rlwap4_ham_baseline.md`.

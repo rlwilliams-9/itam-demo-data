@@ -1,5 +1,7 @@
 Instance release: Australia patch 5a (glide-australia-02-11-2026__patch5aw42-10-08-2026_10-13-2026_1247) | Plugin versions: sn_samp 1.0.0, sn_itam_samp 4.1.7, sn_itam_contlookup 4.1.1, sn_samp_adobe/citrix/ibm/sap/vmware 1.0.0 | Verified: 2026-10-28
 
+> **Possibly stale (checked 2026-11-16):** rlwap4 now reports Australia patch 5b. This doc was verified on patch 5a. Re-verify before relying on it.
+
 # SAM Content Service, content updates and publisher packs (concept)
 
 Extends `SAM_Content_Library.md` (table-level detail, written on rlwap2). Sources: c_SAMContentService, sam-content-updates, content-job-progress, content-search-portal, manage-sam-software-library, sam-publisher-packs, opt-in / spend-detection content service docs; rlwap4 reads 2026-10-28.

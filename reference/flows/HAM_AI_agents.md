@@ -2,6 +2,8 @@
 
 Instance release: Australia patch 5a (glide-australia-02-11-2026__patch5aw42-10-08-2026_10-13-2026_1247) | Plugin versions: sn_hamp 15.2.0, sn_itam_common 15.1.4, sn_itam_aia 4.1.0, sn_now_assist_ham (version not read) | Verified: 2026-10-27 (rlwap4; configuration read in full, two live runs of the repair use case)
 
+> **Possibly stale (checked 2026-11-16):** rlwap4 now reports Australia patch 5b. This doc was verified on patch 5a. Re-verify before relying on it.
+
 ## How to read this
 
 - **Configuration** (use cases, teams, agents, tools, triggers, instructions) was read from rlwap4 tables `sn_aia_*`. Instructions and tool scripts are quoted in substance, not copied.

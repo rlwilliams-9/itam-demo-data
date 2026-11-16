@@ -2,6 +2,8 @@
 
 Instance release: Australia patch 5a | Plugin versions: sn_samp 1.0.0, sn_itam_samp 4.1.7, sn_sam_saas_int 17.6.0, sn_sam_workspace 11.0.18 | Verified: 2026-11-06 (source: ServiceNowDocs `australia` branch, `markdown/it-asset-management/software-asset-management/`, 473 pages, flat folder)
 
+> **Possibly stale (checked 2026-11-16):** rlwap4 now reports Australia patch 5b. This doc was verified on patch 5a. Re-verify before relying on it.
+
 Purpose: show how close this repo is to covering every SAM capability, workflow and integration in the product documentation, and which pages still need a finding, a recipe or demo data.
 
 ## Method and limits

@@ -1,5 +1,7 @@
 Instance release: Australia patch 5a (glide-australia-02-11-2026__patch5aw42-10-08-2026_10-13-2026_1247) | Plugin versions: sn_samp 1.0.0, sn_itam_samp 4.1.7, sn_sam_saas_int 17.6.0, sn_sam_workspace 11.0.18 | Verified: 2026-10-28
 
+> **Possibly stale (checked 2026-11-16):** rlwap4 now reports Australia patch 5b. This doc was verified on patch 5a. Re-verify before relying on it.
+
 # SAM license metrics: how each type consumes installs, users and devices
 
 Cluster B. Extends `SAM_License_Metrics.md` (rlwap2 snapshot). rlwap4 reads: `samp_sw_license_metric` 172 rows, `samp_sw_metric_group` 13, `samp_license_metric_config` 14, `samp_sw_metric_attribute` 6, `samp_sw_resource_value` 0, `samp_concurrent_license_consumption` 0, `samp_consumption_rule` 0. Behaviour descriptions come from the Australia docs (c_SAMLicenseMetrics, sw-metric-attributes, explanation-rights-post-recon, concurrent-licenses, add-custom-license-metric, create-resource-value-record) except where marked VERIFIED (observed on rlwap4 reconciliation).

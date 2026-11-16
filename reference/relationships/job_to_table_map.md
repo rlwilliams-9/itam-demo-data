@@ -2,6 +2,8 @@
 
 Instance release: Australia patch 5a (glide-australia-02-11-2026__patch5aw42-10-08-2026_10-13-2026_1247) | Plugin versions: sn_hamp 15.2.0, sn_itam_common 15.1.4, sn_itam_samp 4.1.7, sn_samp 1.0.0, sn_sam_saas_int 17.6.0 | Verified: SAM tables 2026-10-29 (rlwap4: table names checked in sys_db_object); job-to-table rows themselves first read on rlwap2 patch 5 on 2026-10-22 and not re-read on rlwap4
 
+> **Possibly stale (checked 2026-11-16):** rlwap4 now reports Australia patch 5b. This doc was verified on patch 5a. Re-verify before relying on it.
+
 Which scheduled jobs read or write which tables. Use it to decide what a demo build has to create itself and what a job will fill in afterwards. Full job descriptions are in `reference/instance-notes/rlwap2_{ham,itam_common,sam}_job_summaries.md`.
 
 **Verified** means the table name appears in the job script or in a script include that was read. **Inferred** means taken from the job name or from populated table names; confirm before relying on it.

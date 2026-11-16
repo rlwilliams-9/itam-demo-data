@@ -2,6 +2,8 @@
 
 Instance release: Australia patch 5 (glide-australia-02-11-2026__patch5w42-10-09-2026_10-13-2026_1247) | Plugin versions: sn_hamp 15.0.0, sn_hwnorm 1.0.0 | Verified: 2026-10-21
 
+> **Release not re-checked (2026-11-16):** this doc is stamped against rlwap2, a reference-only instance. Its current release was not read. Treat as possibly stale.
+
 Scope: the 22 jobs in `sn_hamp`. Source: the `script` field of each `sysauto_script` record and the script includes it calls (`sys_script_include`, scope `sn_hamp`). Job list and schedule types are in `rlwap2_scheduled_jobs.md`.
 
 **Confidence:** a statement here comes from code that was read, unless marked `UNVERIFIED`. `HAMLicensingUtility` and `HAMConstants` are protected (no script returned through the API), so everything that depends on them is marked `UNVERIFIED`. Table names inside a method are listed only where they appear in the source.

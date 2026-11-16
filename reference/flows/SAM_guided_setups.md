@@ -2,6 +2,8 @@
 
 Instance release: Australia patch 5a (glide-australia-02-11-2026__patch5aw42-10-08-2026_10-13-2026_1247) | Plugin versions: sn_hamp 15.2.0, sn_itam_common 15.1.4; SAM plugin versions not re-read for this doc (`UNVERIFIED`) | Verified: 2026-10-29 (rlwap4, read-only walk in the UI)
 
+> **Possibly stale (checked 2026-11-16):** rlwap4 now reports Australia patch 5b. This doc was verified on patch 5a. Re-verify before relying on it.
+
 How the SAM guided setups are found, how they are built, and what each task of the Microsoft Windows Server setup tells a SAM admin to do. Walked on rlwap4 with Playwright on a user-signed-in browser (`reference/instance-notes/rlwap4_browser_validation.md`). Nothing was completed, skipped or created; see "Side effects of reading".
 
 This is not the "Guided experiences (sn_sam_playbook)" family in `SAM_flows.md`; those are playbooks inside the workspace. The setups here are the Adoption Services guided setups.

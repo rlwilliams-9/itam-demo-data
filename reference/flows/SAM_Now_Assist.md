@@ -2,6 +2,8 @@
 
 Instance release: Australia patch 5a (glide-australia-02-11-2026__patch5aw42-10-08-2026_10-13-2026_1247) | Plugin versions: sn_now_assist_sam 10.4.0, sn_sam_workspace 11.0.18, sn_samp 1.0.0, sn_itam_samp 4.1.7, sn_aia 8.3.4, sn_itam_aia 4.7.0, now_assist_core 29.5.11, sn_ai_sam_advanced 2.4.3, sn_ai_sam_prime 2.4.2 | Verified: 2026-10-28 (rlwap4; read-only)
 
+> **Possibly stale (checked 2026-11-16):** rlwap4 now reports Australia patch 5b. This doc was verified on patch 5a. Re-verify before relying on it.
+
 ## How to read this
 
 - Sources: the public Australia SAM docs (named in each section) and read-only queries on rlwap4 (`sn_aia_*`, `sn_nowassist_skill_config*`, `sys_one_extend_capability`, `sys_now_assist_deployment`, `sys_scope`), plus the Software Asset Workspace in a signed-in browser. Tool scripts quoted in substance, not copied.

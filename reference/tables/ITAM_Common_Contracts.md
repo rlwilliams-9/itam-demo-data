@@ -2,6 +2,8 @@
 
 Instance release: Australia patch 5a (glide-australia-02-11-2026__patch5aw42-10-08-2026_10-13-2026_1247) | Plugin versions: sn_hamp 15.2.0, sn_itam_common 15.1.4, sn_eam 10.0.0 | Verified: 2026-10-27 (rlwap4)
 
+> **Possibly stale (checked 2026-11-16):** rlwap4 now reports Australia patch 5b. This doc was verified on patch 5a. Re-verify before relying on it.
+
 Contracts are shared by HAM, SAM and EAM, so they live in the ITAM Common layer. Cost side (rate cards, expense lines, TCO) is in `ITAM_Common_Rate_Cards_and_Expenses.md`; how the pieces connect is in `../relationships/Contract_Asset_Cost_Chain.md`; approval and daily processing are in `../flows/ITAM_Common_flows.md`; instance quirks and findings are in `../instance-notes/rlwap4_contract_notes.md`.
 
 Source: `sys_db_object`, `sys_dictionary`, `sys_choice`, `sys_security_acl`, business rules and script includes read on rlwap4, row counts from the Stats API on 2026-10-27, and the live builds of scripts 08 and 09. Anything not read is marked `UNVERIFIED`.

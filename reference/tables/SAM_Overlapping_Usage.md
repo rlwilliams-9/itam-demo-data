@@ -2,6 +2,8 @@
 
 Instance release: Australia patch 5a | Plugin versions: sn_sam_saas_int 17.6.0, sn_samp 1.0.0 | Verified: 2026-11-06 (rlwap4: read-only REST, one real Okta sign-in plus the SSO job and a reconciliation run in the UI, and a screenshot of the live page supplied by the user)
 
+> **Possibly stale (checked 2026-11-16):** rlwap4 now reports Australia patch 5b. This doc was verified on patch 5a. Re-verify before relying on it.
+
 Scope: analysis only. No data was built. Corrects the earlier note that the overlap tables were missing: `sam_sw_overlap_*` do not exist on rlwap4, but the page does not use them.
 
 ## What the page is

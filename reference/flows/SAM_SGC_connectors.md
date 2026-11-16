@@ -1,5 +1,7 @@
 Instance release: Australia patch 5a | Plugin versions: sn_sccm_integrate 3.9.0, sn_tanium_integ 1.10.2, sn_tanium_endpoint 1.1.1, sn_tanium_atlas 1.0.0, sn_sgc_central 2.6.0 | Verified: 2026-10-28 (rlwap4; SCCM run live, Tanium read-only)
 
+> **Possibly stale (checked 2026-11-16):** rlwap4 now reports Australia patch 5b. This doc was verified on patch 5a. Re-verify before relying on it.
+
 # Service Graph Connectors that feed SAM installs (SCCM, Tanium)
 
 Installed on rlwap4 on 2026-10-28. Okta Spoke 4.8.3 and Entra ID Spoke 4.8.2 are installed but were not examined here.

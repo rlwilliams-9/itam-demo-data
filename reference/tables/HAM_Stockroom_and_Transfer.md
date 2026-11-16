@@ -1,5 +1,7 @@
 Instance release: Australia patch 5a (glide-australia-02-11-2026__patch5aw42-10-08-2026_10-13-2026_1247) | Plugin versions: sn_hamp 15.2.0, sn_itam_common 15.1.4 | Verified: 2026-10-27 (rlwap4: stockroom, rule, order, shipment and audit behaviour; field lists for the older tables were read on rlwap2 on 2026-10-22 and spot-checked here)
 
+> **Possibly stale (checked 2026-11-16):** rlwap4 now reports Australia patch 5b. This doc was verified on patch 5a. Re-verify before relying on it.
+
 # HAM Stockroom and Transfer Tables
 
 Key fields only. Field-level data was read with `SN-Get-Table-Schema` (own columns of each table; system columns omitted), first on rlwap2, then re-read on rlwap4 on 2026-10-27 for the tables the stockroom builds touch. Row counts: rlwap2 from `reference/instance-notes/rlwap2_population_state.md` (2026-10-21), rlwap4 from the Stats API on 2026-10-27 after scripts 02 to 16 (baseline in `reference/instance-notes/rlwap4_population_state.md`). `UNVERIFIED` marks anything not read from the instance. Full `alm_hardware` detail: `HAM_alm_hardware_Table_Reference.md`. Order and task parents (`task`) and ITAM Common tables: `ITAM_Common_Orders_and_Tasks.md` (written separately).

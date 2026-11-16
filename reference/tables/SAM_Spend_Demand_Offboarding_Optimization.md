@@ -1,5 +1,7 @@
 Instance release: Australia patch 5a (glide-australia-02-11-2026__patch5aw42-10-08-2026_10-13-2026_1247) | Plugin versions: sn_samp 1.0.0, sn_itam_samp 4.1.7, sn_sam_saas_int 17.6.0, sn_sam_workspace 11.0.18, sn_now_assist_sam 10.4.0 | Verified: 2026-10-28 (rlwap4, read-only)
 
+> **Possibly stale (checked 2026-11-16):** rlwap4 now reports Australia patch 5b. This doc was verified on patch 5a. Re-verify before relying on it.
+
 # SAM Spend Detection, Demand, Offboarding and Publisher/Cluster Optimization
 
 Public docs read: `software-spend-detection`, `request-spend-detection`, `import-spend-transactions`, `software-spend-transaction-fields`, `installed-with-spend-detection`, `classify-normalize-software-spend-transactions`, `soft-asset-demand`, `create-demand-req`, `itasset-offboarding`, `create-catalog-req-offboardingsam`, `close-an-asset-reclamation-request`, `t_RequSoftwareAssetMgmt`, `virtual-agent-software-request-auto-allocation`, `cost-based-microsoft-cluster-licensing`, `apply-preferred-licensing-assignments-microsoft-clusters`, `windows-cluster-optimization`, `understand-sam-cluster`, `view-360-sam-cluster`, `usmm-optimization`, `sam_riskmgmt`. What exists on rlwap4 was checked with `sys_db_object`, `sys_plugins`, `sys_store_app`, `sysauto` and counts.

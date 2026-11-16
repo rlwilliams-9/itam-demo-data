@@ -2,6 +2,8 @@
 
 Instance release: Australia patch 5 (glide-australia-02-11-2026__patch5w42-10-09-2026_10-13-2026_1247) | Plugin versions: sn_itam_common 15.0.0, sn_itam_aia 4.1.0 | Verified: 2026-10-22 (rlwap2)
 
+> **Release not re-checked (2026-11-16):** this doc is stamped against rlwap2, a reference-only instance. Its current release was not read. Treat as possibly stale.
+
 ## How to read this
 
 - Everything below was read from rlwap2 (read-only) on 2026-10-22: flow structure tables, trigger inputs, business rules, script includes, decision tables, scheduled jobs and `sys_flow_context`. `UNVERIFIED` marks anything inferred, not read, or not found.

@@ -1,5 +1,7 @@
 Instance release: Australia patch 5a (glide-australia-02-11-2026__patch5aw42-10-08-2026_10-13-2026_1247) | Plugin versions: sn_samp 1.0.0, sn_itam_samp 4.1.7, sn_sam_saas_int 17.6.0, sn_sam_workspace 11.0.18 | Verified: 2026-10-28 (chain, worked numbers, run behaviour); 2026-10-29 (table and field reference, counts)
 
+> **Possibly stale (checked 2026-11-16):** rlwap4 now reports Australia patch 5b. This doc was verified on patch 5a. Re-verify before relying on it.
+
 # SAM chain: license -> allocation -> metric -> reconciliation result -> position
 
 Cluster B (entitlements, licensing, reconciliation). Reads on rlwap4 (`zboot`), reconciliation `RR0001015` (2026-10-28 16:35, completed, 194 entries) and `RR0001006`, plus the public Australia docs. Merged on 2026-10-29 with the former `SAM_Reconciliation_Results.md` (the table and field reference is the last section here); builds on `SAM_Entitlement_Allocations.md`. Entitlement record detail: `SAM_Entitlement_Records.md`. Metric behaviour: `SAM_License_Metric_Consumption.md`.

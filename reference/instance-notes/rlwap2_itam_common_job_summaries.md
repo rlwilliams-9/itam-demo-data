@@ -2,6 +2,8 @@
 
 Instance release: Australia patch 5 (glide-australia-02-11-2026__patch5w42-10-09-2026_10-13-2026_1247) | Plugin versions: sn_itam_common 15.0.0 | Verified: 2026-10-21
 
+> **Release not re-checked (2026-11-16):** this doc is stamped against rlwap2, a reference-only instance. Its current release was not read. Treat as possibly stale.
+
 Scope: the 38 jobs in `sn_itam_common`. Source: the `script` field of each `sysauto_script` record, plus the script includes `AssetCIHelper` and `StockroomUtils`, which were read in full. Other classes the jobs call were **not** read; what they do is inferred from their names and marked `UNVERIFIED`. Job list and schedule types are in `rlwap2_scheduled_jobs.md`.
 
 ## Conventions
