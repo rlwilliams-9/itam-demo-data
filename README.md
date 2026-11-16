@@ -52,6 +52,7 @@ Each manifest and reference doc carries a version stamp (`Instance release | Plu
 
 [reference/instance-notes/](reference/instance-notes/) holds plugin inventories, role requirements, scheduled jobs, population state, baselines and browser-validation method. Instance names and record IDs live only here, not in the findings docs.
 
+- Connecting a session to a sandbox (environment variables, MCP, browser, safety rules): [reference/instance-notes/Connecting_to_an_instance.md](reference/instance-notes/Connecting_to_an_instance.md)
 - Source tag convention for demo records: [reference/instance-notes/source_tag_convention.md](reference/instance-notes/source_tag_convention.md)
 - Browser validation and sign-in method: [reference/instance-notes/rlwap4_browser_validation.md](reference/instance-notes/rlwap4_browser_validation.md)
 - Roles on the build instance: [reference/instance-notes/rlwap4_roles.md](reference/instance-notes/rlwap4_roles.md)
