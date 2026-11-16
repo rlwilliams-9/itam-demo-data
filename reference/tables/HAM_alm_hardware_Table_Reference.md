@@ -1,5 +1,7 @@
 Instance release: Australia patch 5 (glide-australia-02-11-2026__patch5w42-10-09-2026_10-13-2026_1247) | Plugin versions: sn_hamp 15.0.0, sn_itam_common 15.0.0 | Verified: 2026-10-22
 
+> **Release not re-checked (2026-11-16):** this doc is stamped against rlwap2, a reference-only instance. Its current release was not read. Treat as possibly stale.
+
 # Hardware Asset Table Reference: `alm_hardware`
 
 **Instance:** rlwap2 (read-only verification)

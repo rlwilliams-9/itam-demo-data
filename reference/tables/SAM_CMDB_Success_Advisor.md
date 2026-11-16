@@ -1,5 +1,7 @@
 Instance release: Australia patch 5a (glide-australia-02-11-2026__patch5aw42-10-08-2026_10-13-2026_1247) | Plugin versions: sn_cmdb_advisor (scope, version UNVERIFIED), sn_samp 1.0.0, sn_sam_workspace 11.0.18 | Verified: 2026-11-02 (rlwap4)
 
+> **Possibly stale (checked 2026-11-16):** rlwap4 now reports Australia patch 5b. This doc was verified on patch 5a. Re-verify before relying on it.
+
 # SAM CMDB success advisor: what each tile counts and how to complete or stage it
 
 Where: CMDB Workspace, `/now/cmdb/home` (opens "Software Asset Management - Dashboard"; tree nodes Installs, Installed on, Virtual CI relationships). Source: `sn_cmdb_advisor` scope, `SAMAggregateHandler.js` (sys_module `d4e17292607047ac9edce7b28a18fb35`). Build scripts: 70 (fill CI fields), 71 (run the collection job).

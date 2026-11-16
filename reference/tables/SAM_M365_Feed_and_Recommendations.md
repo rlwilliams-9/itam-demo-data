@@ -2,6 +2,8 @@
 
 Instance release: Australia patch 5a | Plugin versions: sn_sam_saas_int (version UNVERIFIED), sn_samp 1.0.0 | Verified: 2026-11-03 (rlwap4, read-only REST of tables, jobs and script includes). Analysis only, no data built.
 
+> **Possibly stale (checked 2026-11-16):** rlwap4 now reports Australia patch 5b. This doc was verified on patch 5a. Re-verify before relying on it.
+
 Source of everything below: script include `sn_sam_saas_int.SampO365Admin` (about 105 KB) and the jobs that call it. No Microsoft tenant is connected to rlwap4, so every M365 table is empty.
 
 ## 1. Where the data comes from

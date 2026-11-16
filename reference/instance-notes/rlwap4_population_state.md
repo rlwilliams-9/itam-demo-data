@@ -2,6 +2,8 @@
 
 Instance release: Australia patch 5a (glide-australia-02-11-2026__patch5aw42-10-08-2026_10-13-2026_1247) | Plugin versions: see rlwap4_plugin_inventory.md | Verified: 2026-10-22
 
+> **Possibly stale (checked 2026-11-16):** rlwap4 now reports Australia patch 5b. This doc was verified on patch 5a. Re-verify before relying on it.
+
 Baseline before any build. Counts from read-only `GlideAggregate` COUNT, run 2026-10-22, over 595 tables with prefixes `alm_`, `sn_hamp_`, `sn_itam_`, `sn_eam_`, `sn_ent_`, `sn_asset`, `samp_`, `sn_samp_`, `sn_sam_`, `sn_hwnorm`, `cmdb_sam` plus named CMDB, company, user and location tables. Only non-empty tables are listed, so a table missing from a group is empty or does not exist (not distinguished). Tables outside those prefixes, including `cmdb_ci_vm_instance`, `cmdb_ci_cloud_service_account` and `cmdb_sam_sw_install`, were not listed with rows and are treated as empty (UNVERIFIED that each exists).
 
 The run was a baseline for a clean build instance; rlwap2 counts are in `rlwap2_population_state.md` for comparison.

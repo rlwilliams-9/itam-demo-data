@@ -2,6 +2,8 @@
 
 Instance release: Australia patch 5 (glide-australia-02-11-2026__patch5w42-10-09-2026_10-13-2026_1247) | Plugin versions: sn_eam 10.0.0 (+ shared sn_itam_common `sn_asset_cmn_*` tables), sn_eamfam, sn_eamhc, sn_ai_eam_adv, sn_eam_now_assist | Verified: 2026-10-22
 
+> **Release not re-checked (2026-11-16):** this doc is stamped against rlwap2, a reference-only instance. Its current release was not read. Treat as possibly stale.
+
 Source: read-only `sys_db_object` / `sys_dictionary` queries and `GlideAggregate` COUNT on rlwap2, 2026-10-22. Anything not read from the instance is marked `UNVERIFIED`. The `sn_asset_cmn_*` tables are owned by scope `sn_itam_common` (shared), except `sn_asset_cmn_service_attribute`, which is owned by `sn_eam`.
 
 ## Overview and counts

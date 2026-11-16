@@ -2,6 +2,8 @@
 
 Instance release: Australia patch 5 (glide-australia-02-11-2026__patch5w42-10-09-2026_10-13-2026_1247) | Plugin versions: sn_itam_samp 4.1.5, sn_samp 1.0.0, sn_sam_saas_int 17.0.4, sn_sam_workspace 11.0.15, sn_sam_spend 1.0.0 (full list in rlwap2_plugin_inventory.md) | Verified: 2026-10-22
 
+> **Release not re-checked (2026-11-16):** this doc is stamped against rlwap2, a reference-only instance. Its current release was not read. Treat as possibly stale.
+
 ## Scope and sources
 
 - Script jobs below come from the `script` field of `sysauto_script` records, read in full or to the point where the called class and method were clear. The classes they call (`SamSoftwareLicenseReconciliation`, `SamDeduplicationEngine`, and most others) have script includes that were **not** read, or returned no script through the API. What those classes do is inferred from their names and marked `UNVERIFIED`.

@@ -1,5 +1,7 @@
 Instance release: Australia patch 5a (glide-australia-02-11-2026__patch5aw42-10-08-2026_10-13-2026_1247) | Plugin versions: sn_sam_saas_int 17.6.0, sn_sam_saas 12.0.12, sn_samp_adobe 1.0.0, com.snc.samp.microsoft active, sn_now_assist_sam 10.4.0 | Verified: 2026-10-28 (rlwap4 read-only; public Australia docs)
 
+> **Possibly stale (checked 2026-11-16):** rlwap4 now reports Australia patch 5b. This doc was verified on patch 5a. Re-verify before relying on it.
+
 # SAM: Microsoft 365, Adobe, CrowdStrike, SSO, licensing subscription and other SaaS pieces
 
 Companion to `SAM_SaaS_Data_Model.md` (tables and fields). This file is the per-vendor behaviour and the state found on rlwap4.

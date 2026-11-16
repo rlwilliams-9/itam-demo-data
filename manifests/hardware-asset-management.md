@@ -1,6 +1,6 @@
 # HAM Dataset Manifest
 
-Instance release: Australia patch 5a (glide-australia-02-11-2026__patch5aw42-10-08-2026_10-13-2026_1247) | Plugin versions: sn_hamp 15.2.0, sn_itam_common 15.1.4 | Verified: 2026-10-27 (scripts 01-03, 06, 07, 12, 14 and 16; rlwap4 read-back: 22 tagged models with costs, 84 tagged assets, 84 tagged CIs, 5 stock rules)
+Instance release: Australia patch 5b (glide-australia-02-11-2026__patch5bw46-11-07-2026_11-11-2026_0042) | Plugin versions: sn_hamp 15.2.0, sn_itam_common 15.1.4 (last read on patch 5a, 2026-10-27; NOT re-read on patch 5b, because the admin role cannot read `sys_plugins`, `sys_app` or `v_plugin`) | Verified: 2026-11-16 (rlwap4 counts re-read on patch 5b: all 6 tagged tables match this manifest; build scripts 01-03, 06, 07, 12, 14 and 16 last verified 2026-10-27 on patch 5a)
 
 Target: rlwap4 (MCP `zboot`). Baseline before any build is in `reference/instance-notes/rlwap4_ham_baseline.md`. Tag convention: `reference/instance-notes/source_tag_convention.md`.
 

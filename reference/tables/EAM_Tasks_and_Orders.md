@@ -2,6 +2,8 @@
 
 Instance release: Australia patch 5 (glide-australia-02-11-2026__patch5w42-10-09-2026_10-13-2026_1247) | Plugin versions: sn_eam 10.0.0, sn_eamfam, sn_eamhc, sn_ai_eam_adv, sn_eam_now_assist | Verified: 2026-10-22
 
+> **Release not re-checked (2026-11-16):** this doc is stamped against rlwap2, a reference-only instance. Its current release was not read. Treat as possibly stale.
+
 Source: read-only `sys_db_object` / `sys_dictionary` queries and `GlideAggregate` COUNT on rlwap2, 2026-10-22. Anything not read from the instance is marked `UNVERIFIED`.
 
 Scope boundary: EAM order, line and task tables extend `sn_itam_common_*` tables. The internals of those parents (fields, states, flows) are documented in [ITAM_Common_Orders_and_Tasks.md](ITAM_Common_Orders_and_Tasks.md), written separately. This doc only records the EAM-owned tables, their parents by name, and counts.

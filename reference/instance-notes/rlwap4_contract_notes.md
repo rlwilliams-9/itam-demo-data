@@ -2,6 +2,8 @@
 
 Instance release: Australia patch 5a (glide-australia-02-11-2026__patch5aw42-10-08-2026_10-13-2026_1247) | Plugin versions: sn_hamp 15.2.0, sn_itam_common 15.1.4 | Verified: 2026-10-27 (rlwap4; read from `sys_script`, `sys_script_include`, `sys_dictionary`, `sys_ui_action`, `clm_condition_checker`, `sys_properties`, plus the live build of script 08 and a manual activation of CNTR0010001)
 
+> **Possibly stale (checked 2026-11-16):** rlwap4 now reports Australia patch 5b. This doc was verified on patch 5a. Re-verify before relying on it.
+
 What was learned while building contracts and rate cards (script `08-hardware-contracts.mjs`). Table and flow detail for leases is in `reference/flows/HAM_flows.md`.
 
 ## Contract state cannot be written over REST

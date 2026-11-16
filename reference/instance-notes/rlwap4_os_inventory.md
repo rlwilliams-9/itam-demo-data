@@ -1,5 +1,7 @@
 Instance release: Australia patch 5a | Plugin versions: n/a | Verified: 2026-10-28 (rlwap4, read-only REST)
 
+> **Possibly stale (checked 2026-11-16):** rlwap4 now reports Australia patch 5b. This doc was verified on patch 5a. Re-verify before relying on it.
+
 # Computer CI inventory: make versus OS (rlwap4, 937 `cmdb_ci_computer` rows)
 
 Apple = manufacturer Apple, or a Mac model / name. OS class from the `os` string.

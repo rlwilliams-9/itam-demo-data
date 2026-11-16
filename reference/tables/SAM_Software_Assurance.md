@@ -1,5 +1,7 @@
 Instance release: Australia patch 5a (glide-australia-02-11-2026__patch5aw42-10-08-2026_10-13-2026_1247) | Plugin versions: sn_samp 1.0.0, sn_itam_samp 4.1.7, sn_sam_saas_int 17.6.0, sn_sam_workspace 11.0.18 | Verified: 2026-10-28
 
+> **Possibly stale (checked 2026-11-16):** rlwap4 now reports Australia patch 5b. This doc was verified on patch 5a. Re-verify before relying on it.
+
 # Microsoft Software Assurance (SA): what it is, what it lets you do, and how SAM models it
 
 Purpose: understand SA as a Microsoft licensing concept first, then how the SAM product records and reconciles it, so SA demo data behaves like the real thing. Web facts carry their source; anything not read from a primary page is marked `UNVERIFIED`. Instance facts were read from rlwap4 (script includes, business rules, probes 2026-10-28).

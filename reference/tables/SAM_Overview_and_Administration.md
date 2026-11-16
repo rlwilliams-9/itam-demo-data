@@ -1,5 +1,7 @@
 Instance release: Australia patch 5a (glide-australia-02-11-2026__patch5aw42-10-08-2026_10-13-2026_1247) | Plugin versions: sn_samp 1.0.0, sn_itam_samp 4.1.7, sn_sam_workspace 11.0.18, sn_sam_playbook 7.0.1, sn_itam_health_chk 3.0.5 | Verified: 2026-10-28
 
+> **Possibly stale (checked 2026-11-16):** rlwap4 now reports Australia patch 5b. This doc was verified on patch 5a. Re-verify before relying on it.
+
 # SAM Enterprise: architecture, administration, workspace, roles
 
 Sources: public Australia docs (c_SAMOverview, c_SAMAdministration, sam-properties, config-console-*, sam-workspace*, operations-workspace, sam-installed-components, domain-separation-*) plus read-only checks on rlwap4 on 2026-10-28. Anything not seen on rlwap4 is marked UNVERIFIED. The public docs describe Australia **patch 7** features; rlwap4 is patch 5a.

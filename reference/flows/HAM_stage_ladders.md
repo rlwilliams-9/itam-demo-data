@@ -2,6 +2,8 @@
 
 Instance release: Australia patch 5a (glide-australia-02-11-2026__patch5aw42-10-08-2026_10-13-2026_1247) | Plugin versions: sn_hamp 15.2.0, sn_itam_common 15.1.4 | Verified: 2026-10-27 (rlwap4, every workflow below walked end to end)
 
+> **Possibly stale (checked 2026-11-16):** rlwap4 now reports Australia patch 5b. This doc was verified on patch 5a. Re-verify before relying on it.
+
 Purpose: when a build is requested "at stage X", this doc says exactly which records to create and which UI actions to run, in order, to reach X. Nothing is seeded at a stage (CLAUDE.md, "Real flow only"): a record is created as a draft, and the platform's flows move it as tasks are closed. To reach a stage, run the ladder up to the row for that stage and stop.
 
 How to read each ladder: **Step** = what a user does; **Result** = what the platform then shows (read back by REST after each step); **Needs** = fields the step requires, from the task handler or the form's own check (a missing one makes Close fail with a red banner and nothing changes).

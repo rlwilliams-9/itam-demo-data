@@ -2,6 +2,8 @@
 
 Instance release: Australia patch 5a (glide-australia-02-11-2026__patch5aw42-10-08-2026_10-13-2026_1247) | Plugin versions: sn_hamp 15.2.0, sn_itam_common 15.1.4 | Verified: 2026-10-22 (rlwap4; tag round-trip checked on `cmdb_hardware_product_model` only)
 
+> **Possibly stale (checked 2026-11-16):** rlwap4 now reports Australia patch 5b. This doc was verified on patch 5a. Re-verify before relying on it.
+
 Every record a script in `scripts/` creates carries the same source tag, so demo data can be found, audited and cleaned up, and is never confused with the platform sample data or real data. rlwap4 has no source tag on any existing row (see `rlwap4_ham_baseline.md`).
 
 ## The tag

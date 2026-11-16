@@ -2,6 +2,8 @@
 
 Instance release: Australia patch 5 (glide-australia-02-11-2026__patch5w42-10-09-2026_10-13-2026_1247) | Plugin versions: see `reference/instance-notes/rlwap2_plugin_inventory.md` | Verified: 2026-10-22
 
+> **Release not re-checked (2026-11-16):** this doc is stamped against rlwap2, a reference-only instance. Its current release was not read. Treat as possibly stale.
+
 Source: `sys_db_object` and `sys_dictionary` on rlwap2 (read-only, 2026-10-22). Row counts are reused from `reference/instance-notes/rlwap2_population_state.md` (2026-10-21). Only key fields are listed. Mandatory means `sys_dictionary.mandatory` is true; UI policies and business rules may add more. The dictionary query for child classes returned 200 rows (the cap), so a child-class field list may be incomplete.
 
 ## Class hierarchy (verified from `sys_db_object.super_class`)

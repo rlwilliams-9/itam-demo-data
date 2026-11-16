@@ -1,5 +1,7 @@
 # HAM Hardware Model Normalization: Bringing a Content Library Model into an Instance
 
+Instance release: UNRECORDED (no stamp when written; source instance rlwap2, release not read on 2026-11-16) | Plugin versions: sn_hamp v15 per the doc body | Verified: 2026-10-20 (rlwap2, per the doc body). Treat as possibly stale.
+
 **Verified on:** rlwap2 (sn_hamp v15 + Hardware Model Normalization), 2026-10-20
 **Scope:** How a local `cmdb_hardware_product_model` record becomes "normalized" against the HAM content library, and how to build a normalized model record on demand.
 

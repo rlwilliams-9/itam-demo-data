@@ -2,6 +2,8 @@
 
 Instance release: Australia patch 5a (per `rlwap4_plugin_inventory.md`; release string not re-read on 2026-10-26) | Plugin versions: see `rlwap4_plugin_inventory.md` | Verified: 2026-10-26 (rlwap4)
 
+> **Possibly stale (checked 2026-11-16):** rlwap4 now reports Australia patch 5b. This doc was verified on patch 5a. Re-verify before relying on it.
+
 Source: `sys_user_role` on rlwap4 (read-only, via MCP instance `zboot`), filtered by name for `sn_hamp`, `sn_itam`, `sam`, `aia`, `asset`, `inventory`, `cmdb_admin`, `sn_cm_gen_ai`, `sn_eam`, `sn_ent`. 55 rows matched. Only role names and owning scope were read. What each role is allowed to do (ACLs, role containment) is `UNVERIFIED`.
 
 ## Global roles

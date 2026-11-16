@@ -2,6 +2,8 @@
 
 Instance release: Australia patch 5a (glide-australia-02-11-2026__patch5aw42-10-08-2026_10-13-2026_1247) | Plugin versions: sn_samp 1.0.0, sn_itam_samp 4.1.7 | Verified: 2026-10-29 (rlwap4, run results; EOL and its change walked to completed; Windows Server guided setup tasks completed in the UI, see SAM_guided_setups.md)
 
+> **Possibly stale (checked 2026-11-16):** rlwap4 now reports Australia patch 5b. This doc was verified on patch 5a. Re-verify before relying on it.
+
 "Ask for a SAM build at stage X" works like HAM (`HAM_stage_ladders.md`): build the data with scripts 30-36, then run the ladder to the stage. Nothing here writes a stage; each rung is a user action (UI) or a platform job run on demand. Flow definitions: `SAM_flows.md`. Dataset: `../../manifests/software-asset-management.md`.
 
 Drivers: `scripts/ui/ham-flow-ui.mjs` (`inspect`, `act`; attaches to the signed-in browser on port 9222, sign-in stays with the person). Button ids on the candidate form: `#run_reclamation_workflow` (Reclaim), `#recc_close_skipped`; on the approval form `#approve`, `#reject`. Run with `PLAYWRIGHT_MODULE_DIR` pointing at the node_modules that hold playwright.

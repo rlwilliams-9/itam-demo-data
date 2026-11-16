@@ -2,6 +2,8 @@
 
 Instance release: Australia patch 5a (glide-australia-02-11-2026__patch5aw42-10-08-2026_10-13-2026_1247) | Plugin versions: sn_hamp 15.2.0, sn_itam_common 15.1.4, sn_eam 10.0.0 | Verified: 2026-10-27 (rlwap4)
 
+> **Possibly stale (checked 2026-11-16):** rlwap4 now reports Australia patch 5b. This doc was verified on patch 5a. Re-verify before relying on it.
+
 The cost-management tables (`fm_*`, Financial Management) that turn a contract's rate card into expense lines on assets, and the asset TCO fields those lines roll into. Contracts themselves are in `ITAM_Common_Contracts.md`; the chain is drawn in `../relationships/Contract_Asset_Cost_Chain.md`; the daily job is in `../flows/ITAM_Common_flows.md` and `../relationships/job_to_table_map.md`.
 
 Source: `sys_db_object`, `sys_dictionary`, `sys_choice`, business rules, script includes (`FMCostProcessor`, `FMUtils`, `ExpenseLine`, `ExpenseAllocator`, `AssetCommonTCORollUpUtils`) and the scheduled job read on rlwap4 on 2026-10-26 and 2026-10-27, Stats API counts, and the live build and verification of scripts 08, 09 and 10. Anything not read is `UNVERIFIED`.

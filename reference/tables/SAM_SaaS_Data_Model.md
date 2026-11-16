@@ -1,5 +1,7 @@
 Instance release: Australia patch 5a (glide-australia-02-11-2026__patch5aw42-10-08-2026_10-13-2026_1247) | Plugin versions: sn_samp 1.0.0, sn_itam_samp 4.1.7, sn_sam_saas_int 17.6.0, sn_sam_saas 12.0.12, sn_samp_adobe 1.0.0, com.snc.samp.microsoft active, sn_now_assist_sam 10.4.0 | Verified: 2026-10-28 (rlwap4, read-only; public Australia docs); 2026-10-29 (mandatory flag corrected); 2026-11-05 (SSO User Resolution)
 
+> **Possibly stale (checked 2026-11-16):** rlwap4 now reports Australia patch 5b. This doc was verified on patch 5a. Re-verify before relying on it.
+
 # SAM SaaS data model: integration, subscription, user, usage, reclamation, savings
 
 Replaces the rlwap2 subscription and usage reference (the former `SAM_Subscriptions_and_Usage.md`, merged on 2026-10-29; its on-prem usage and reclamation-candidate content is in `SAM_Reclamation_and_Usage.md`). Everything below was read on rlwap4 on 2026-10-28 unless marked `UNVERIFIED`. Table counts are rlwap4 counts. Protected script bodies (the actual feed classes `SamImportUserSubscriptionsO365`, `SamCollectUsageO365`, `SampGenerateReclamationCandidatesO365`, `SamOptimizeAdobeUserSubscriptions`) were not readable (`SSOUserResolution` is readable, see the 2026-11-05 section); their behaviour comes from the docs and from the readable callers.

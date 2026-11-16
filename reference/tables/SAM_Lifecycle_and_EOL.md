@@ -1,5 +1,7 @@
 Instance release: Australia patch 5a (glide-australia-02-11-2026__patch5aw42-10-08-2026_10-13-2026_1247) | Plugin versions: sn_samp 1.0.0, sn_itam_samp 4.1.7, sn_sam_workspace 11.0.18 | Verified: 2026-10-28 (rlwap4, read-only)
 
+> **Possibly stale (checked 2026-11-16):** rlwap4 now reports Australia patch 5b. This doc was verified on patch 5a. Re-verify before relying on it.
+
 # SAM Product Lifecycles and End of Life (EOL) Requests
 
 Public docs read: `calculated-lifecycles`, `create-lifecycle-averages-workspace`, `create-lifecycle-averages-classic`, `lifecycle-management-dashboard`, `manage-eol-risk`, `software-eol-request`, `complete-eol-workflow-request`, `create-lifecyclereporting-guidedexperience`, `guidedplaybook-sw-lifecycle-reports`. Walked ladder and flow steps: `reference/flows/SAM_stage_ladders.md` section 3 and `reference/flows/SAM_flows.md` (EOL family). This doc is the data model and the gating.

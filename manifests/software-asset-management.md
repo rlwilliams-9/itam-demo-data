@@ -1,6 +1,6 @@
 # SAM Dataset Manifest
 
-Instance release: Australia patch 5a (glide-australia-02-11-2026__patch5aw42-10-08-2026_10-13-2026_1247) | Plugin versions: sn_samp 1.0.0, sn_itam_samp 4.1.7, sn_sam_saas_int 17.6.0, sn_sam_workspace 11.0.18 | Verified: 2026-11-12 (Oracle section added, read-only counts; SAM counts not re-read); earlier: 2026-11-06 (read-only read-back, see "Read-back 2026-11-06"); earlier: 2026-11-02 (CMDB advisor tiles re-read, scripts 70 and 71 added; earlier: SaaS candidates run, `scripts/ui/sam-run-sso-job-ui.mjs`; scripts 61, 62 added; scripts 30-40 as of 2026-10-28; rlwap4 read-back 2026-10-29: 86 base installs, 86 `samp_sw_usage` rows, 0 `cmdb_sam_sw_usage` rows, 1 rule with 4 products, 21 candidates, reconciliation RR0001020, EOL request completed, change CHG0030001 Closed)
+Instance release: Australia patch 5b (glide-australia-02-11-2026__patch5bw46-11-07-2026_11-11-2026_0042) | Plugin versions: sn_samp 1.0.0, sn_itam_samp 4.1.7, sn_sam_saas_int 17.6.0, sn_sam_workspace 11.0.18 (last read on patch 5a; NOT re-read on patch 5b) | Verified: 2026-11-16 counts re-read on patch 5b: **MISMATCH**, see "Count check 2026-11-16" below. Earlier: 2026-11-12 (Oracle section added, read-only counts; SAM counts not re-read); earlier: 2026-11-06 (read-only read-back, see "Read-back 2026-11-06"); earlier: 2026-11-02 (CMDB advisor tiles re-read, scripts 70 and 71 added; earlier: SaaS candidates run, `scripts/ui/sam-run-sso-job-ui.mjs`; scripts 61, 62 added; scripts 30-40 as of 2026-10-28; rlwap4 read-back 2026-10-29: 86 base installs, 86 `samp_sw_usage` rows, 0 `cmdb_sam_sw_usage` rows, 1 rule with 4 products, 21 candidates, reconciliation RR0001020, EOL request completed, change CHG0030001 Closed)
 
 Target: rlwap4 (MCP `zboot`). Baseline before any build and how installs enter the platform: `reference/instance-notes/rlwap4_sam_baseline.md`. Tag convention: `reference/instance-notes/source_tag_convention.md`. Stage ladders: `reference/flows/SAM_stage_ladders.md`.
 
@@ -166,6 +166,21 @@ Okta sandbox, SSO profile "Okta - ITAM Demo", scripts 64-68 and the Connect clic
 Run 2026-10-29 22:22 UTC: "SAM - SSO Okta update connected applications" run with Execute Now (`scripts/ui/sam-run-sso-job-ui.mjs`, no records of ours written): 4 stale rows, 4 `low_usage` candidates `RCC0000023`-`26` (state 11, potential savings 300.82 / 132.36 / 108.30 / 105.29). PA jobs "SAM - Daily Job" and "SAM - Data Collection" started afterwards (`scripts/60`). Counts now: `samp_sw_reclamation_candidate` 8 ours + 13 platform on-prem + 4 SaaS; `samp_sso_subscription` 17; `alm_license` User Subscription 5 (Acrobat from script 61 plus the four from script 67).
 
 Compliance narratives: DocuSign short by 1 (3 users, 2 rights, true-up 300.82; the extra assignment is kept on purpose); Slack, Asana spare rights; Acrobat over-licensed; **Smartsheet license was edited by the user to 25 rights** (built as 5), so its position shows 23 spare until the next reconciliation; script 67's expected numbers are stale for Smartsheet. Superseded by the 2026-11-05 walks and the "Read-back 2026-11-06" section below (the Okta connection can revoke direct assignments; group-based ones are not revoked). Still open: SaaS overview tab screenshot after the PA run.
+
+## Count check 2026-11-16 (rlwap4, patch 5b, reads only, nothing written)
+
+Tag filter per table: `instance_key` for installs (`source:itam-demo-data`), `comments` for licenses (`source:itam-demo-data`), `description` for candidates and contracts. Reclamation rules are matched by the `ITD` name prefix.
+
+| Table | Manifest says | Instance says | Status |
+|---|---|---|---|
+| `cmdb_sam_sw_install` (tagged) | 86 | 97 | **Explained (user confirmed 2026-11-16)**: the 11 extra are Oracle probe installs (scripts 75 to 122). The manifest's 86 covers the base build only. Oracle probe rows are not part of the demo dataset |
+| `alm_license` (tagged, all SAM builds) | 5 (base five products) | 24 | **Not comparable as written**: the manifest counts only the five base products. The 24 include Oracle, Windows Server, Okta and Adobe rows added later. Manifest needs a per-build breakdown |
+| `samp_sw_reclamation_rule` (`ITD` prefix) | 1 | 2 | **Mismatch**: the second is `ITD - Reclaim Oracle Database installs unused for 90 days`, which the manifest does not list |
+| `samp_sw_reclamation_candidate` (tagged) | 8 (`RCC0000001`-`8`) | 7 (`RCC0000001`-`7`) | **Mismatch**: `RCC0000008` is not found with the tag. Check whether it was deleted or re-tagged |
+| `cmdb_software_product_model` | 5 | not re-counted | Open |
+| `samp_sw_usage` | 86 | not re-counted | Open (no tag field) |
+
+Build scripts for SAM were not re-run. Counts above are a read, not a verify run.
 
 ## Read-back 2026-11-06 (rlwap4, reads only, nothing written)
 

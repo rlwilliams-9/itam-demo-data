@@ -2,6 +2,8 @@
 
 Instance release: Australia patch 5 (glide-australia-02-11-2026__patch5w42-10-09-2026_10-13-2026_1247) | Plugin versions: see rlwap2_plugin_inventory.md | Verified: 2026-10-21
 
+> **Release not re-checked (2026-11-16):** this doc is stamped against rlwap2, a reference-only instance. Its current release was not read. Treat as possibly stale.
+
 **Incomplete for SAM:** this list was filtered by scope and misses about 50 SAM jobs that live in the global scope and a few other scopes (e.g. normalization, licensing data, reclamation, SAP and Citrix). They are covered in `rlwap2_sam_job_summaries.md`. Find SAM jobs by name (`STARTSWITH SAM`) as well as by scope.
 
 Source: `sysauto` (and child classes) filtered to ITAM/HAM/SAM scopes. 151 jobs, all active at time of survey. Last-run times were not captured; the content-download jobs (`cds_client_schedule`) pull from the content library and are on-demand or weekly.

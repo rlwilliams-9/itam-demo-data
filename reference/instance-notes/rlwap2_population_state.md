@@ -2,6 +2,8 @@
 
 Instance release: Australia patch 5 (glide-australia-02-11-2026__patch5w42-10-09-2026_10-13-2026_1247) | Plugin versions: see rlwap2_plugin_inventory.md | Verified: 2026-10-21
 
+> **Release not re-checked (2026-11-16):** this doc is stamped against rlwap2, a reference-only instance. Its current release was not read. Treat as possibly stale.
+
 Counts from read-only `GlideAggregate` COUNT per table, run 2026-10-21. Only non-empty tables were listed for the prefix sweeps, so a table missing from a group is empty or does not exist. Counts change as scheduled jobs run.
 
 ## Core asset and CMDB

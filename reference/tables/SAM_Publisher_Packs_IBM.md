@@ -2,6 +2,8 @@
 
 Instance release: Australia patch 5a (glide-australia-02-11-2026__patch5aw42-10-08-2026_10-13-2026_1247) | Plugin versions: com.sn_samp_ibm Active (1.0.0), sn_samp_ibm_lic 6.0.7 (IBM License Compliance for SAM, installed), sn_itam_samp 4.1.7 | Verified: 2026-10-28
 
+> **Possibly stale (checked 2026-11-16):** rlwap4 now reports Australia patch 5b. This doc was verified on patch 5a. Re-verify before relying on it.
+
 Read-only on rlwap4 plus the public Australia docs. Overview: `SAM_Publisher_Packs_Overview.md`. Red Hat is in the same plugin: see `SAM_Publisher_Packs_Other.md`. `UNVERIFIED` = not read or not run.
 
 ## 1. What the pack adds

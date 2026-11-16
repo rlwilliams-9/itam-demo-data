@@ -8,6 +8,8 @@
 
 Instance release: Australia patch 5 (glide-australia-02-11-2026__patch5w42-10-09-2026_10-13-2026_1247) | Plugin versions: see `reference/instance-notes/rlwap2_plugin_inventory.md` | Verified: 2026-10-22 (partial; see status). SAM section (sec. 3) table existence checked on rlwap4 (patch 5a) 2026-10-29, see status
 
+> **Possibly stale (checked 2026-11-16):** rlwap4 now reports Australia patch 5b. This doc was verified on patch 5a. Re-verify before relying on it.
+
 > **Status:** the inventory tables and descriptions were generated in May 2026 when the instance was on Patch 2 and have **not** been re-verified in full against patch 5. Re-checked 2026-10-22: `alm_asset` required fields (sec. 6.1, corrected) and that the `sn_cmp_*` and `cmdb_ci_cmp_cloud_account` tables in sec. 4 exist. Everything else is UNVERIFIED. **rlwap4 check, 2026-10-29 (table existence only):** of 202 SAM-related table names in sec. 3 (`samp_*`, `sam_*`, `alm_*`, `cmdb_sam*`, `cmdb_software*`, `sn_sam*`, `ilmt*`), 178 exist on rlwap4 and 24 do not: `samp_demand`, `samp_demand_requirement`, the 14 `samp_eng_app_*` engineering-application tables, `samp_file_map`, `samp_file_name`, `samp_file_set`, `samp_option_for_feature_inuse`, `samp_oracle_option_signals`, `samp_signal_to_option_instance`, `samp_unreported_database_options_usage`. Fields, labels and descriptions were not compared. For rlwap4 use the per-product docs, which carry the verified structure. Sec. 4 (CCM): the tables exist, but the plugin inventory found no `sn_ccm` scope and the population state found no populated cost tables, so do not assume Cloud Cost Management is licensed or populated. There is no EAM section; EAM, per-product deep docs and status are in `reference/tables/README.md`.
 
 ---
