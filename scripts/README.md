@@ -1,0 +1,187 @@
+# Scripts index
+
+Instance release: n/a (index of repo files, no instance read) | Plugin versions: n/a | Verified: 2026-11-16 (script header comments only)
+
+Every script in this folder is in one of the groups below. The filenames are the names the findings docs use, so they are not moved. Run order is by number prefix.
+
+- **Build**: a reusable step of the demo build. Creates or updates demo records, idempotent by natural key. Run in number order.
+- **Verify**: read-only. Compares the instance with the manifest and the real flow. Safe to run any time.
+- **Cleanup / toggle**: a one-off removal or a switch that was flipped for a single run. Do not re-run as part of a normal build.
+- **Probe**: research, to find out how the platform behaves. Results go into the findings docs, not into the demo dataset. Do not run these to build a demo.
+- **Stand-in**: writes simulated input (not the real flow), so a later step has data to read. Flagged in the table; the real input comes from a connector, discovery or a user.
+
+A `.server.js` file is a background script. It runs through the happy-platform MCP (`SN-Execute-Background-Script`) or another background-script runner, and it is paired with a `.mjs` file where one exists. The `.mjs` file is the REST-side part of the same step, or its verify.
+
+The Playwright drivers in `scripts/ui/` are listed at the end.
+
+## Hardware Asset Management (HAM)
+
+| Script | Group | Notes |
+|---|---|---|
+| `01-hardware-models.mjs` | Build | Hardware product models. Run first. |
+| `02-hardware-assets.mjs` | Build | Hardware assets (`alm_hardware`) for the models from 01. |
+| `03-hardware-cis.mjs` | Build | Links each asset to its CI. |
+| `04-library-rows.mjs` | Build | Pair. `04-library-rows.server.js` writes the library rows (REST returns 403). |
+| `04-library-rows.server.js` | Build | Background-script half of 04. |
+| `05-library-links.mjs` | Build | Links demo models to the content library. |
+| `06-model-costs.mjs` | Build | Sets model costs. Updates only. |
+| `07-model-lifecycles.mjs` | Build | Internal lifecycle rows. |
+| `08-hardware-contracts.mjs` | Build | Warranty, maintenance and lease contracts with rate cards. |
+| `08-activate-contracts.server.js` | Build | Takes the 08 drafts through the approval path. |
+| `09-expired-contracts.mjs` | Build | Three past-dated contracts. |
+| `09-expired-contracts.server.js` | Build | Background-script half of 09. |
+| `10-contract-expense-lines.mjs` | Verify | Read-only check of expense lines from 08 and 09. |
+| `10-contract-expense-lines.server.js` | Build | Runs the cost processor to create expense lines. |
+| `11-cleanup-orphan-rate-card-assets.server.js` | Cleanup / toggle | Deletes 15 orphan rate-card links left by a failed run. |
+| `12-stockroom-models-rules.mjs` | Build | Confirms stocked models are linked to the warehouse. |
+| `12-stock-rules.server.js` | Build | Stock rules. REST returns 403, so background script. |
+| `13-stockroom-settings.mjs` | Build | Stockroom manager and task settings. Edits existing stockrooms. |
+| `14-stockroom-activity.mjs` | Verify | Read-only check of stockroom activity. |
+| `14-stockroom-activity.server.js` | Build | Schedules work activities and asset audits. |
+| `15-cleanup-empty-transfer-orders.server.js` | Cleanup / toggle | Removes three empty transfer orders from a failed run. |
+| `16-seed-transfer-orders.server.js` | Build | Seeds and requests transfer orders. Movement is then done through the UI (`scripts/ui/transfer-order-ui.mjs`). |
+| `17-remove-direct-staged-data.server.js` | Cleanup / toggle | Removes rows written outside the real flow, with the user's confirmation. |
+| `18-disposal-order.server.js` | Build | One disposal order, left in Draft. |
+| `19-rma-request.server.js` | Build | One RMA request with three lines. |
+| `20-loaner-assets.server.js` | Build | Flags two assets as loaners. |
+| `21-reclamation-request.server.js` | Build | One reclamation request. |
+| `22-shipping-carriers.server.js` | Build | Reference data: carriers. |
+| `23-vendor-catalog-items.server.js` | Build | Reference data: vendor catalog items. |
+| `24-delete-ritm0010009.server.js` | Cleanup / toggle | Deleted one request item, with confirmation. |
+| `25-enable-ham-sourcing-trigger.server.js` | Cleanup / toggle | Switches on the sourcing trigger. |
+| `26-distribution-channels.server.js` | Build | Stockroom distribution channels. |
+| `27-disable-ham-sourcing-trigger.server.js` | Cleanup / toggle | Switches the sourcing trigger back off (undoes 25). |
+| `28-reclamation-dropoff-pickup.server.js` | Build | Two reclamation requests, drop-off and pick-up. |
+| `29-disposal-cancel-orders.server.js` | Build | Three disposal orders for the cancel paths. |
+| `69-unique-ci-names.server.js` | Build | Gives duplicate-named hardware CIs unique names. |
+
+## Software Asset Management (SAM)
+
+| Script | Group | Notes |
+|---|---|---|
+| `30-sam-installs.server.js` | Build | Writes installs (`cmdb_sam_sw_install`). REST is denied by ACL. |
+| `30-sam-installs.mjs` | Verify | Read-only check of 30. |
+| `31-sam-software-models.server.js` | Build | Software models for discovered products. |
+| `32-sam-licenses.mjs` | Build (superseded) | Inserted licenses over REST. Superseded by `57-sam-licenses-ui.mjs`. Do not use for new builds. |
+| `33-sam-run-jobs.server.js` | Build | Runs the platform's jobs once, on demand. |
+| `33-sam-run-jobs.mjs` | Verify | Read-only check of the license position after 30 to 33. |
+| `34-sam-reclamation-rules.mjs` | Build | Reclamation rule and its products. |
+| `35-sam-usage.server.js` | Build | Usage rows (`cmdb_sam_sw_usage`). Note 62 removes these. |
+| `36-sam-reclamation-candidates.mjs` | Build | Reclamation candidates, created as on the form. |
+| `37-sam-roles-and-lifecycle-log.server.js` | Build | Grants SAM roles and sets lifecycle logging. |
+| `38-sam-software-usage.server.js` | Build | Feeds `samp_sw_usage` through the platform's integration. |
+| `38-sam-software-usage.mjs` | Verify | Read-only check of 38. |
+| `39-sam-eol-request.server.js` | Build | End of Life request, through the platform's class. |
+| `39-sam-eol-request.mjs` | Verify | Read-only check of 39 and 40. |
+| `40-sam-eol-close-architecture.server.js` | Build | Closes the architecture child tasks. |
+| `41-sam-winserver-hosts.server.js` | Build | Windows Server host and VM estate. |
+| `42-sam-winserver-models.server.js` | Build | Windows Server editions as software models. |
+| `43-sam-winserver-licenses.server.js` | Build | Windows Server licenses, bought wrong on purpose. Superseded for entry by 57 (UI). |
+| `44-sam-winserver-run-jobs.server.js` | Build | Runs the reconciliation once. |
+| `45-sam-winserver-perdevice-license.server.js` | Probe | Experiment on the Per Device path. Not part of the demo. |
+| `46-sam-properties.mjs` | Build | Turns on the SAM system properties. |
+| `47-sam-ire-install-probe.mjs` | Probe | One-CI probe of the third-party IRE install route. |
+| `48-sam-sccm-sgc-probe.mjs` | Probe | One-device probe of the SCCM connector. Stand-in input. |
+| `49-sam-jamf-tanium-probe.mjs` | Probe | One-device probes of the Jamf and Tanium connectors. Stand-in input. |
+| `50-sam-os-and-rehost.server.js` | Build | Aligns computer OS with hardware make. |
+| `51-sam-sccm-windows-laptop.mjs` | Probe | Repeat of 48 on a Windows laptop. |
+| `52-sam-os-verify.mjs` | Verify | Read-only check of 50 and 51. |
+| `53-sam-os-choices.server.js` | Build | Adds current operating systems to the OS choice list. |
+| `54-sam-entitlement-probe.mjs` | Probe | Probes how entitlement types are built. Creates tagged probe licenses. |
+| `55-sam-entitlement-probe-links.mjs` | Probe | Second entitlement probe (related entitlements). |
+| `56-sam-probe-cleanup.mjs` | Cleanup / toggle | Removes probe licenses from 54, 55 and the UI tests. |
+| `57-sam-licenses-ui.mjs` | Build | Creates the demo licenses through the real Software Asset Workspace flow. Use this for licenses, not 32. |
+| `58-sam-estate-weekly-job.server.js` | Build | Runs the weekly estate snapshot once. |
+| `59-sam-analytics-indicators.mjs` | Verify | Read-only list of PA indicators from the SAM jobs. |
+| `60-sam-pa-jobs.server.js` | Build | Runs the two SAM PA collection jobs once. |
+| `61-sam-adobe-user-subscription.mjs` | Build | Adobe user-subscription entitlement and assignments, through the real flow. |
+| `62-sam-usage-cleanup.server.js` | Cleanup / toggle | Removes the 86 unused `cmdb_sam_sw_usage` rows written by 35. |
+| `63-sam-renewal-contracts.mjs` | Build | Three Adobe software contracts for the renewals calendar. |
+| `63-sam-renewal-contracts.server.js` | Build | Takes the 63 drafts through the approval path. |
+| `64-sam-okta-subscription-profile.mjs` | Build | Plan and verify for the Okta SSO integration profile. The profile itself is built in `scripts/ui/`. |
+| `65-sam-okta-software-model.mjs` | Build | Okta company and software model. |
+| `66-okta-run-directory-jobs.server.js` | Build | Runs the Okta profile's directory jobs once. |
+| `67-sam-okta-app-entitlements.mjs` | Build | One user-subscription entitlement per Okta app, through the real flow. |
+| `68-sam-okta-subscription-activity.mjs` | Build (deviation) | Sets `last_activity` on Okta subscription rows. **Not the real flow** (user's decision, 2026-10-29); the platform does not fill it from the source. |
+| `70-sam-advisor-ci-attributes.server.js` | Build | Completes host CI attributes the CMDB SAM advisor counts. |
+| `71-sam-advisor-collect.server.js` | Build | Runs the CMDB advisor collection once. |
+| `72-sam-server-discovery-attributes.mjs` | Stand-in | Simulates what a Discovery run would write on server CIs. No real Discovery in this demo. |
+| `73-sam-sso-user-resolution-test.mjs` | Probe | Confirms how the SSO user resolution job behaves. |
+| `75-sam-oracle-probe.server.js` | Probe | Oracle probe A. See `reference/flows/SAM_Oracle_stage_ladder.md`. |
+
+## Oracle probes and stand-ins (SAM)
+
+These scripts are the research behind `reference/flows/SAM_Oracle_stage_ladder.md`. Their results are recorded there. Do not run them to build a demo. Stand-ins write simulated collector input.
+
+| Script | Group | Notes |
+|---|---|---|
+| `76-sam-oracle-nup-client-access.server.js` | Probe | Named User Plus client access rows (probe B). |
+| `77-sam-oracle-nup-link-clients.server.js` | Probe | Corrects client access rows (probe C, step 1). |
+| `78-sam-oracle-nup-assign-users.server.js` | Probe | Assigns users to client access rows (probe C, step 2). |
+| `79-sam-oracle-probe-retire-pp.server.js` | Probe | Sets a Per Processor probe license status. |
+| `80-sam-oracle-probe-host2.server.js` | Probe | Second host and Standard edition instance (option 3). |
+| `81-sam-oracle-probe-host2-nup.server.js` | Probe | NUP license and client access on the Standard model. |
+| `82-sam-oracle-probe-set-license-status.server.js` | Probe | Generalised form of 79. |
+| `83-sam-oracle-nup-ee-counts.server.js` | Probe | Sets Enterprise client access counts for the NUP count. |
+| `84-sam-oracle-reclamation-inputs.server.js` | Probe | Inputs for a reclamation candidate on an Oracle install (A9). |
+| `85-sam-oracle-standard-recent-usage.server.js` | Probe | Recent usage for the Standard install (A9d). |
+| `86-sam-oracle-probe-host3-se2.server.js` | Probe | Third host, Standard Edition 2 (socket cap). |
+| `87-sam-oracle-probe-host4-ready-candidate.server.js` | Probe | Fourth host, base install for a Ready candidate (A9e). |
+| `88-sam-oracle-ready-candidate-inputs.server.js` | Probe | Inputs for a Ready (state 11) candidate (A9e). |
+| `89-sam-oracle-probe-se2-edition-string.server.js` | Probe | Edition string that normalises to SE2. |
+| `90-sam-oracle-probe-options.server.js` | Probe | Option usage rows (probe D). |
+| `91-sam-oracle-probe-option-model.server.js` | Probe | Software model for one Oracle option (D2). |
+| `92-sam-oracle-probe-multitenant.server.js` | Probe | Multitenant PDB counts (E1). |
+| `93-sam-oracle-probe-multitenant-option.server.js` | Probe | Multitenant option usage row (E1b). |
+| `94-sam-oracle-probe-multitenant-pdb-steps.server.js` | Probe | Steps the PDB count (E1c). |
+| `95-sam-oracle-probe-option-model-multitenant.server.js` | Probe | Multitenant option model (E1d). |
+| `96-sam-oracle-probe-option-resend-usage.server.js` | Probe | Re-sends option feature-usage fields (E1e). |
+| `97-sam-oracle-probe-pdb-type.server.js` | Probe | Sets PDB type on PDB CIs (E1f). |
+| `98-sam-oracle-probe-multitenant-license.server.js` | Probe | Tags a Multitenant Per Processor license (E1e). |
+| `99-sam-oracle-probe-multitenant-inputs.server.js` | Probe | Untried multitenant inputs, one rung at a time (E2). |
+| `100-sam-oracle-probe-vmware.server.js` | Probe | VMware soft partitioning (E2). |
+| `101-sam-oracle-probe-e2-manual-install.server.js` | Probe | Manual install stand-in for the VMware probe. |
+| `102-sam-oracle-probe-reconlevel.server.js` | Probe | Sets the reconciliation level between runs (E2b). |
+| `103-sam-oracle-probe-diagnostics-model.server.js` | Probe | Diagnostics Pack software model (D-DIAG). |
+| `104-sam-oracle-probe-second-option-host.server.js` | Probe | Second option row on an Enterprise instance (OPT-2). |
+| `105-sam-oracle-probe-dba-users.server.js` | Probe | Database user inventory (probe F seeding). |
+| `106-sam-oracle-probe-f-delete-user-allocation.server.js` | Cleanup / toggle | Deletes a user allocation created by mistake (probe F). |
+| `108-sam-oracle-probe-f-delete-manual-nup-rows.server.js` | Cleanup / toggle | Deletes hand-entered NUP rows (probe F). |
+| `109-sam-oracle-probe-insert-path.server.js` | Probe | Insert path for a new host with no allocation (track 1). |
+| `110-sam-oracle-glas-standin.server.js` | Stand-in | Simulated GLAS collector output. |
+| `111-sam-oracle-audit-reports.server.js` | Build | Creates the Oracle audit report set. |
+| `112-sam-oracle-glas-middleware-standin.server.js` | Stand-in | Simulated GLAS middleware input. |
+| `113-sam-oracle-glas-weblogic-ire.server.js` | Probe | Retests identification of the simulated WebLogic CI. |
+| `114-sam-oracle-glas-weblogic-dedupe.server.js` | Cleanup / toggle | Removes the duplicate WebLogic CI from 113. |
+| `115-sam-oracle-multitenant-glas-standin.server.js` | Stand-in | Simulated multitenant GLAS feature-usage input (rung E). |
+| `116-sam-oracle-hard-partition-probe.server.js` | Probe | Does partitioning method change Enterprise consumption (rung E). |
+| `117-sam-oracle-hard-partition-revert.server.js` | Cleanup / toggle | Reverts the 116 probe value. |
+| `118-sam-oracle-hard-partition-detail-standin.server.js` | Stand-in | Second partitioning probe on the GLAS detail table. |
+| `119-sam-oracle-hard-partition-detail-revert.server.js` | Cleanup / toggle | Reverts the 118 probe value. |
+| `120-sam-oracle-cloud-byol-ire.server.js` | Probe | Cloud BYOL, IRE build step (rung E). |
+| `121-sam-oracle-cloud-byol-parents.server.js` | Stand-in | Completes the cloud parent chain. Documented deviation. |
+| `122-sam-oracle-cloud-byol-host-standin.server.js` | Stand-in | Azure cloud host and Oracle instance for the BYOL probe. |
+
+## Shared helpers (`scripts/lib/`)
+
+Not runnable steps.
+
+- `servicenow.mjs`: connection and `DRY_RUN` handling. The default is dry run (`DRY_RUN !== '0'`).
+- `hardware-set.mjs`, `software-set.mjs`, `allocation-targets.mjs`: the demo data sets the scripts share.
+
+## UI drivers (`scripts/ui/`)
+
+Playwright drivers that move records through the real UI. They open a headed browser, and the user signs in and completes MFA. See `reference/instance-notes/rlwap4_browser_validation.md`.
+
+**Build (writes through the UI, as a user would):**
+`change-asset-action-ui.mjs`, `change-step-ui.mjs`, `ham-flow-ui.mjs`, `ham-procurement-ui.mjs`, `ham-stock-order-ui.mjs`, `okta-add-app-ui.mjs`, `okta-add-groups-ui.mjs`, `okta-add-people-ui.mjs`, `okta-assign-app-ui.mjs`, `sam-add-relation-ui.mjs`, `sam-allocate-license-ui.mjs`, `sam-allocate-user-license-ui.mjs`, `sam-contract-rate-card-ui.mjs`, `sam-create-entitlement-ui.mjs`, `sam-create-okta-sso-profile-ui.mjs`, `sam-create-oracle-instance-ui.mjs`, `sam-create-resource-value-ui.mjs`, `sam-create-separation-request-ui.mjs`, `sam-create-software-model-ui.mjs`, `sam-eol-close-task-ui.mjs`, `sam-execute-job-ui.mjs`, `sam-guided-setup-ui.mjs`, `sam-link-related-entitlement-ui.mjs`, `sam-run-reconciliation-ui.mjs`, `sam-run-sso-job-ui.mjs`, `sam-set-entitlement-end-date-ui.mjs`, `sam-set-field-ui.mjs`, `sam-set-number-field-ui.mjs`, `sam-update-allocation-ui.mjs`, `sam-update-license-rights-ui.mjs`, `transfer-order-ui.mjs`.
+
+**Session helper:** `ham-impersonate-ui.mjs` starts or ends impersonation through the admin menu (see the impersonation note in the build scripts).
+
+**Writes a job row or sends email (needs the user's approval each run):** `glas-run-download-ui.mjs`.
+
+**Destructive (deletes or deactivates; confirm first):** `okta-delete-person-ui.mjs` (deactivates one sandbox user), `sam-delete-allocation-ui.mjs` (removes one device allocation).
+
+**Read-only (view or list):** `glas-view-download-ui.mjs`, `okta-list-assignments-ui.mjs`, `okta-list-user-apps-ui.mjs`, `sam-inspect-install-form-ui.mjs`, `sam-open-license-cost-ui.mjs`, `sam-verify-probe-f-ui.mjs` (Probe F records), `sam-view-oracle-reports-ui.mjs`, `sam-view-reclaim-suggestions-ui.mjs`, `sam-view-workbench-oracle-ui.mjs`.
+
+**Stale:** `sam-view-oracle-audit-reports-ui.mjs`. Its four audit reports were deleted on 2026-11-12 at the user's request. Do not run it until `scripts/111-sam-oracle-audit-reports.server.js` recreates them.
