@@ -38,7 +38,7 @@ Set the variables in the shell that runs the script. Do not paste them into a fi
 
 ## Step 3: Confirm the instance
 
-Run the scripts' own check first. `confirmInstance()` prints the host, the build name read from `glide.buildname`, and whether the run is a dry run or a live run.
+Run the scripts' own check first. `confirmInstance()` prints the host, the build name read from `glide.buildname`, and whether the run is the read-only default or a live run (DRY_RUN=0).
 
 Then confirm the release and build yourself. Two reads are enough:
 

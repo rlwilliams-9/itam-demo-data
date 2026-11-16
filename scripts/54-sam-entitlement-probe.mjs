@@ -70,7 +70,7 @@ async function build() {
   // P4: user allocation on P1 (the form is the New button of the license's User Allocations list; REST here fires the same rules)
   const [beth] = await query('sys_user', 'user_name=beth.anglin', ['sys_id'], 1);
   const p1 = created.P1 ?? (await query('alm_license', 'commentsENDSWITHprobe:P1', ['sys_id'], 1))[0]?.sys_id;
-  if (!p1 || !beth) { counts.skipped++; console.log(`SKIP    P4 user allocation: ${!p1 ? 'P1 not present yet (dry run before first run)' : 'user missing'}`); return; }
+  if (!p1 || !beth) { counts.skipped++; console.log(`SKIP    P4 user allocation: ${!p1 ? 'P1 not present yet (not built yet)' : 'user missing'}`); return; }
   const have = await query('alm_entitlement_user', `licensed_by=${p1}^allocated_to=${beth.sys_id}`, ['sys_id'], 1);
   if (have.length) { counts.skipped++; console.log('SKIP    P4 user allocation: already present'); return; }
   console.log(`${DRY_RUN ? 'WOULD CREATE' : 'CREATE'}  P4 alm_entitlement_user allocated_to Beth Anglin, quantity 1 on P1`);

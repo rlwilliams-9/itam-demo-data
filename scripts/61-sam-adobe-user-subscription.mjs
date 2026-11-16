@@ -9,7 +9,7 @@
 // Then re-run reconciliation (scripts/ui/sam-run-reconciliation-ui.mjs) and the PA jobs (scripts/60-sam-pa-jobs.server.js).
 //
 //   source <env with SN_INSTANCE_URL, SN_CLIENT_ID, SN_CLIENT_SECRET>; export PLAYWRIGHT_MODULE_DIR=<node_modules with playwright>
-//   PW_CDP=<signed-in headed Chrome debug URL>   node scripts/61-sam-adobe-user-subscription.mjs      dry run: prints the plan
+//   PW_CDP=<signed-in headed Chrome debug URL>   node scripts/61-sam-adobe-user-subscription.mjs      default: prints the plan, writes nothing
 //   DRY_RUN=0 ITAM_TARGET_HOST=<host> PW_CDP=... node scripts/61-sam-adobe-user-subscription.mjs
 // Idempotent: the license is found by model + metric + source tag; allocations already present are counted, only the missing ones are added.
 

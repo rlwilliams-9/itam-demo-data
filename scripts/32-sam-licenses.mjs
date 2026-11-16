@@ -45,7 +45,7 @@ async function build() {
     const label = `${l.model} x ${l.rights} (${l.metric})`;
     const { model, metric, vendor } = await lookups(l);
     if (!model || !metric || !vendor) {
-      // A dry run before 31 has been run for real cannot see the models; that is expected, not a failure.
+      // Before 31 has been run for real, this cannot see the models; that is expected, not a failure.
       if (DRY_RUN) { counts.skipped++; console.log(`SKIP    ${label}: ${!model ? 'software model not built yet (run 31)' : 'lookup missing'}`); }
       else { counts.failed++; console.log(`FAIL    ${label}: lookup missing (model ${!!model}, metric ${!!metric}, vendor ${!!vendor})`); }
       continue;

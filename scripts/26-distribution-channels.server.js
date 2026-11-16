@@ -87,7 +87,7 @@ function stockroomId(name) {
     if (gr.insert()) { counts.created++; log('created ' + label); } else { counts.failed++; log('FAIL create ' + label + ' ' + gr.getLastErrorMessage()); }
   });
 
-  // Verify (read only): every planned pair exists, active, inbound, with the planned rank. In a dry run the missing rows are
+  // Verify (read only): every planned pair exists, active, inbound, with the planned rank. Without DRY_RUN=0 the missing rows are
   // expected, so the result is reported as the number of rows still to create.
   var ok = 0, missing = [];
   PLAN.forEach(function (p) {

@@ -57,7 +57,7 @@ function log(m) { gs.info('SAMGLASWLSIRE113 ' + m); }
 })();
 
 // VERIFY (read only): exactly one WebLogic CI with that name, the attributes are set, the Runs on relation links it to the host.
-// In a dry run this reports the current state, which is expected to show the empty attributes.
+// Without DRY_RUN=0 this reports the current state, which is expected to show the empty attributes.
 (function verify() {
   var wls = new GlideRecord(WLS.cls); wls.addQuery('name', WLS.name); wls.query();
   var n = wls.getRowCount();

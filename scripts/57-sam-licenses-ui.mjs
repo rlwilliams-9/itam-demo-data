@@ -13,7 +13,7 @@
 //
 //   source <env with SN_INSTANCE_URL, SN_CLIENT_ID, SN_CLIENT_SECRET>; export PLAYWRIGHT_MODULE_DIR=<node_modules with playwright>
 //   a headed Chrome the user signed in to on PW_CDP (default http://localhost:9223), see reference/instance-notes/rlwap4_browser_validation.md
-//   node scripts/57-sam-licenses-ui.mjs            dry run: prints the plan
+//   node scripts/57-sam-licenses-ui.mjs            default: prints the plan, writes nothing
 //   DRY_RUN=0 ITAM_TARGET_HOST=<host> ONLY=<name part> node scripts/57-sam-licenses-ui.mjs
 // After a live run, re-run reconciliation (scripts 33 and 44) so positions reflect the new licenses.
 // Dates are offsets from the run date (never moved by a re-run: a license already at this BUILD_VERSION is skipped).

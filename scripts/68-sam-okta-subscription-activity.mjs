@@ -10,7 +10,7 @@
 // means "never signed in": last_activity stays empty (that row then reads as unused).
 //
 //   source <env with SN_INSTANCE_URL, SN_CLIENT_ID, SN_CLIENT_SECRET>
-//   node scripts/68-sam-okta-subscription-activity.mjs            dry run
+//   node scripts/68-sam-okta-subscription-activity.mjs  default: prints the plan, writes nothing
 //   DRY_RUN=0 ITAM_TARGET_HOST=<host> node scripts/68-sam-okta-subscription-activity.mjs
 import { DRY_RUN, counts, query, update, confirmInstance, printSummary } from './lib/servicenow.mjs';
 
