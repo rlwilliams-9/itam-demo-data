@@ -1,0 +1,10 @@
+captures/*
+!captures/.gitkeep
+
+# Local-only agent instructions (contains instance credentials); never commit or copy to the kit repo
+CLAUDE.local.md
+
+.pw-profile/
+
+# Local-only: SSO removal agent (kept out of this repo)
+sso-removal-agent/

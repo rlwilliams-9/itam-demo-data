@@ -1,0 +1,58 @@
+Instance release: Australia patch 5a (glide-australia-02-11-2026__patch5aw42-10-08-2026_10-13-2026_1247) | Plugin versions: sn_hamp 15.2.0, sn_itam_common 15.1.4 | Verified: 2026-11-12
+
+# rlwap4: Validating and Driving the UI with Playwright
+
+How the UI was used on 2026-10-27 to check the stockroom data and to move transfer orders through the real flow. The driver is `scripts/ui/transfer-order-ui.mjs`. Why it exists: some platform behaviour (Close Task on a line task, the workspace screens) can only be confirmed in the UI, and demo data must follow the real flow (see CLAUDE.md, "Real flow only").
+
+## Setup that worked
+
+- Playwright was not an MCP tool in the Claude Code session. Playwright 1.64.1 and Chromium were already on the machine (modules under `~/.npm/_npx/<hash>/node_modules`, browsers under `~/Library/Caches/ms-playwright`). Scripts load the module by path (`PLAYWRIGHT_MODULE_DIR`).
+- Sign-in is a person's job. The instance asks for a password and an MFA code; only API (OAuth) credentials are held by the scripts, so the browser is opened for the user to sign in, and nothing about the sign-in is stored in the repo. The browser is started with `--remote-debugging-port=9222` and a persistent profile (`.pw-profile/`, gitignored), then later scripts attach with `connectOverCDP`. The signed-in session survived restarting the browser on the same profile.
+- A page-side check of "am I signed in" by calling `/api/now/table/...` from the page returns 401 even with a valid UI session. Test sign-in by title or URL instead (a signed-in page reads `Home | Unified Navigation App | ServiceNow`); an earlier title check that treated the MFA page as signed in closed the window early.
+
+## Navigating
+
+- Classic forms open inside the shell: `/now/nav/ui/classic/params/target/<url-encoded path>`, for example `alm_transfer_order_line_task.do?sysparm_query=number=TOLTASK0001050`. The form is in an inner frame whose URL starts with `<instance>/<table>.do`; the outer frame URL also contains the table name, so match the inner one by prefix.
+- Buttons by id worked where role-and-name did not: Close Task is `#close_TOL_task`. Typing into form fields timed out on some sections, so values are set through the form's own `g_form.setValue(field, value)` and then Close Task is clicked.
+- Workspaces menu (top bar, "Workspaces"): Hardware Asset Workspace lives at `/now/hardwareassetworkspace/home`. A stockroom opens at `/now/hardwareassetworkspace/record/alm_stockroom/<sys_id>`; tabs Details, Task timeline, Inventory insights, Assets, Hardware and more, with a Stock rules panel on the right. Guessed routes such as `/now/hardware-asset-workspace/...` return "Page not found".
+- The Inventory insights chart renders very small at about 1300 px wide; use REST reads of `sn_asset_model_and_stockroom` for the numbers.
+
+## Background scripts and jobs
+
+- A script run through the MCP `SN-Execute-Background-Script` tool runs as `system`, so rows it creates have `sys_created_by` = `system`, the same as some base data. Do not use that field to tell build rows from base rows.
+- A scheduled job can be run once from a script: `gs.executeNow(<sysauto_script GlideRecord>)`. Used for "Populate model and stockroom data" (sys_id `9d4bdf15ff346e101bd9ffffffffff0f`) after each stock change; it takes a few seconds.
+- Syslog timestamps are UTC; the tool prints the trigger time in Pacific time.
+
+## What was checked in the UI
+
+Task timeline and Inventory insights for Southern California Warehouse and San Diego South Warehouse, the order, line and task forms for `TO0010005`, `TO0010008`, `TO0010009`. Screenshots (gitignored): `captures/scw-timeline.png`, `scw-insights.png`, `sdsw-timeline.png`, `sdsw-insights.png`, `ham-ws-home.png`. The Inventory insights tab of San Diego South Warehouse was captured but not read.
+
+## Driving HAM forms and catalog items (2026-10-27)
+
+Driver: `scripts/ui/ham-flow-ui.mjs` (`inspect`, `act`, `rowaction`, `attach`, `shot`). Findings that apply to every HAM form:
+
+- **Save, then close.** Close Task style actions read the saved record. Set fields, click Update (`#sysverb_update`), then the close button; doing both at once fails with "mandatory fields are not filled in".
+- **Frame match:** the outer shell frame URL also contains the table name, so match the inner frame by `startsWith(<instance>/<table>.do)`; `.includes()` picks the shell and `g_form` is undefined there.
+- **Fields on other tables** are set dot-walked (`hardware_disposal.vendor`, `loaner_order.asset`, `contract_asset.buyout_amount`). Reference fields take a sys_id with `g_form.setValue`, but a field the form fills by client script (RMA task stockroom) discards a different value.
+- **Not every action is a button.** Begin lease expiration process is a form link (related links); list actions ("Verify", "Depart", "Dispose") are in the related list's "Actions on selected rows..." select, with select-all ticked through `input.list_allcheckbox` (click needs `force`); the loaner Reclaim button opens a dialog inside the same frame (type the stockroom slowly and click the suggestion; `offsetParent` is null for it, use a bounding box check).
+- **Catalog items** open at `com.glideapp.servicecatalog_cat_item_view.do?sysparm_id=<id>`; variables are set with `g_form.setValue(<variable name>, <value>)` in that frame and **Order Now** (items) or **Submit** (record producers, `#submit_button`) clicked. List collectors need **Run filter** and a click on the move arrow.
+- **Approvals:** open `sysapproval_approver.do?sysparm_query=sys_id=<id>` and click `#approve`. The driver accepts `sys_id:<id>` as the record key for tables without a number.
+- **zsh gotcha:** `set -- $p` does not word-split in zsh; write each call out or use an array.
+- **Flow engine lag:** after the last task closes, a stage can lag a minute or two while the engine retries on a mutex ("Failed to get mutex ... scheduling retry"). Read again before concluding it is stuck.
+- **Read-back after a background script:** the MCP background script tool returns no output; log a line with `gs.info('HAMWALK ...')` and read it from `syslog` with a query on the message prefix.
+- Dates the user types are in the user's time zone and stored UTC.
+
+## Reading Adoption Services guided setups (2026-10-29)
+
+Detail in `reference/flows/SAM_guided_setups.md`. Method notes:
+
+- The debug browser on port 9222 may be on the login page; the user signs in, then scripts attach with `connectOverCDP('http://localhost:9222')` (the older SAM drivers default to 9223). Playwright resolved from `~/.npm/_npx/<hash>/node_modules` (the hash with a `playwright` folder; not every hash has it).
+- The Adoption Services UI is shadow DOM: `document.body.innerText` and `querySelectorAll` return nothing. Use `getByText(...).click({ force: true })` and `locator('main').ariaSnapshot()` to read task text.
+- The All menu filter ("guided setup") only shows the legacy setups; SAM setups are at `/now/adoptionservices/home`, tab All applications.
+- The section drop-down in a setup does not switch section from the driver; use Back then Start on the next section. Opening a section's task list shows every task as In Progress.
+
+## Running a SAM job or reconciliation by UI (2026-11-12)
+
+- `scripts/ui/sam-execute-job-ui.mjs <sysauto_script sys_id>` clicks **Execute Now** on the job form. It needs no `SN_*` credentials, only the signed-in browser (`PW_CDP`, default port 9222). It refuses to click on a login or MFA page and checks the job name when one is given.
+- Read the result with REST through the MCP (`samp_reconciliation_result`, `samp_license_metric_result`, `syslog` on the message prefix). Interim rows are blank or 0 for the first few seconds; read again after the job reports completed, and after a second pass.
+- The shell used on 2026-11-12 had no `SN_INSTANCE_URL`, `SN_CLIENT_ID` or `SN_CLIENT_SECRET`, so drivers that call the repo's REST helper (`scripts/lib/servicenow.mjs`) cannot run from that shell until the variables are set. The MCP reads work without them.

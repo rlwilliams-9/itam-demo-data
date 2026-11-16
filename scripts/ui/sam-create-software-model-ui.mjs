@@ -1,0 +1,30 @@
+// sam-create-software-model-ui: creates a software model (cmdb_software_product_model) through its record form, as a SAM admin does
+// (License operations > Licensing > Software models > New; the same form in classic UI at cmdb_software_product_model.do?sys_id=-1).
+// Why classic URL: the workspace list route was not mapped; the form, its client scripts and business rules are the same. Reference fields are
+// set with g_form.setValue (fires the form's onChange scripts), then Submit is clicked. Nothing computed is written.
+// Environment: PW_CDP (default http://localhost:9222), PLAYWRIGHT_MODULE_DIR, SN_INSTANCE_URL. Sign-in stays with the user.
+// Usage: node scripts/ui/sam-create-software-model-ui.mjs <manufacturer sys_id> <samp_sw_product sys_id> [<discovery map sys_id>]
+// Prints "created: <sys_id>" on success. Caller does the natural-key check (re-running creates another model) and tags the record.
+import { createRequire } from 'node:module';
+const { chromium } = createRequire(`${process.env.PLAYWRIGHT_MODULE_DIR ?? process.cwd() + '/node_modules'}/`)('playwright');
+const [manufacturer, product, discoveryMap] = process.argv.slice(2);
+if (!manufacturer || !product) throw new Error('usage: <manufacturer sys_id> <samp_sw_product sys_id> [discovery map sys_id]');
+const browser = await chromium.connectOverCDP(process.env.PW_CDP ?? 'http://localhost:9222');
+const base = process.env.SN_INSTANCE_URL ?? 'https://rlwap4.service-now.com';
+const page = await browser.contexts()[0].newPage();
+await page.goto(`${base}/cmdb_software_product_model.do?sys_id=-1`, { waitUntil: 'domcontentloaded' });
+await page.waitForSelector('#sys_original\\.cmdb_software_product_model\\.sys_id, form', { timeout: 20000 });
+await page.waitForTimeout(3000);
+const set = async (field, id) => { await page.evaluate(([f, v]) => g_form.setValue(f, v), [field, id]); await page.waitForTimeout(1500); };
+await set('manufacturer', manufacturer);
+await set('product', product);
+if (discoveryMap) await set('discovery_map', discoveryMap);
+const state = await page.evaluate(() => ({ name: g_form.getDisplayValue ? g_form.getDisplayValue('product') : '', missing: g_form.getMissingFields() }));
+console.log(`form: product ${state.name}, missing ${JSON.stringify(state.missing)}`);
+if (state.missing.length) throw new Error('mandatory fields still empty; not submitting');
+await page.locator('#sysverb_insert_and_stay, #sysverb_insert').first().click();
+await page.waitForTimeout(6000);
+const id = page.url().match(/sys_id=([0-9a-f]{32})/)?.[1] ?? (await page.evaluate(() => (window.g_form && g_form.getUniqueValue ? g_form.getUniqueValue() : '')).catch(() => ''));
+if (!/^[0-9a-f]{32}$/.test(id)) throw new Error(`submit did not create a record (at ${page.url()})`);
+console.log(`created: ${id}`);
+await page.close(); await browser.close();
