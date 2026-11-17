@@ -75,6 +75,12 @@ Behavior isn't uniform across the class tree — verify with a quick overlap che
 (`comm -12` on sys_id lists from the parent query vs. the subclass query) rather than
 assuming either way.
 
+On rlwap4 (2026-11-17) querying `cmdb_ci_hardware` with `assetISNOTEMPTY` did return every
+hardware child class (1,001 rows, equal to the sum of the per-class counts). A related trap:
+a populated `asset` does not make a CI hardware. AI Function CIs (`cmdb_ci_function_ai`,
+under `cmdb_ci_vm_object`) carry an AI digital asset. Class table and rule:
+`reference/tables/CMDB_cmdb_ci_and_Classes.md` ("Which CI classes count as hardware").
+
 ## The same pattern repeats one level up: dangling `model_id` references
 
 When planning to *fix* a CI↔asset gap by creating `alm_asset` records, you need the CI's
