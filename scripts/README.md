@@ -53,7 +53,7 @@ The Playwright drivers in `scripts/ui/` are listed at the end.
 | `27-disable-ham-sourcing-trigger.server.js` | Cleanup / toggle | Switches the sourcing trigger back off (undoes 25). |
 | `28-reclamation-dropoff-pickup.server.js` | Build | Two reclamation requests, drop-off and pick-up. |
 | `29-disposal-cancel-orders.server.js` | Build | Three disposal orders for the cancel paths. |
-| `69-unique-ci-names.server.js` | Build | Gives duplicate-named hardware CIs unique names. |
+| `69-unique-ci-names.server.js` | Build | Gives duplicate-named hardware CIs unique names. Scope: `cmdb_ci_hardware` and its child classes only (includes OT device classes; excludes AI Function / AI digital-asset CIs, which also carry an asset). Class rule: `reference/tables/CMDB_cmdb_ci_and_Classes.md`. |
 
 ## Software Asset Management (SAM)
 
