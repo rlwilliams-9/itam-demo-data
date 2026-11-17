@@ -98,6 +98,9 @@ Verify: the Oracle counts above were read on 2026-11-12. The GLAS download was r
 | Install "Database Server Enterprise" on `ITD-AZ-ORA01` (platform-created by Connections) | +1 install, `active` true, reconciled to the Enterprise model, no metric result | Jobs run by UI: Connections, Deduplicate, reconciliation RR0001124 and RR0001125 | `cloud_license_type` and the cloud fields stayed empty; the install is not counted |
 | Reconciliations | RR0001117 to RR0001125 | n/a | Enterprise Per Processor position consumed 62 throughout (no change from the cloud install) |
 
+**Rung E status (2026-11-16): BYOL BLOCKED.** The cloud install is not counted and the BYOL result cannot be reached on rlwap4 (no cloud discovery source; the manual-tag route does not apply to Oracle Database, see `reference/flows/SAM_cloud_license_type.md`). Accepted as blocked by the user. The stand-in cloud records stay (no deletes).
+
+
 Multitenant position after this build: owned 10, consumed **0** (was 4 at 19:37 UTC, before the 20:18 usage run). Restoring 4 needs a Multitenant usage input the platform can map; no mapping feature exists on the instance, and none was added.
 
 ## Not yet built
