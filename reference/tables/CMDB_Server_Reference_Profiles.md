@@ -82,6 +82,7 @@ Update (same day): script 72 simulated Discovery on 18 CIs (profiles A, D, V1, V
 - **ESX hosts** lack `cpu_core_thread`, `environment` and `assigned_to`.
 
 ## See also
+- `CMDB_Base_Data_Realism.md` (the same profiles applied to base data by scripts 123-125)
 - `CMDB_Models.md` (`socket_count`, model fields)
 - `CMDB_cmdb_ci_and_Classes.md` (CI classes)
 - `SAM_CMDB_Success_Advisor.md` (which CI fields the advisor counts)

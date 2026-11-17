@@ -1,6 +1,6 @@
 # Source Tag Convention
 
-Instance release: Australia patch 5a (glide-australia-02-11-2026__patch5aw42-10-08-2026_10-13-2026_1247) | Plugin versions: sn_hamp 15.2.0, sn_itam_common 15.1.4 | Verified: 2026-10-22 (rlwap4; tag round-trip checked on `cmdb_hardware_product_model` only)
+Instance release: Australia patch 5a (glide-australia-02-11-2026__patch5aw42-10-08-2026_10-13-2026_1247) | Plugin versions: sn_hamp 15.2.0, sn_itam_common 15.1.4 | Verified: 2026-10-22 (rlwap4; tag round-trip checked on `cmdb_hardware_product_model` only); base-data exception section added 2026-11-17 on patch 5b (scripts 123-125 dry runs, nothing written)
 
 > **Possibly stale (checked 2026-11-16):** rlwap4 now reports Australia patch 5b. This doc was verified on patch 5a. Re-verify before relying on it.
 
@@ -75,7 +75,22 @@ Tags mark ownership; they are not the lookup key. Scripts look up by a stable na
 | `alm_hardware` | `serial_number`; the asset tag follows the naming section above |
 | `cmdb_ci` children | the CI name from the naming section above |
 
-A row found by natural key **without** the tag is not demo data. The script skips it and reports it; it never adopts or edits it.
+A row found by natural key **without** the tag is not demo data. The script skips it and reports it; it never adopts or edits it. The one exception is the base-data fixes below.
+
+## Exception: base-data fixes (scripts 123, 124, 125; added 2026-11-17)
+
+Scripts `123-base-cpu-ram.server.js`, `124-base-os-by-make.server.js` and `125-base-host-env-owner.server.js` edit **untagged** CIs on purpose, to bring base data up to the realistic values in `reference/tables/CMDB_Base_Data_Realism.md`. The exception is narrow:
+
+- **What may be written:** only plain, user-editable CI fields, fill-only unless stated: CPU and RAM fields (123), `os` and `os_version` (124; corrective only for a real Mac showing Windows), `environment` and `assigned_to` (125). No deletes, no inserts, no computed fields (`install_status`, `state`, `stage`, `substatus` and similar), no platform-made tables.
+- **Bulk update, confirmed per run:** each live run (`DRY_RUN = false`) needs the user's explicit confirmation for that run, after they have read the dry-run plan. A confirmation does not carry over to a later run or another instance. rlwap2 is reference-only and is never written.
+- **The rows stay untagged.** The scripts do not add the source tag to base rows: a tag would make them look like demo data, and a demo cleanup (tag filter) would then pick them up.
+- **`SCOPE`:** each script has `var SCOPE = 'base';` (`'base'`, `'demo'` or `'all'`). `'demo'` and `'all'` apply the same fill-only rules to tagged rows.
+
+### Finding a changed base row afterwards (audit)
+
+1. **Syslog, the primary record.** A live run logs one line per changed CI: `<PREFIX> SET <BUILD_VERSION> <name> [<class>] <sys_id> <field changes, with the old value where there was one>`. Prefixes: `BDCPU` (123), `BDOS` (124), `BDHOST` (125). Query `syslog` with `messageSTARTSWITHBDCPU SET base-` (or the full build stamp, for example `base-2026.11.17.1`). The start line of each run logs `DRY_RUN`, `SCOPE` and the user it ran as. Syslog is rotated by the instance's table cleanup, so copy the lines out if they must be kept.
+2. **`sys_updated_on` and `sys_updated_by`.** The changed CIs carry the run time and the running user (the admin on Scripts - Background, `system` through the MCP tool). Combine with the syslog time window; on its own this is not proof, because any later edit moves it.
+3. **Field history (`sys_audit`).** Where the CI table is audited, the field change with its old value is in the record's history. Whether `cmdb_ci` and its children are audited on a given instance is `UNVERIFIED` (not read on rlwap4).
 
 ## Cleanup
 
