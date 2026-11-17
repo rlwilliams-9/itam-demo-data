@@ -2,7 +2,7 @@
 
 Instance release: Australia patch 5a (glide-australia-02-11-2026__patch5aw42-10-08-2026_10-13-2026_1247) | Plugin versions: sn_hamp 15.2.0, sn_itam_common 15.1.4 | Verified: 2026-10-27 (rlwap4, every workflow below walked end to end)
 
-> **Possibly stale (checked 2026-11-16):** rlwap4 now reports Australia patch 5b. This doc was verified on patch 5a. Re-verify before relying on it.
+> **Possibly stale (checked 2026-11-16):** rlwap4 now reports Australia patch 5b. This doc was verified on patch 5a. Re-verify before relying on it. **Exception:** "Refresh order: placing it from the catalog (rung 0)" was walked on patch 5b (glide-australia-02-11-2026__patch5bw46-11-07-2026, build date 11-11-2026_0042) on 2026-11-17; that section is current.
 
 Purpose: when a build is requested "at stage X", this doc says exactly which records to create and which UI actions to run, in order, to reach X. Nothing is seeded at a stage (CLAUDE.md, "Real flow only"): a record is created as a draft, and the platform's flows move it as tasks are closed. To reach a stage, run the ladder up to the row for that stage and stop.
 
@@ -163,12 +163,58 @@ Built walk on `ITD-CTR-LSE-001`: `ITD-HW-000013` extended, `014` bought out, `01
 
 The first four steps below were walked first and stopped at Fulfillment; the Procurement sourcing and the refresh line tasks were walked afterwards and are in the next two sections. What is verified up to Fulfillment:
 
-1. Order from the catalog (open the item in the classic catalog view, set variables with `g_form.setValue`, click **Order Now**; for list collector variables such as the refresh order's Assets, click **Run filter**, select the options and click the move arrow, because `setValue` of ids is ignored until the options are loaded). The RITM is created at stage `waiting_for_approval`, approval `not requested`, no flow context. Built: `RITM0010007` (Hardware Asset Refresh Order, single model Dell Pro 14, three aged Latitude 7450 assets), `RITM0010008` (Hardware Inventory Stock Order, three MacBook Air 13-inch M4 into Southern California Warehouse).
+1. Order from the catalog (open the item in the classic catalog view, set variables with `g_form.setValue`, click **Order Now**; for list collector variables such as the refresh order's Assets, click **Run filter**, select the options and click the move arrow, because `setValue` of ids is ignored until the options are loaded; the refresh order has its own driver and rung 0, see "Refresh order: placing it from the catalog" below). The RITM is created at stage `waiting_for_approval`, approval `not requested`, no flow context. Built: `RITM0010007` (Hardware Asset Refresh Order, single model Dell Pro 14, three aged Latitude 7450 assets), `RITM0010008` (Hardware Inventory Stock Order, three MacBook Air 13-inch M4 into Southern California Warehouse).
 2. The platform creates a **request-level approval** for the requester's manager (`sysapproval_approver` on the REQ, approver Eric Schroeder here, state requested). Open that record and click **Approve** (`#approve`). The RITM moves to `fulfillment` and the HAM flow starts (RITM `flow_context` set; refresh: Hardware Asset Refresh Flow; stock order: Hardware Stock Order Flow).
 3. The flow then logs "Skipping approvals due to invalid rule: ApprovesRejectsAny": its own "placeholder" approval is skipped by the platform, so no RITM approver is needed. The RITM `approval` field reads `requested` forever; that is cosmetic. Adding an approver on the RITM and approving it changes nothing for the flow (tested).
 4. The flow now waits for `sc_req_item.sourced = true`, then `received = true`, then (refresh) for the items to be refreshed. Nothing in the HAM workspace or the classic RITM form offers a sourcing action. The platform had already created a catalog task **Source Request Items** on the request (parent = REQ, its `request_item` is empty, so a query by RITM misses it); sourcing is done from that task (next section).
 
 The refresh order's replacement assets are not "eligible for refresh" on the RITM (field `Eligible for refresh` = false for assets younger than the model's lifecycle), and the order was accepted anyway.
+
+### Refresh order: placing it from the catalog (rung 0, walked 2026-11-17 on patch 5b)
+
+Driver: `scripts/ui/ham-refresh-order-ui.mjs` (`inspect`, `order`; DRY_RUN on by default). Call:
+`DRY_RUN=0 node scripts/ui/ham-refresh-order-ui.mjs order <cat item sys_id> <replacement model sys_id> <asset sys_id|tag> ...`
+On success it prints `request: <REQ> <REQ sys_id>; stage <stage>` and then the stable line `ordered: <RITM number> <RITM sys_id>`. A re-run for an asset already on an open refresh order stops with "is not offered in Assets" (exit 1) and orders nothing (verified).
+
+**Catalog item variables** (Hardware Asset Refresh Order, `sc_cat_item`, flow Hardware Asset Refresh Flow). Direct variables plus four variable sets; the ones a user fills for a single-model refresh are in bold:
+
+| Variable (name) | Type | Set | Notes |
+|---|---|---|---|
+| **`type_of_refresh`** | Select box (5), mandatory | item | default `single_model`; `multi_model` switches to the Multi model set |
+| `sn_hamp_process` | Select box (5) | item | default `sn_hamp_hw_refresh`; not shown to the user |
+| `location` | Reference (8) `cmn_location` | item | default is the requester's location; left as is |
+| **`replacement_model`** | Reference (8) `cmdb_hardware_product_model` | Single model (one-to-one) | qualifier `HAMAssetRefreshUtils.singleReplacementModelRefQual`: `status=In Production` (or CSDM Operational / In Use when CSDM is active) |
+| **`assets`** | List collector (21), list table `alm_hardware` | Single model (one-to-one) | qualifier `HAMAssetRefreshUtils.refreshAssetsfilter`: no open refresh order on the asset (`refresh_request_line` empty or cancelled) |
+| `multi_replacement_model`, `asset` | Reference (8) | Multi model (one-to-many, `multi_model_set`) | one row per aged asset; not walked |
+| `sn_hamp_model`, `sn_hamp_quantity`, `sn_hamp_quantity_sourced` | Reference / Integer | HAM sourcing set (one-to-many, `sn_hamp_sourcing_set`) | filled by the platform after ordering (`updateRefreshSourcingSet`), not by the user |
+| `sn_hamp_hw_asset_process` | Select box (5) | HAM process set | stored as `sn_hamp_hw_refresh` |
+
+**Steps (classic catalog view `com.glideapp.servicecatalog_cat_item_view.do?sysparm_id=<item>`):**
+
+1. Leave Type of refresh at Single model. Set Replacement model (`g_form.setValue` of the model sys_id is accepted and reads back with its display value).
+2. Assets list collector: the slushbucket selects are `assets_select_0` (Available) and `assets_select_1` (Selected); **Run filter** is `#assets_run`; the add arrow is `#add_to_collection_button`. The collector opens with the condition **Eligible for refresh is true** and nothing loaded.
+3. Click **Run filter**. Under the default condition the demo Latitude 7450s are **not offered**: `eligible_for_refresh` is false on them (a field the platform computes from the model lifecycle; do not write it). Delete the condition (its Delete button) and click **Run filter** again: 100 options loaded on rlwap4.
+4. Select the aged asset in Available (option text is `<asset tag> - <model display name>`, value the `alm_hardware` sys_id), click the add arrow. `g_form.getValue('assets')` then reads the comma-separated sys_ids.
+5. **Order Now** (`#order_now`). The browser goes to `com.glideapp.servicecatalog_checkout_view_v2.do?...&sysparm_sys_id=<REQ sys_id>&sysparm_new_request=true`.
+
+**What the platform produces:** REQ and RITM (RITM stage `waiting_for_approval`, state Open, approval `not requested`, no `flow_context`); `price` = replacement model cost x number of assets; a **request-level approval** (`sysapproval_approver` on the REQ, approver = requester's manager, state `requested`); and on each aged asset `alm_asset.refresh_request_line` = the RITM, set at order time by `HAMAssetRefreshUtils.processRefreshRitm`. The next rung is step 2 of the list above (approve the request approval).
+
+**Finding the order again from its aged asset** (both verified on `RITM0010014`):
+
+- `alm_asset.refresh_request_line` = RITM sys_id. Set while the order is open; it is cleared later for assets the order did not refresh (`processUnrefreshedAssets`) and was found empty on the completed order `RITM0010007`'s aged assets, so use it for open orders only.
+- `sc_item_option_mtom` with `sc_item_option.item_option_new.name=assets^sc_item_option.valueLIKE<asset sys_id>` returns `request_item` (the RITM). Durable: the variable value keeps the comma-separated asset sys_ids for the life of the RITM.
+
+**Finding the purchase order from the RITM:** `proc_po_item.request_line` = the RITM sys_id (verified on `POL0010010` / `RITM0010007`); `proc_po_item.purchase_order` is the `proc_po`. The PO line also carries `product_catalog` = the refresh catalog item and `model` = the replacement model.
+
+**Traps:**
+
+- `g_form.setValue('assets', <ids>)` is ignored until the options are loaded; select them in Available and use the add arrow.
+- The Available list is capped at the first 100 matching rows (cap value seen on rlwap4; the property behind it is `UNVERIFIED`). An asset outside the first 100 is not offered and the driver stops with "not offered". Narrowing the condition (for example Asset tag is ...) instead of deleting it is the user's way round; the driver does not do it yet.
+- An asset already on an open refresh order is filtered out by the qualifier, so re-running the driver for the same asset stops at "not offered" instead of creating a duplicate order.
+- The checkout page renders the order only on its first load; opened again it reads "Order: Empty". The driver reads the RITM from `sc_req_item.do?sysparm_query=request=<REQ sys_id>` instead.
+- For this user the Next Experience shell route redirected to `navpage.do`; the driver opens the classic URL directly.
+
+Built: `RITM0010014` / `REQ0010014` (1 x `ITD-HW-000002`, Latitude 7450 in use by Adela Cervantsz, replaced by Dell Pro 14; ordered as admin; request approval for Eric Schroeder, requested). Seen in the browser: RITM form at Waiting Approval with `ITD-HW-000002` in Selected; the approval form (screenshots `captures/ham-refresh-order-ritm.png`, `ham-refresh-order-approval.png`). The driver's last step (reading the RITM from its form after Order Now) was rewritten after this order and checked against `REQ0010014` read-only, not on a second live order.
 
 Standard Hardware Asset Request and Zero touch request: **on rlwap4 no catalog item is bound to the Standard Hardware Asset Request flow, and there is no flow named Zero touch request** (only the draft Zero Touch Asset Refresh Flow exists), unlike rlwap2. These two cannot be started from a catalog order here; do not promise builds at any of their stages on this instance.
 
