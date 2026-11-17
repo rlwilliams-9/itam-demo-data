@@ -21,6 +21,7 @@ Naming: flat files here, product prefix first (`HAM_`, `SAM_`, `CMDB_`, `EAM_`, 
 | `rlwap2_Table_Schema_Reference.md` | All | Overview and inventory for CMDB, HAM, SAM, CCM |
 | `CMDB_cmdb_ci_and_Classes.md` | CMDB | `cmdb_ci`, `cmdb_ci_computer`, `cmdb_ci_server`, `cmdb_ci_vm_instance` |
 | `CMDB_Models.md` | CMDB | `cmdb_model`, hardware and software product models |
+| `CMDB_Base_Data_Realism.md` | CMDB / SAM / HAM | Realistic targets for base (untagged) CIs: CPU/RAM profiles by class and make, OS by make, host environment and owner rules, what scripts 123-125 change (2026-11-17, rlwap4 dry runs) |
 | `CMDB_Server_Reference_Profiles.md` | CMDB / SAM | Mock server profiles (hardware model + CI CPU, RAM, OS fields), which calculation each feeds, Discovery as source (2026-11-02, repo-derived, not live-read) |
 | `CMDB_Relationships.md` | CMDB | `cmdb_rel_ci`, `cmdb_rel_type`, asset-to-CI storage |
 | `CMDB_Reference_Data.md` | CMDB | `core_company`, location, department, cost center, `sys_user` |

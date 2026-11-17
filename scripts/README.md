@@ -1,6 +1,6 @@
 # Scripts index
 
-Instance release: n/a (index of repo files, no instance read) | Plugin versions: n/a | Verified: 2026-11-16 (script header comments only)
+Instance release: n/a (index of repo files, no instance read) | Plugin versions: n/a | Verified: 2026-11-17 (script header comments only)
 
 Every script in this folder is in one of the groups below. The filenames are the names the findings docs use, so they are not moved. Run order is by number prefix.
 
@@ -161,6 +161,16 @@ These scripts are the research behind `reference/flows/SAM_Oracle_stage_ladder.m
 | `120-sam-oracle-cloud-byol-ire.server.js` | Probe | Cloud BYOL, IRE build step (rung E). |
 | `121-sam-oracle-cloud-byol-parents.server.js` | Stand-in | Completes the cloud parent chain. Documented deviation. |
 | `122-sam-oracle-cloud-byol-host-standin.server.js` | Stand-in | Azure cloud host and Oracle instance for the BYOL probe. |
+
+## Base data (realistic values on untagged CIs)
+
+Fixes for base data (rows without the source tag), rules in `reference/tables/CMDB_Base_Data_Realism.md`. Background scripts, ES5, with top-level `var DRY_RUN = true;` and `var SCOPE = 'base';` ('base', 'demo' or 'all'). No deletes, no computed fields; bulk updates on base data, so each live run needs the user's confirmation (`reference/instance-notes/source_tag_convention.md`, "Exception: base-data fixes"). Script 69 (unique CI names) is the other base-data fix.
+
+| Script | Group | Notes |
+|---|---|---|
+| `123-base-cpu-ram.server.js` | Build (base data) | Fill-only CPU and RAM fields on servers and install hosts, deterministic profiles by class, CPU maker and make. Log prefix `BDCPU`. |
+| `124-base-os-by-make.server.js` | Build (base data) | Fills a blank OS by class and make; corrects real Macs showing Windows; reports wrong-manufacturer rows. The OS phase of 50 without deletes. Log prefix `BDOS`. |
+| `125-base-host-env-owner.server.js` | Build (base data) | Fill-only `environment` (name rule) and `assigned_to` (asset, owner, server owner, next free user) on install hosts. Log prefix `BDHOST`. |
 
 ## Shared helpers (`scripts/lib/`)
 

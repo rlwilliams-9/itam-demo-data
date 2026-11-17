@@ -1,6 +1,6 @@
 # HAM Dataset Manifest
 
-Instance release: Australia patch 5b (glide-australia-02-11-2026__patch5bw46-11-07-2026_11-11-2026_0042) | Plugin versions: sn_hamp 15.2.0, sn_itam_common 15.1.4 (last read on patch 5a, 2026-10-27; NOT re-read on patch 5b, because the admin role cannot read `sys_plugins`, `sys_app` or `v_plugin`) | Verified: 2026-11-16 (rlwap4 counts re-read on patch 5b: all 6 tagged tables match this manifest; build scripts 01-03, 06, 07, 12, 14 and 16 last verified 2026-10-27 on patch 5a; refresh order `RITM0010014` added and verified 2026-11-17 on patch 5b, untagged catalog order, so the tagged counts are unchanged)
+Instance release: Australia patch 5b (glide-australia-02-11-2026__patch5bw46-11-07-2026_11-11-2026_0042) | Plugin versions: sn_hamp 15.2.0, sn_itam_common 15.1.4 (last read on patch 5a, 2026-10-27; NOT re-read on patch 5b, because the admin role cannot read `sys_plugins`, `sys_app` or `v_plugin`) | Verified: 2026-11-17 base-data scripts 123-125 added (dry runs only, tagged counts unchanged); 2026-11-16 (rlwap4 counts re-read on patch 5b: all 6 tagged tables match this manifest; build scripts 01-03, 06, 07, 12, 14 and 16 last verified 2026-10-27 on patch 5a; refresh order `RITM0010014` added and verified 2026-11-17 on patch 5b, untagged catalog order, so the tagged counts are unchanged)
 
 Target: rlwap4 (MCP `zboot`). Baseline before any build is in `reference/instance-notes/rlwap4_ham_baseline.md`. Tag convention: `reference/instance-notes/source_tag_convention.md`.
 
@@ -202,6 +202,16 @@ Per-model GA dates are in `GA_DATES` in the script. Only near-term end of suppor
 ### Users
 
 None created; existing rlwap4 users and stockrooms are reused.
+
+## Base data fixes (scripts 123-125, build `base-2026.11.17.1`, 2026-11-17, dry runs only)
+
+These scripts change **untagged base CIs**, not the demo dataset, so the record counts in this manifest do not change. Rules and target values: `reference/tables/CMDB_Base_Data_Realism.md`; the source-tag exception and the audit trail: `reference/instance-notes/source_tag_convention.md`. Each live run is a bulk update on base data and needs the user's confirmation; none has been run.
+
+| Script | What it fixes | rlwap4 dry-run plan (`SCOPE='base'`) |
+|---|---|---|
+| `123-base-cpu-ram.server.js` | CPU and RAM on servers and install hosts, fill-only | 83 CIs: 40 servers, 43 install hosts (40 Intel MacBooks, 3 Dell Pro 14); failed 0 |
+| `124-base-os-by-make.server.js` | Blank OS by class/make; real Macs showing Windows; wrong-manufacturer rows reported | 2 fills, 2 reported (an ASUS with make Apple, a storage switch), 0 Macs showing Windows; failed 0 |
+| `125-base-host-env-owner.server.js` | `environment` and `assigned_to` on install hosts, fill-only | 43 hosts / 65 installs get environment Production; 0 owner gaps; failed 0 |
 
 ## Open decisions
 
