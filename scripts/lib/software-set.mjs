@@ -7,7 +7,8 @@
 
 // Host groups. 'itd-computers' = tagged HAM CIs (script 03) that are In use and assigned to a person.
 // 'itd-servers' = tagged HAM servers. 'base-mac' = existing base-data Mac computers (asset tags below, picked once on
-// 2026-10-27 as every 7th In-use assigned Mac, so a later change to the base data does not move the set).
+// 2026-10-27 as every 7th In-use assigned Mac, so a later change to the base data does not move the set), or the
+// fallback rule (BASE_MAC_FALLBACK) on an instance where none of those tags exists.
 export const BASE_MAC_TAGS = [
   'P1000240', 'P1000396', 'P1000403', 'P1000410', 'P1000417', 'P1000477', 'P1000484', 'P1000491', 'P1000498', 'P1000505',
   'P1000512', 'P1000519', 'P1000526', 'P1000533', 'P1000540', 'P1000547', 'P1000554', 'P1000561', 'P1000568', 'P1000575',
@@ -16,6 +17,21 @@ export const BASE_MAC_TAGS = [
   'P1000722', 'P1000729', 'P1000736', 'P1000743', 'P1000750', 'P1000757', 'P1000764', 'P1000771', 'P1000778', 'P1000785',
   'P1000792', 'P1000799', 'P1000806', 'P1000813', 'P1000820', 'P1000827', 'P1000834', 'P1000841', 'P1000848', 'P1000855',
 ];
+
+// Host rule for 'base-mac'. 'tags' = BASE_MAC_TAGS above, used whenever at least one of them is found (rlwap4: all 60).
+// 'fallback' = used only when none is found (an instance without the rlwap4 base data): In-use, assigned cmdb_ci_computer
+// rows that are not demo CIs (comments not starting with the source tag), the tiers in order, each by name then sys_id,
+// up to `limit` hosts. In fallback mode a product's hosts that already have its tagged install come first, so re-runs stay
+// on the same hosts. Keep in step with FALLBACK_TIERS and fallbackHosts() in scripts/30-sam-installs.server.js.
+export const BASE_MAC_FALLBACK = {
+  limit: BASE_MAC_TAGS.length,
+  excludeCommentsPrefix: 'source:itam-demo-data',
+  order: ['name', 'sys_id'],
+  tiers: [
+    { why: 'apple', query: 'install_status=1^assigned_toISNOTEMPTY^sys_class_name=cmdb_ci_computer^manufacturer.nameSTARTSWITHApple^ORmodel_id.manufacturer.nameSTARTSWITHApple' },
+    { why: 'other', query: 'install_status=1^assigned_toISNOTEMPTY^sys_class_name=cmdb_ci_computer' },
+  ],
+};
 
 // Marker in cmdb_sam_sw_install.instance_key (the table has no free-text tag field). Constant on purpose: it is part of
 // the install's identity, so it must not change with the build stamp.
