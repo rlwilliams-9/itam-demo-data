@@ -90,6 +90,8 @@ Request `state`: 1 Open, 2 Completed, 3 Cancelled (set by the platform from the 
 | 4 | `completed` | Receive task: Asset received = Yes (replace also needs the replacement asset on the Receive tab), Update, **Close Task** | asset_received; replacement_asset for Replace (In stock, Available, no parent) | Repair: asset In stock / Available, back in the stockroom. Replace: asset Retired (`install_status` 7) substatus `vendor_credit`, replacement asset acquisition method `rma_replacement`; line `completed` |
 | 5 | Request `completed`, state 2 | Automatic when every line is completed or cancelled | | Request stage `completed` |
 
+Stored values for the task fields (read from `sys_choice` on rlwap4, 2026-11-17; see `../tables/HAM_RMA_and_Disposal.md`): RMA action `onsite` / `offsite`; Repair confirmation `Y` / `N`; Vendor action `repair` / `replace`; Asset received `Y` / `N`.
+
 Request stays state 1 / `open` while any line is open. A request cannot be cancelled once an assessment task is closed on any line (HAMRMAUtils).
 
 ## Loaner (`sn_hamp_loaner_asset_order`, tasks in `sn_hamp_loaner_asset_task`)
@@ -156,6 +158,25 @@ Two levels: the contract (`substate`) and each covered asset (`stage` on the con
 - Preparation: Close (no fields). Asset becomes In stock / `pending_transfer`.
 - Shipment: Shipping carrier, Tracking number (`track_number`), Ship date, Update, Close. Asset becomes `install_status` 9 (Pending disposal state group).
 - Return confirmation: set `contract_asset.return_confirmation` = Y and `contract_asset.lease_settlement` = N (Y adds a settlement task and PO), Update, Close: asset row `stage` = `completed`, the asset is Retired (`install_status` 7) with substate `lease_return`.
+
+**Task names and values** (read on rlwap4, 2026-11-17, from `sys_choice` and `sys_ui_action`; not yet driven through the UI from these values):
+
+| `sn_hamp_contract_asset_task.task_name` | Label | Path |
+|---|---|---|
+| `lease_planning` | Planning | all |
+| `lease_extension` | Extension | Extend |
+| `lease_extension_confirmation` | Extension Confirmation | Extend |
+| `lease_buyout` | Buyout | Buyout |
+| `lease_buyout_confirmation` | Buyout Confirmation | Buyout |
+| `lease_collection` | Collection | Return |
+| `lease_preparation` | Preparation | Return |
+| `lease_shipment` | Shipment | Return |
+| `lease_return_confirmation` | Return Confirmation | Return |
+| `lease_return_settlement` | Lease Return Settlement | Return, only when `lease_settlement` = Y |
+
+- The planning task's **Lease action** takes its list from `clm_m2m_contract_asset.lease_action`: `return`, `extend`, `buyout`.
+- Task `state`: 1 Open, 2 Work in Progress, 3 Closed Complete.
+- The purchase order's lease **Receive** (`lease_po_receive` on `proc_po`, sn_hamp; a second one, `common_lease_po_receive`, is in sn_itam_common) is a server-side action with no client script: clicking it calls `receiveLeasePO` and reloads the PO, with **no dialog**. Read from the UI action definition; confirm on screen at the next walk.
 
 Built walk on `ITD-CTR-LSE-001`: `ITD-HW-000013` extended, `014` bought out, `018` returned, `016` and `017` left at planning.
 
