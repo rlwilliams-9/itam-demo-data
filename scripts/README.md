@@ -171,6 +171,7 @@ Fixes for base data (rows without the source tag), rules in `reference/tables/CM
 | `123-base-cpu-ram.server.js` | Build (base data) | Fill-only CPU and RAM fields on servers and install hosts, deterministic profiles by class, CPU maker and make. Log prefix `BDCPU`. |
 | `124-base-os-by-make.server.js` | Build (base data) | Fills a blank OS by class and make; corrects real Macs showing Windows; reports wrong-manufacturer rows. The OS phase of 50 without deletes. Log prefix `BDOS`. |
 | `125-base-host-env-owner.server.js` | Build (base data) | Fill-only `environment` (name rule) and `assigned_to` (asset, owner, server owner, next free user) on install hosts. Log prefix `BDHOST`. |
+| `126-lease-contract.server.js` | Build | One fresh Lease contract as a draft over chosen assets (settings: contract number, tags, day offsets); activation and lease expiration are UI steps. |
 
 ## Shared helpers (`scripts/lib/`)
 
