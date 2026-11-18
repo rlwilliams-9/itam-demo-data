@@ -15,7 +15,7 @@
 //
 // Settings (top-level vars, so a caller can set them):
 //   CONTRACT_NUMBER     vendor_contract, the natural key. Prefix ITD-CTR- (source_tag_convention.md). Max 40 characters.
-//   TAGS                asset tags to cover. Each must exist, not be retired and have no lease contract (or this one).
+//   TAGS                asset tags to cover (a list, or one comma-separated string). Each must exist, not be retired and have no lease contract (or this one).
 //   STARTS_OFFSET_DAYS  start date, days from today (negative = past). ENDS_OFFSET_DAYS: end date, must be after today.
 //                       Defaults: a short-term lease that started 100 days ago and ends in 30, so it fits demo assets bought
 //                       in the last few months (an asset bought after its lease started would look wrong) and is due to expire.
@@ -39,6 +39,10 @@ var CONTRACT_ADMIN = 'admin';
 var TAG = 'source:itam-demo-data;build:' + BUILD_VERSION;
 
 (function () {
+  // TAGS may also be one comma-separated string ('A,B'): a caller that can only set literal values passes it that way.
+  if (typeof TAGS === 'string') TAGS = TAGS.split(',').map(function (s) { return s.trim(); }).filter(function (s) { return s; });
+  // Number settings may arrive quoted ('-100') for the same reason.
+  STARTS_OFFSET_DAYS = Number(STARTS_OFFSET_DAYS); ENDS_OFFSET_DAYS = Number(ENDS_OFFSET_DAYS); LEASE_TERM_MONTHS = Number(LEASE_TERM_MONTHS);
   var counts = { created: 0, updated: 0, skipped: 0, reported: 0, failed: 0 };
   function log(m) { gs.info('LSESEED ' + m); }
   function day(offset) { var g = new GlideDateTime(); g.addDaysLocalTime(offset); return g.getLocalDate().getValue(); }
@@ -58,6 +62,7 @@ var TAG = 'source:itam-demo-data;build:' + BUILD_VERSION;
   // Settings and reference data
   var problems = [];
   if (!/^ITD-CTR-/.test(CONTRACT_NUMBER) || CONTRACT_NUMBER.length > 40) problems.push('CONTRACT_NUMBER must start ITD-CTR- and be at most 40 characters');
+  if (isNaN(STARTS_OFFSET_DAYS) || isNaN(ENDS_OFFSET_DAYS) || isNaN(LEASE_TERM_MONTHS)) problems.push('STARTS_OFFSET_DAYS, ENDS_OFFSET_DAYS and LEASE_TERM_MONTHS must be numbers');
   if (ENDS_OFFSET_DAYS < 1 || STARTS_OFFSET_DAYS >= ENDS_OFFSET_DAYS) problems.push('the lease must end after today and start before it ends');
   if (!TAGS.length) problems.push('TAGS is empty');
   var model = one('cmdb_contract_product_model', 'name', 'Lease');

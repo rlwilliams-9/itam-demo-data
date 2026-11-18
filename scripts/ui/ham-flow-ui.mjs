@@ -21,10 +21,19 @@ async function openForm(page, table, number) {
   const key = number.startsWith('sys_id:') ? `sys_id=${number.slice(7)}` : number.startsWith('q:') ? number.slice(2) : `number=${number}`;
   const target = `${table}.do?sysparm_query=${key}`;
   await page.goto(`${BASE}/now/nav/ui/classic/params/target/${encodeURIComponent(target)}`, { waitUntil: 'domcontentloaded' });
-  await page.waitForTimeout(6000);
-  const frame = page.frames().find((f) => f.url().startsWith(`${BASE}/${table}.do`));
-  if (!frame) throw new Error(`form frame for ${table} ${number} not found`);
-  return frame;
+  // Poll for the inner form frame and its g_form instead of a fixed wait: the first load of the classic shell in a fresh
+  // browser took longer than 6 s on rlwap2 (2026-11-18) and the frame was not there yet.
+  const deadline = Date.now() + 45000;
+  await page.waitForTimeout(3000);
+  while (Date.now() < deadline) {
+    const frame = page.frames().find((f) => f.url().startsWith(`${BASE}/${table}.do`));
+    if (frame && (await frame.evaluate(() => typeof g_form !== 'undefined' && document.readyState === 'complete').catch(() => false))) {
+      await page.waitForTimeout(1500); // let onLoad client scripts settle
+      return frame;
+    }
+    await page.waitForTimeout(1000);
+  }
+  throw new Error(`form frame for ${table} ${number} not found within 45 s`);
 }
 
 const [cmd, table, number, ...rest] = process.argv.slice(2);

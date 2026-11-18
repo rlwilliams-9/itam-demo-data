@@ -207,8 +207,16 @@ try {
       else {
         await f.locator('#ok_button').first().click();
         await page.waitForTimeout(8000);
+        // The UI page posts and redirects back to the order; a rejected date shows an error message there and nothing changes.
+        const messages = (await Promise.all(page.frames().map((fr) => fr.evaluate(() =>
+          [...document.querySelectorAll('.outputmsg_error, .outputmsg_text, .alert-danger, .notification-error')].map((m) => m.innerText.trim()).filter(Boolean).join(' | ')).catch(() => ''))))
+          .filter(Boolean).join(' | ');
+        if (messages) console.log(`message: ${messages}`);
+        await page.screenshot({ path: path.join(CAPTURES, 'loaner-reclaim-after.png') });
         const after = await openOrder(page, number);
         console.log(`order ${number} after OK: stage ${after.stage}`);
+        // Reclaim completes the order at once (the platform makes and closes the reclaim task); anything else is a refusal.
+        if (after.stage !== 'completed') throw new Error(`Reclaim was not accepted: order ${number} is still ${after.stage}${messages ? ` (${messages})` : ''}. A returned date of today or later in the signed-in user's time zone is refused.`);
         console.log(`reclaimed: ${number}`);
       }
     }
