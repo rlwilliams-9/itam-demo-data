@@ -108,6 +108,23 @@ The flow waits until `start_date` minus `lead_time` (default 2 days) before it c
 | 2 | `deployed` (state 2) | Close the Deploy task (no fields) | none | Order `deployed`; asset In use (`install_status` 1), assigned to requester, stockroom emptied |
 | 3 | `completed` (state 3) | On the order click **Reclaim** (visible only while `deployed`); in the dialog set Asset returned = Yes, Asset functional, Stockroom (type slowly and click the suggestion), Returned on, **OK** | stockroom; returned date must not be in the future (today's date was rejected, yesterday's accepted) | `reclaim` task created and closed by the platform; order `completed`, `asset_returned` Y; asset back In stock / Available in the chosen stockroom, assignment and process cleared |
 
+### Driving the loaner ladder (walked again 2026-11-17 on rlwap4, Australia patch 5b)
+
+Driver: `scripts/ui/ham-loaner-ui.mjs` (`inspect`, `submit`, `reclaim-inspect`, `reclaim`; `DRY_RUN` on by default), plus `scripts/ui/ham-flow-ui.mjs act` for the two tasks. Built walk: `LAO0001003` (start +2 days, return +7) submitted, prepared with `ITD-HW-000064`, deployed and reclaimed to Completed in one sitting. Steps and what was read back:
+
+| # | Step | Driver call | Read back on rlwap4 |
+|---|---|---|---|
+| 0b | Submit the producer | `ham-loaner-ui.mjs submit <producer> <location> <model> <start> <return> <justification>` | Info message "Your Loaner Request LAO... for <model> model is successfully submitted." on catalog home (the producer's `redirect_url` is `catalog_home`); order `prepare`, Prepare task created at once. The driver reads the number from that message and prints `ordered: <LAO> <sys_id>` |
+| 1 | Prepare task | `ham-flow-ui.mjs act sn_hamp_loaner_asset_task <AT> "#sysverb_update" loaner_order.asset=<asset sys_id>`, then `act ... "#asset_close_task"` | Asset In stock / `pending_install`, `reserved_for` the requester; `deploy` task created |
+| 2 | Deploy task | `ham-flow-ui.mjs act sn_hamp_loaner_asset_task <AT> "#asset_close_task"` (the Deploy task's button is also `#asset_close_task`) | Order `deployed`, state 2; asset `install_status` 1, assigned to the requester, stockroom empty |
+| 3 | Reclaim | `ham-loaner-ui.mjs reclaim <LAO> <stockroom name> <returned on> functional` | Order `completed`, state 3, `asset_returned` Y, `returned_on` set; a `reclaim` task created and closed by the platform; asset In stock / `available` in the chosen stockroom, assignment, reservation and process cleared |
+
+**Producer variables** (variable set on the item, read on rlwap4): `request_type` (default `for_me`), `requested_for` (sys_user), `location` (cmn_location, mandatory), `model` (cmdb_model, mandatory; qualifier `HampLoanerUtils.getModelsWithLoanerAssets(location)`, so set location first), `start_date` and `return_date` (Date, mandatory, typed in the user's date format), `justification` (multi-line, mandatory), and `lead_time` on the item itself (default 2). Trap: on the first, slow load of the item the form's onLoad can clear `location` and `model` just set (seen once); the driver polls each value until it holds.
+
+**Reclaim dialog:** the Reclaim button is UI action `early_return` (shown while `stage` is `deployed` and no reclaim task exists). It opens the UI page `early_return_loaner_asset` in a GlideModal in the order frame. Controls: `select#assetreturned` (`N` default, `Y`), `select#isassetfunctional` (`''`, `Y`, `N`; OK refuses None), the stockroom reference (hidden `#stockroom`, typed into `#sys_display.stockroom` with the suggestion clicked), `#returned_on` (user date format), `#ok_button`, Cancel. Hidden `#actual_stockroom` holds the asset's last stockroom; choosing another one shows a warning, not an error. The page's processing script rejects a returned date in the future and otherwise calls `HampLoanerUtils.earlyReturnLoanerAsset(order, asset, returned_on, stockroom, functional)`. Returned on = yesterday was accepted again.
+
+`LAO0001001` from the 2026-10-27 walk is no longer at New: the flow created its Prepare task once the start date came within lead time, and it holds `ITD-HW-000065` reserved (read 2026-11-17).
+
 Without the Reclaim button the flow also reclaims on its own: it waits until 2 days before the return date (or `asset_returned` = Y), sends a reminder, then creates the reclaim task. Cancel is available only in `new` and `prepare`.
 
 ## Reclamation (`asset_reclamation_request`, lines `sn_hamp_asset_reclaim_line`, tasks `sn_hamp_asset_reclaim_task`)
