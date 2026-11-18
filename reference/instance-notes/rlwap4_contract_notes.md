@@ -20,6 +20,8 @@ What was learned while building contracts and rate cards (script `08-hardware-co
 - Lease: `lease_expiration_date` is copied from the contract `ends` to the covered `alm_asset` rows (seen on ITD-HW-000013 after the build). The `lease_contract` stamp is by the rule "LeaseAssetCovered Update - Handle assets" on `clm_m2m_contract_asset`. Observed 2026-10-27: after the build, the active lease's assets carried the stamp; the completed lease (expired, past dates) stamped 0 of 5 assets and left `lease_expiration_date` empty on them, so past-dated leases do not mark assets as leased.
 - Draft contracts are skipped by `FMCostProcessor` (it processes `active` and `expired` only).
 
+- Through the UI (2026-11-17, patch 5b): Submit For Review is button `#submit_for_review` on the draft form; the approval opens at `sysapproval_approver.do?sysparm_query=sys_id=<id>` and `#approve` as admin set `CNTR0010013` active at once. `scripts/126-lease-contract.server.js` stops at the draft so these two steps stay user steps.
+
 ## Rate cards and expense lines
 
 - `fm_contract_rate_card` requires `contract` and `start_date`. Dates must sit inside the contract's `starts`..`ends` (rule "Verify rate card's start and end dates"). `amount` is read-only and calculated from `base_cost` by "Calculate Totals with Tax" (equal when sales tax is off; verified on all four rate cards). The rule "Update Contract" then sets the contract's `ratecard`, `payment_amount` and `total_cost`.

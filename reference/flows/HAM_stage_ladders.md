@@ -155,7 +155,18 @@ Results read back: after Receive the asset is In stock (6), substatus `pending_r
 
 ## Lease (`ast_contract` model Lease, lines `clm_m2m_contract_asset`, tasks `sn_hamp_contract_asset_task`)
 
-Seed: none needed beyond the contract from `scripts/08-hardware-contracts.mjs` (`ITD-CTR-LSE-001` = `CNTR0010004`, active, 5 covered assets, contract administrator set). Nothing to insert: the process is started by a user clicking a **form link** (not a button) and the platform writes everything else. The flow only runs for an `active` Lease-model contract with covered assets, a contract administrator, `substate` not already `expiring`, and no earlier lease planning (the link is hidden otherwise, which is why a contract that already went through it cannot be started again).
+Seed: `scripts/126-lease-contract.server.js` makes a fresh Lease contract per build (contract number and covered assets are settings), because a contract that already went through lease planning can never start it again. The October walk used `ITD-CTR-LSE-001` = `CNTR0010004` from `scripts/08-hardware-contracts.mjs`, which is now used up. Nothing to insert: the process is started by a user clicking a **form link** (not a button) and the platform writes everything else. The flow only runs for an `active` Lease-model contract with covered assets, a contract administrator, `substate` not already `expiring`, and no earlier lease planning (the link is hidden otherwise, which is why a contract that already went through it cannot be started again).
+
+### Fresh lease contract per build (walked 2026-11-17 on rlwap4, Australia patch 5b)
+
+| # | Step | How | Read back on rlwap4 |
+|---|---|---|---|
+| a | Seed the contract as a draft | `126-lease-contract.server.js` (`CONTRACT_NUMBER`, `TAGS`, start and end as day offsets) | `ITD-CTR-LSE-003` = `CNTR0010013`, `draft` / `awaiting_review`, 3 coverage rows (`ITD-HW-000049` to `051`) |
+| b | Submit For Review | `ham-flow-ui.mjs act ast_contract <CNTR> "#submit_for_review"` (button id on the draft form) | substate `under_review`; one `sysapproval_approver` row for the approver (Beth Anglin), `requested` |
+| c | Approve | `ham-flow-ui.mjs act sysapproval_approver sys_id:<approval> "#approve"` (as admin) | contract `active`, substate cleared; `lease_expiration_date` = `ends`; every covered asset gets `lease_contract`, `lease_expiration_date` and `lease_term_months` |
+| d | Begin lease expiration process | `ham-flow-ui.mjs act ast_contract <CNTR> "Begin lease expiration process"` (form link, clicked by text) | substate `expiring`, `flow_context` set; one `lease_planning` task per asset, assigned to the contract administrator; every contract-asset row at `lease_planning` |
+
+Dates: the default lease started 100 days before the run and ends 30 days after it (4 months), because the free demo assets were bought in August 2026 and a lease that began before the asset was bought looks wrong. The platform's check (`HAMContractManagementUtils.canBeginLeaseExpirationProcess`) has no end-date window: active, Lease model, covered assets, not already `expiring`, no earlier `lease_planning` task, not an EAM contract; Begin also needs a contract administrator.
 
 Two levels: the contract (`substate`) and each covered asset (`stage` on the contract-asset row), which then runs its own flow depending on the lease action chosen. Contract `state` stays `active` and `substate` stays `expiring` while any asset is open; the contract was left `expiring` after the walk (the three walked assets completed, two stayed at planning).
 
