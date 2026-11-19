@@ -29,10 +29,12 @@ Cannot be built on rlwap4: Standard Hardware Asset Request, Zero touch request (
 - **Save, then close.** Close-style UI actions read the saved record, not the unsaved form. Set the fields, click Update (`#sysverb_update`), then click the close button. Setting fields and clicking Close in one go fails with "mandatory fields are not filled in" even when the form shows the values.
 - **Set fields one at a time** with `g_form.setValue` and a pause (the driver does this). Some fields are filled by client scripts (the RMA task stockroom defaults to the asset's own stockroom; setting a different one was discarded).
 - **Dot-walked fields work.** On disposal tasks the vendor, scheduled date and so on live on the order and are set as `hardware_disposal.<field>`.
-- **List actions** ("Actions on selected rows...") are driven by ticking the list's select-all box (`input.list_allcheckbox`, needs `force`) and choosing the entry by label (`rowaction`).
+- **List actions** ("Actions on selected rows...") are driven by ticking the list's select-all box and choosing the entry by label (`rowaction`). The checkbox input sits hidden under a styled label: click the label (`label[for=<checkbox id>]`); checking the input itself can leave it unticked (rlwap2, 2026-11-19).
 - **Attachments** go on through the form's paper-clip (`attach`); the flow copies them where it needs them.
 - Dates entered in the UI are in the user's time zone (stored UTC): 09:00 Pacific showed as 16:00 in REST.
 - Task numbers: read them from the task table after each step, do not predict them.
+- **Open records by sys_id, not by number.** Record numbers can repeat on an instance: rlwap2 has duplicates in disposal tasks, `sc_task`, `sc_req_item`, `proc_po`, RMA tasks and lines, transfer order line tasks and reclamation candidates, from old base data with a number counter behind it (see the disposal section). Every driver takes `sys_id:<id>` where it takes a number (`ham-flow-ui`, `ham-procurement-ui`, `transfer-order-ui`, `ham-sourcing-ui`, `ham-loaner-ui`), and waits until the form shows that exact record before acting. The ITAM Demo Builder recipes pass sys_id everywhere (2026-11-19).
+- **A refused click still "works" in the browser.** A business rule can put the record back and show an error on the form; `ham-flow-ui act` reads those errors and fails.
 
 **Shipments are always platform-made.** Closing the ship-type task in disposal (Schedule/Depart), RMA (Shipment), reclamation (Ship) and lease return (Shipment) each created a `sn_itam_common_shipment` row, linked to the asset and the line, stage In Transit then Delivered when the receiving step closed. Never insert shipments.
 
