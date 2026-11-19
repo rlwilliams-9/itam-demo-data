@@ -1,6 +1,7 @@
 // ham-stock-order-ui: orders a catalog item the way a user does (open the item, fill its variables, click Order Now).
 // Attaches to the browser started by `transfer-order-ui.mjs serve` (sign-in and MFA stay with the person; no credentials here).
 //   node scripts/ui/ham-stock-order-ui.mjs order <cat item sys_id> <variable>=<value> ...
+// After Order Now it prints `request: <sc_request sys_id>`, read from the checkout page URL.
 // DRY_RUN defaults to on: the form is opened and the variables are set and read back, then it stops before Order Now.
 // Set DRY_RUN=0 (and say so to the user first) to click Order Now. Nothing here writes a stage or a computed field: the request,
 // item, approval and flow are created by the platform. Only the target instance may be used (ITAM_TARGET_HOST, default rlwap4).
@@ -38,7 +39,16 @@ try {
   if (DRY_RUN) { console.log('DRY_RUN: stopped before Order Now'); }
   else {
     await frame.getByRole('button', { name: 'Order Now' }).first().click();
-    await page.waitForTimeout(9000);
-    console.log('clicked Order Now; read the new RITM number from sc_req_item');
+    // The catalog lands on the checkout page, whose URL carries the new request's sys_id (sysparm_sys_id). Print it so a
+    // caller can find its own request and item without guessing by time (verified on rlwap2 2026-11-19).
+    let requestId = '';
+    for (let i = 0; i < 20 && !requestId; i += 1) {
+      await page.waitForTimeout(1000);
+      const url = decodeURIComponent(page.frames().map((f) => f.url()).find((u) => u.includes('checkout_view')) ?? page.url());
+      requestId = /sysparm_sys_id=([0-9a-f]{32})/.exec(url)?.[1] ?? '';
+    }
+    await page.waitForTimeout(3000);
+    if (!requestId) throw new Error('Order Now clicked, but the checkout page with the new request did not open');
+    console.log(`request: ${requestId}`);
   }
 } finally { await browser.close(); }
