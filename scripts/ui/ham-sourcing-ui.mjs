@@ -65,6 +65,12 @@ try {
   await card.waitFor({ timeout: 30000 });
   await page.waitForTimeout(3000);
   await card.scrollIntoViewIfNeeded();
+  if (await card.isDisabled()) {
+    // The page disables Consume with no available unit in the requester's stockroom and Transfer with none in an inbound
+    // channel stockroom (seen on rlwap2 2026-11-19). Add stock first (scripts/127-stock-top-up.server.js) and run again.
+    await page.screenshot({ path: path.join(CAPTURES, `sourcing-${task}-${how}-disabled.png`) });
+    throw new Error(`no stock for ${how}: the ${CARDS[how]} button on the Sourcing page is disabled (Local stock or Transferable stock is 0). Top up the stockroom (script 127) and run again`);
+  }
   await card.click();
   await page.waitForTimeout(5000);
   await page.screenshot({ path: path.join(CAPTURES, `sourcing-${task}-${how}.png`) });
@@ -88,4 +94,7 @@ try {
     if (!sourced) throw new Error(`Submitted ${how} for ${task}, but the requested item is not sourced after 60 s; read the page and the task`);
     console.log(`sourced: ${task} by ${how}`);
   }
+  // Close the workspace's "Source request" tab this run opened, so repeated runs do not pile tabs up.
+  const tabClose = page.getByRole('button', { name: 'Close Tab Source request' }).last();
+  if (await tabClose.count().catch(() => 0)) await tabClose.click().catch(() => {});
 } finally { await browser.close(); }
