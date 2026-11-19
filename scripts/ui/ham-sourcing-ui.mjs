@@ -1,5 +1,5 @@
 // ham-sourcing-ui: sources a catalog request on the Sourcing page in Hardware Asset Workspace, the way a Procurement user does.
-//   node scripts/ui/ham-sourcing-ui.mjs <Source Request Items task number> consume|transfer|purchase
+//   node scripts/ui/ham-sourcing-ui.mjs <Source Request Items task number, or sys_id:<id>> consume|transfer|purchase
 // Steps (walked on rlwap2, Australia patch 5b, 2026-11-19; HAM_stage_ladders.md, "Standard Hardware Asset Request"):
 //   1. open the catalog task, click Source Request (#source_req);
 //   2. a dialog says "You are being redirected to another section of the platform to source this request": click OK;
@@ -42,13 +42,16 @@ async function rest(page, table, query, fields) {
 const browser = await chromium.connectOverCDP(CDP);
 const page = browser.contexts()[0].pages().find((p) => p.url().startsWith(BASE)) ?? browser.contexts()[0].pages()[0];
 try {
-  await page.goto(`${BASE}/now/nav/ui/classic/params/target/${encodeURIComponent(`sc_task.do?sysparm_query=number=${task}`)}`, { waitUntil: 'domcontentloaded' });
+  // The task is given by number or as sys_id:<id> (record numbers can repeat on an instance; recipes pass sys_id).
+  const want = task.startsWith('sys_id:') ? { sys_id: task.slice(7) } : { number: task };
+  await page.goto(`${BASE}/now/nav/ui/classic/params/target/${encodeURIComponent(`sc_task.do?sysparm_query=${want.sys_id ? `sys_id=${want.sys_id}` : `number=${task}`}`)}`, { waitUntil: 'domcontentloaded' });
   // Frames are found by URL: the workspace shell also carries a CCaaS simulator iframe on some instances.
   let form;
   for (let i = 0; i < 40; i += 1) {
     await page.waitForTimeout(1000);
     form = page.frames().find((f) => f.url().startsWith(`${BASE}/sc_task.do`));
-    if (form && (await form.evaluate(() => typeof g_form !== 'undefined' && document.readyState === 'complete').catch(() => false))) break;
+    if (form && (await form.evaluate((w) => typeof g_form !== 'undefined' && document.readyState === 'complete'
+      && (w.sys_id ? g_form.getUniqueValue() === w.sys_id : g_form.getValue('number') === w.number), want).catch(() => false))) break;
     form = undefined;
   }
   if (!form) throw new Error(`task ${task} did not open`);

@@ -1,5 +1,6 @@
 // ham-procurement-ui: drives the Procurement screens a user uses to source a catalog request and receive the purchase order.
 // Attaches to the browser started by `transfer-order-ui.mjs serve` (sign-in and MFA stay with the person; no credentials here).
+//   (each <...number> may also be sys_id:<id>, which recipes use because record numbers can repeat)
 //   node scripts/ui/ham-procurement-ui.mjs source <SCTASK number>        Source Request page: Purchase, first vendor offered, Submit
 //   node scripts/ui/ham-procurement-ui.mjs transfer <SCTASK number>      Source Request page: Transfer, first source offered, Submit
 //   node scripts/ui/ham-procurement-ui.mjs order <PO number>              Order button on the purchase order form
@@ -14,11 +15,26 @@ const BASE = (process.env.SN_INSTANCE_URL ?? '').replace(/\/+$/, '');
 const CDP = process.env.PW_CDP ?? 'http://localhost:9222';
 const { chromium } = createRequire(`${process.env.PLAYWRIGHT_MODULE_DIR ?? process.cwd() + '/node_modules'}/`)('playwright');
 
-async function open(page, target) {
-  await page.goto(`${BASE}/now/nav/ui/classic/params/target/${encodeURIComponent(target)}`, { waitUntil: 'domcontentloaded' });
-  await page.waitForTimeout(7000);
+// A record is given by number or as sys_id:<id>. Record numbers can repeat on an instance (old base data, a number counter
+// behind it: HAM_stage_ladders.md, "task numbers repeat"); a sys_id cannot, so recipes pass sys_id.
+const recordQuery = (ref) => (ref.startsWith('sys_id:') ? `sys_id=${ref.slice(7)}` : `number=${ref}`);
+
+/** Opens <table>.do for the record and returns its form frame once it shows that exact record (not the previous form of the
+ *  same table still loaded while the new one comes in). */
+async function open(page, table, ref) {
+  await page.goto(`${BASE}/now/nav/ui/classic/params/target/${encodeURIComponent(`${table}.do?sysparm_query=${recordQuery(ref)}`)}`, { waitUntil: 'domcontentloaded' });
+  const want = ref.startsWith('sys_id:') ? { sys_id: ref.slice(7) } : { number: ref };
+  const deadline = Date.now() + 45000;
+  await page.waitForTimeout(3000);
+  while (Date.now() < deadline) {
+    const f = page.frames().find((x) => x.url().startsWith(`${BASE}/${table}.do`));
+    const ok = f && (await f.evaluate((w) => typeof g_form !== 'undefined' && document.readyState === 'complete'
+      && (w.sys_id ? g_form.getUniqueValue() === w.sys_id : g_form.getValue('number') === w.number), want).catch(() => false));
+    if (ok) { await page.waitForTimeout(1500); return f; }
+    await page.waitForTimeout(1000);
+  }
+  throw new Error(`${table} ${ref} did not open within 45 s`);
 }
-const frameOf = (page, prefix) => page.frames().find((f) => f.url().startsWith(`${BASE}/${prefix}`));
 
 const [cmd, ...a] = process.argv.slice(2);
 if (!BASE) throw new Error('Set SN_INSTANCE_URL');
@@ -26,8 +42,8 @@ const browser = await chromium.connectOverCDP(CDP);
 const page = browser.contexts()[0].pages()[0];
 try {
   if (cmd === 'source') {
-    await open(page, `sc_task.do?sysparm_query=number=${a[0]}`);
-    await frameOf(page, 'sc_task.do').getByRole('button', { name: 'Source Request' }).first().click();
+    const form = await open(page, 'sc_task', a[0]);
+    await form.getByRole('button', { name: 'Source Request' }).first().click();
     await page.waitForTimeout(9000);
     const f = page.frames().find((x) => x.url().includes('source_request.do?'));
     await f.getByRole('button', { name: 'Purchase' }).first().click();
@@ -43,8 +59,8 @@ try {
   } else if (cmd === 'transfer') {
     // Source Request page, Transfer card: the source dropdown lists only the inbound distribution channel of the destination
     // stockroom (sn_itam_common_m2m_stockroom_channel). The destination and the quantity are filled in by the page.
-    await open(page, `sc_task.do?sysparm_query=number=${a[0]}`);
-    await frameOf(page, 'sc_task.do').getByRole('button', { name: 'Source Request' }).first().click();
+    const form = await open(page, 'sc_task', a[0]);
+    await form.getByRole('button', { name: 'Source Request' }).first().click();
     await page.waitForTimeout(9000);
     const f = page.frames().find((x) => x.url().includes('source_request.do?'));
     await f.getByRole('button', { name: 'Transfer' }).first().click();
@@ -58,8 +74,8 @@ try {
     await page.waitForTimeout(12000);
     console.log(`sourced ${a[0]} by transfer`);
   } else if (cmd === 'order') {
-    await open(page, `proc_po.do?sysparm_query=number=${a[0]}`);
-    await frameOf(page, 'proc_po.do').locator('#order').first().click();
+    const form = await open(page, 'proc_po', a[0]);
+    await form.locator('#order').first().click();
     await page.waitForTimeout(6000);
     console.log(`ordered ${a[0]}`);
   } else if (cmd === 'receive') {
@@ -76,8 +92,8 @@ try {
       }, tagPrefix));
       console.log(`next free tag: ${tagPrefix}${first.padStart(6, '0')}`);
     }
-    await open(page, `proc_po.do?sysparm_query=number=${po}`);
-    await frameOf(page, 'proc_po.do').locator('#receive').first().click();
+    const form = await open(page, 'proc_po', po);
+    await form.locator('#receive').first().click();
     await page.waitForTimeout(9000);
     const f = page.frames().find((x) => x.url().includes('receive') || x.url().includes('$'));
     const rf = (await Promise.all(page.frames().map(async (x) => ((await x.getByText('Receiving Stockroom').count().catch(() => 0)) ? x : null)))).find(Boolean) ?? f;

@@ -6,6 +6,7 @@
 //   node scripts/ui/transfer-order-ui.mjs serve            opens Chromium on the instance, leaves it open (sign in there)
 // Then, from another shell (the instance URL comes from SN_INSTANCE_URL, no credentials are used or stored):
 //   node scripts/ui/transfer-order-ui.mjs close TOLTASK0001031 TOLTASK0001032 ...   click Close Task on each task, in order
+//                                                (a task may also be given as sys_id:<id>, which recipes use)
 //   node scripts/ui/transfer-order-ui.mjs ship  TOLTASK0001068 ITD-TRK-OUT-DELLPRO14 fill tracking number + today's ship date on a
 //                                                Ship task, then Close Task (the platform creates or extends the shipment)
 //   node scripts/ui/transfer-order-ui.mjs capture <stockroom sys_id> <name>           screenshot the Task timeline and Inventory
@@ -32,15 +33,29 @@ async function attach() {
   return { browser, page: browser.contexts()[0].pages()[0] };
 }
 
-// Opens a classic form inside the Unified Navigation shell and returns the inner form frame.
-async function openForm(page, target) {
-  await page.goto(`${BASE}/now/nav/ui/classic/params/target/${encodeURIComponent(target)}`, { waitUntil: 'domcontentloaded' });
-  await page.waitForTimeout(5000);
-  return page.frames().find((f) => f.url().startsWith(`${BASE}/${target.split('?')[0]}`));
+// A task is given by number or as sys_id:<id>. Record numbers can repeat on an instance (old base data, a number counter
+// behind it: HAM_stage_ladders.md, "task numbers repeat"); a sys_id cannot, so recipes pass sys_id.
+const recordQuery = (ref) => (ref.startsWith('sys_id:') ? `sys_id=${ref.slice(7)}` : `number=${ref}`);
+
+// Opens the task form inside the Unified Navigation shell and returns the inner form frame once it shows that exact task (not
+// the previous task form still loaded while the new one comes in).
+async function openForm(page, ref) {
+  await page.goto(`${BASE}/now/nav/ui/classic/params/target/${encodeURIComponent(`${TASK_FORM}?sysparm_query=${recordQuery(ref)}`)}`, { waitUntil: 'domcontentloaded' });
+  const want = ref.startsWith('sys_id:') ? { sys_id: ref.slice(7) } : { number: ref };
+  const deadline = Date.now() + 45000;
+  await page.waitForTimeout(3000);
+  while (Date.now() < deadline) {
+    const f = page.frames().find((x) => x.url().startsWith(`${BASE}/${TASK_FORM}`));
+    const ok = f && (await f.evaluate((w) => typeof g_form !== 'undefined' && document.readyState === 'complete'
+      && (w.sys_id ? g_form.getUniqueValue() === w.sys_id : g_form.getValue('number') === w.number), want).catch(() => false));
+    if (ok) { await page.waitForTimeout(1500); return f; }
+    await page.waitForTimeout(1000);
+  }
+  throw new Error(`transfer order line task ${ref} did not open within 45 s`);
 }
 
 async function closeTask(page, number, { tracking } = {}) {
-  const frame = await openForm(page, `${TASK_FORM}?sysparm_query=number=${number}`);
+  const frame = await openForm(page, number);
   if (tracking) {
     // g_form is the form's own API, the same one typing into the field uses.
     await frame.evaluate(([t, d]) => { g_form.setValue('tracking_number', t); g_form.setValue('ship_date', d); }, [tracking, new Date().toISOString().slice(0, 10)]);

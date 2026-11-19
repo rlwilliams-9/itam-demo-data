@@ -58,15 +58,17 @@ async function openItem(page, producer) {
   return frame;
 }
 
+// The order is given by number or as sys_id:<id> (record numbers can repeat on an instance; recipes pass sys_id).
 async function openOrder(page, number) {
-  const target = `${ORDER_TABLE}.do?sysparm_query=number=${number}`;
+  const bySysId = number.startsWith('sys_id:');
+  const target = `${ORDER_TABLE}.do?sysparm_query=${bySysId ? `sys_id=${number.slice(7)}` : `number=${number}`}`;
   await page.goto(`${BASE}/now/nav/ui/classic/params/target/${encodeURIComponent(target)}`, { waitUntil: 'domcontentloaded' });
   await page.waitForTimeout(7000);
   if (notSignedIn(page)) throw new Error('Not signed in; sign in and complete MFA in the debug browser first');
   const frame = frameOf(page, `${ORDER_TABLE}.do`);
   if (!frame) throw new Error(`order form for ${number} not found`);
   const back = await frame.evaluate(() => [g_form.getValue('number'), g_form.getUniqueValue(), g_form.getValue('stage'), g_form.getValue('state')]);
-  if (back[0] !== number) throw new Error(`opened ${back[0] || 'no record'} instead of ${number}`);
+  if (bySysId ? back[1] !== number.slice(7) : back[0] !== number) throw new Error(`opened ${back[0] || 'no record'} instead of ${number}`);
   return { frame, sysId: back[1], stage: back[2], state: back[3] };
 }
 
