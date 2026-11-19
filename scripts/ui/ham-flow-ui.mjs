@@ -2,7 +2,8 @@
 // browser started by `transfer-order-ui.mjs serve` (sign-in and MFA stay with the person; no credentials are used here).
 //   node scripts/ui/ham-flow-ui.mjs inspect <table> <number>                      list the form's buttons and field values
 //   node scripts/ui/ham-flow-ui.mjs act <table> <number> <button text|#id> [field=value ...]
-//                                                       set the fields through g_form, then click the button as a user does
+//                                                       set the fields through g_form, then click the button as a user does;
+//                                                       fails when the form then shows an error message (ACT_ALLOW_ERRORS=1 skips)
 //   node scripts/ui/ham-flow-ui.mjs shot <table> <number> <name>                 screenshot the form into captures/
 // Nothing here writes a stage or any computed field: fields set are only the ones the form asks the user to fill.
 // Environment: SN_INSTANCE_URL, PW_CDP (default http://localhost:9222), PLAYWRIGHT_MODULE_DIR (node_modules holding playwright).
@@ -25,9 +26,17 @@ async function openForm(page, table, number) {
   // browser took longer than 6 s on rlwap2 (2026-11-18) and the frame was not there yet.
   const deadline = Date.now() + 45000;
   await page.waitForTimeout(3000);
+  // The frame must show the record asked for, not the previous form of the same table that is still loaded while the new
+  // one comes in (two disposal tasks in a row once filled and updated the wrong, closed task: rlwap2 2026-11-19).
+  const want = number.startsWith('sys_id:') ? { sys_id: number.slice(7) } : number.startsWith('q:') ? null : { number };
   while (Date.now() < deadline) {
     const frame = page.frames().find((f) => f.url().startsWith(`${BASE}/${table}.do`));
-    if (frame && (await frame.evaluate(() => typeof g_form !== 'undefined' && document.readyState === 'complete').catch(() => false))) {
+    const ok = frame && (await frame.evaluate((w) => {
+      if (typeof g_form === 'undefined' || document.readyState !== 'complete') return false;
+      if (!w) return true;
+      return w.sys_id ? g_form.getUniqueValue() === w.sys_id : g_form.getValue('number') === w.number;
+    }, want).catch(() => false));
+    if (ok) {
       await page.waitForTimeout(1500); // let onLoad client scripts settle
       return frame;
     }
@@ -67,13 +76,32 @@ try {
     await loc.click();
     await page.waitForTimeout(6000);
     await page.screenshot({ path: path.join(CAPTURES, 'last-act.png') });
+    // A click the platform refuses still "succeeds" for the browser: a business rule puts the record back and shows an error
+    // on the form (for example Close task on a disposal Documentation task with no attachment). Read the error messages on
+    // every frame and fail, so a refused action is never counted as done. ACT_ALLOW_ERRORS=1 skips this for a step that
+    // expects an error.
+    const errors = (await Promise.all(page.frames().map((f) => f.evaluate(() =>
+      [...document.querySelectorAll('.outputmsg_error, .notification-error')]
+        .filter((e) => e.offsetParent).map((e) => e.innerText.replace(/\s+/g, ' ').trim()).filter(Boolean)).catch(() => [])))).flat();
+    if (errors.length && process.env.ACT_ALLOW_ERRORS !== '1') throw new Error(`the platform refused ${button} on ${number}: ${[...new Set(errors)].join(' | ')}`);
     console.log(`clicked ${button} on ${number}`);
   } else if (cmd === 'rowaction') {
     // Tick every row of the first related list on the form, then pick the list's "Actions on selected rows..." entry.
     // With ROW_MATCH=<text> only the first row containing that text is ticked (for example one asset tag); otherwise all rows.
     const [label] = rest;
-    if (process.env.ROW_MATCH) await frame.locator('tr.list_row', { hasText: process.env.ROW_MATCH }).first().locator('input[type=checkbox]').first().check({ force: true });
-    else await frame.locator('input.list_allcheckbox').first().check({ force: true });
+    // The list's checkbox inputs sit hidden under styled labels: checking the input can leave it unticked ("Clicking the
+    // checkbox did not change its state", rlwap2 2026-11-19), while clicking its label ticks it, as a user's click does.
+    // Click the label, read the boxes back, and fall back to checking the input.
+    const row = process.env.ROW_MATCH ? frame.locator('tr.list_row', { hasText: process.env.ROW_MATCH }).first() : null;
+    const box = row ? row.locator('input[type=checkbox]').first() : frame.locator('input.list_allcheckbox').first();
+    await box.waitFor({ state: 'attached', timeout: 20000 });
+    const id = await box.getAttribute('id');
+    const lab = id ? frame.locator(`label[for="${id}"]`).first() : null;
+    if (lab && (await lab.count())) await lab.click();
+    await page.waitForTimeout(800);
+    if (!(await box.isChecked())) await box.check({ force: true }).catch(() => {});
+    const ticked = await frame.evaluate(() => [...document.querySelectorAll('tr.list_row input[type=checkbox]')].filter((c) => c.checked).length);
+    if (!ticked) throw new Error(`no row of the list on ${number} could be ticked`);
     await frame.locator('select[id$="_labelAction"]').first().selectOption({ label });
     await page.waitForTimeout(8000);
     console.log(`ran list action "${label}" on ${process.env.ROW_MATCH ? `the row matching ${process.env.ROW_MATCH}` : 'all rows'} of ${number}`);
