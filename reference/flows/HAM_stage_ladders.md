@@ -1,6 +1,6 @@
 # HAM Stage Ladders (what it takes to reach each stage)
 
-Instance release: Australia patch 5a (glide-australia-02-11-2026__patch5aw42-10-08-2026_10-13-2026_1247) | Plugin versions: sn_hamp 15.2.0, sn_itam_common 15.1.4 | Verified: 2026-10-27 (rlwap4, every workflow below walked end to end); request approval in "Catalog flows" step 2 re-verified 2026-11-17 on Australia patch 5b
+Instance release: Australia patch 5a (glide-australia-02-11-2026__patch5aw42-10-08-2026_10-13-2026_1247) | Plugin versions: sn_hamp 15.2.0, sn_itam_common 15.1.4 | Verified: 2026-10-27 (rlwap4, every workflow below walked end to end); request approval in "Catalog flows" step 2 re-verified 2026-11-17 on Australia patch 5b; Lease extend and buyout driven end to end 2026-11-18 on Australia patch 5b (rlwap2)
 
 > **Possibly stale (checked 2026-11-16):** rlwap4 now reports Australia patch 5b. This doc was verified on patch 5a. Re-verify before relying on it. **Exception:** "Refresh order: placing it from the catalog (rung 0)" was walked on patch 5b (glide-australia-02-11-2026__patch5bw46-11-07-2026, build date 11-11-2026_0042) on 2026-11-17; that section is current. "Catalog flows" step 2 (which request approval appears, and when none does) was re-verified on the same build on 2026-11-17 by reading the request, its approvals and the request approval rules; that step is current.
 
@@ -168,7 +168,7 @@ Seed: `scripts/126-lease-contract.server.js` makes a fresh Lease contract per bu
 
 Dates: the default lease started 100 days before the run and ends 30 days after it (4 months), because the free demo assets were bought in August 2026 and a lease that began before the asset was bought looks wrong. The platform's check (`HAMContractManagementUtils.canBeginLeaseExpirationProcess`) has no end-date window: active, Lease model, covered assets, not already `expiring`, no earlier `lease_planning` task, not an EAM contract; Begin also needs a contract administrator.
 
-Two levels: the contract (`substate`) and each covered asset (`stage` on the contract-asset row), which then runs its own flow depending on the lease action chosen. Contract `state` stays `active` and `substate` stays `expiring` while any asset is open; the contract was left `expiring` after the walk (the three walked assets completed, two stayed at planning).
+Two levels: the contract (`substate`) and each covered asset (`stage` on the contract-asset row), which then runs its own flow depending on the lease action chosen. Contract `state` stays `active` and `substate` stays `expiring` while any asset is open; the contract was left `expiring` after the walk (the three walked assets completed, two stayed at planning). Once every asset is completed, `substate` is cleared (verified 2026-11-18, see "Extend and buyout through the engine").
 
 | # | Step (UI) | Needs | Result |
 |---|---|---|---|
@@ -180,6 +180,14 @@ Two levels: the contract (`substate`) and each covered asset (`stage` on the con
 - Confirmation task: set `contract_asset.extension_confirmation` = Y, Update, then Close **only after the PO is Received**: Close fails with "ensure that the purchase order PO... has a state of Received". Open the PO, click **Order**, then **Receive** (the lease receive action, id `lease_po_receive`). Then Close the confirmation task: asset row `stage` = `completed`.
 
 **Buyout** (`lease_buyout` > `lease_buyout_confirmation` > `completed`): same pattern with `contract_asset.buyout_amount`, `buyout_date`, `buyout_confirmation` = Y, and its own PO (amount = buyout amount), Ordered and Received before the confirmation closes.
+
+**Extend and buyout through the engine** (2026-11-18, rlwap2, Australia patch 5b, `ham-lease-expiry` 0.2.2; one extend and one buyout asset on a fresh contract, every step clicked in the classic UI):
+- **Finding the PO.** The contract-asset row's `purchase_order` field stays **empty**. The PO is reached through the row's `po_line_item` (`proc_po_item`), then `proc_po_item.purchase_order`, which is what `sn_hamp.HAMLeaseContractExpirationUtils` reads. The PO also carries `contract` = the lease contract, and its short description is "Lease extension for Contract : <vendor contract>" (or the buyout equivalent). One PO per asset action was made here (`PO...17` extend, `PO...18` buyout), status `requested`. To read the PO from the line in one query: `proc_po` with `RLQUERYproc_po_item.purchase_order,>=1^sys_id=<po_line_item>^ENDRLQUERY`.
+- **Order and Receive** worked as described: **Order** (`#order`) on the PO, then the lease **Receive** (`#lease_po_receive`) with no dialog. The PO goes to `received`.
+- **Extend result.** The platform creates an **extension contract**: a new `ast_contract` with `vendor_contract` = `EXT_<original vendor contract>`, state `draft`, substate `approved`, starting on the extension start date and ending on the extension end date. The extended asset's `lease_contract` moves to it. The original contract-asset row is `completed`.
+- **Buyout result.** The asset keeps `lease_contract` = the original contract, its `acquisition_method` becomes `purchase` and its `cost` becomes the buyout amount. The row is `completed`.
+- **Contract after the last asset.** When every covered asset was completed, the original contract stayed `active` but its `substate` was **cleared** (no longer `expiring`). So "contract is expiring" holds only while an asset row is still open.
+- The common-scope class (`sn_itam_common.AssetCommonLeaseContractExpirationUtils`) uses `cmn_`-prefixed fields (`cmn_extension_confirmation`, `cmn_buyout_date`, `cmn_po_line_item`). The HAM tasks use the HAM class with the unprefixed fields above.
 
 **Return** (`lease_collection` > `lease_preparation` > `lease_shipment` > `lease_return_confirmation` > `completed`)
 - Collection: set `leased_asset_collected` = Y and Update (this reveals the Stockroom field), set Stockroom, Close. Without the stockroom Close fails ("mandatory fields: Stockroom").
@@ -204,7 +212,7 @@ Two levels: the contract (`substate`) and each covered asset (`stage` on the con
 
 - The planning task's **Lease action** takes its list from `clm_m2m_contract_asset.lease_action`: `return`, `extend`, `buyout`.
 - Task `state`: 1 Open, 2 Work in Progress, 3 Closed Complete.
-- The purchase order's lease **Receive** (`lease_po_receive` on `proc_po`, sn_hamp; a second one, `common_lease_po_receive`, is in sn_itam_common) is a server-side action with no client script: clicking it calls `receiveLeasePO` and reloads the PO, with **no dialog**. Read from the UI action definition; confirm on screen at the next walk.
+- The purchase order's lease **Receive** (`lease_po_receive` on `proc_po`, sn_hamp; a second one, `common_lease_po_receive`, is in sn_itam_common) is a server-side action with no client script: clicking it calls `receiveLeasePO` and reloads the PO, with **no dialog**. Confirmed by the engine run of 2026-11-18 on rlwap2: clicking `#lease_po_receive` set the PO to `received`.
 
 Built walk on `ITD-CTR-LSE-001`: `ITD-HW-000013` extended, `014` bought out, `018` returned, `016` and `017` left at planning.
 
