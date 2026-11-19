@@ -11,7 +11,7 @@
 //        waitlisted: <LAO number>
 //   node scripts/ui/ham-loaner-ui.mjs reclaim-inspect <LAO number>
 //        read-only: opens the order, clicks Reclaim and lists the dialog's fields, then closes the dialog without OK
-//   node scripts/ui/ham-loaner-ui.mjs reclaim <LAO number> <stockroom name> <returned on yyyy-MM-dd> [functional|not_functional]
+//   node scripts/ui/ham-loaner-ui.mjs reclaim <LAO number | sys_id:id> <stockroom name> <returned on yyyy-MM-dd> [functional|not_functional]
 //        on a deployed order: clicks Reclaim, sets Asset returned = Yes, the functional state, the stockroom (typed slowly, the
 //        suggestion clicked) and Returned on, then OK. Prints:  reclaimed: <LAO number>
 //
@@ -37,13 +37,15 @@ const { chromium } = createRequire(`${process.env.PLAYWRIGHT_MODULE_DIR ?? proce
 const SYS_ID = /^[0-9a-f]{32}$/;
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
 const [cmd, ...args] = process.argv.slice(2);
-const usage = 'Usage: inspect <producer> | submit <producer> <location> <model> <start yyyy-MM-dd> <return yyyy-MM-dd> <justification> | reclaim-inspect <LAO> | reclaim <LAO> <stockroom name> <returned on yyyy-MM-dd> [functional|not_functional]';
+const usage = 'Usage: inspect <producer> | submit <producer> <location> <model> <start yyyy-MM-dd> <return yyyy-MM-dd> <justification> | reclaim-inspect <LAO|sys_id:id> | reclaim <LAO|sys_id:id> <stockroom name> <returned on yyyy-MM-dd> [functional|not_functional]';
 if (!BASE) throw new Error('Set SN_INSTANCE_URL');
 if (new URL(BASE).host !== TARGET) throw new Error(`Refusing to run against ${BASE}; target is ${TARGET}`);
 if (cmd === 'inspect' && !SYS_ID.test(args[0] ?? '')) throw new Error(usage);
 if (cmd === 'submit' && (!SYS_ID.test(args[0] ?? '') || !SYS_ID.test(args[1] ?? '') || !SYS_ID.test(args[2] ?? '') || !DAY.test(args[3] ?? '') || !DAY.test(args[4] ?? '') || !args[5])) throw new Error(usage);
-if (cmd === 'reclaim-inspect' && !/^LAO\d+$/.test(args[0] ?? '')) throw new Error(usage);
-if (cmd === 'reclaim' && (!/^LAO\d+$/.test(args[0] ?? '') || !args[1] || !DAY.test(args[2] ?? '') || (args[3] && !['functional', 'not_functional'].includes(args[3])))) throw new Error(usage);
+// An order is given by its LAO number or as sys_id:<32 hex> (recipes pass sys_id; record numbers can repeat on an instance).
+const ORDER_REF = /^(LAO\d+|sys_id:[0-9a-f]{32})$/;
+if (cmd === 'reclaim-inspect' && !ORDER_REF.test(args[0] ?? '')) throw new Error(usage);
+if (cmd === 'reclaim' && (!ORDER_REF.test(args[0] ?? '') || !args[1] || !DAY.test(args[2] ?? '') || (args[3] && !['functional', 'not_functional'].includes(args[3])))) throw new Error(usage);
 if (!['inspect', 'submit', 'reclaim-inspect', 'reclaim'].includes(cmd)) throw new Error(usage);
 
 const notSignedIn = (page) => /login|multifactor|auth_code|external_logout/i.test(page.url());
