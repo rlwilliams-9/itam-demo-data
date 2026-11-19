@@ -320,6 +320,8 @@ Notes: the Purchase button was disabled for this model (no vendor catalog item),
 
 The Standard Hardware Asset Request flow (sn_hamp, published) is bound to the plain hardware catalog items (`pc_hardware_cat_item`, 15 active on rlwap2, for example Apple MacBook Pro 15" with model MD322LL/A at $1,099.99). It is a different flow from the Stock Order and Refresh Order above, but the request side (approval by total, the Source Request Items task) is the same. Walked end to end three times, once per sourcing option: local stock (Consume), Transfer and Vendor purchase. The table below is the Consume path; the other two follow it. The item had one optional variable, `user` (reference to `sys_user`), which was left empty, so everything went to the person who ordered it.
 
+Drivers: `scripts/ui/ham-stock-order-ui.mjs order` (prints the request sys_id), `ham-flow-ui.mjs act` (approval, consume, pick, Deploy Asset by label), `ham-sourcing-ui.mjs <SCTASK> consume|transfer|purchase` (the workspace Sourcing page), `transfer-order-ui.mjs` (line tasks), `ham-procurement-ui.mjs order|receive` (receive with `next` takes the next free `ITD-HW-` tag). The ITAM Demo Builder recipe `ham-standard-hardware-request` runs all three paths with them (2026-11-19, rlwap2, verify 16/16).
+
 RITM `stage` values in order, from the item's `sys_audit`: `waiting_for_approval` > `awaiting_approval` > `fulfilment` > `awaiting_delivery` > `awaiting_pick` > `pick_complete` > `deployment` > `complete`. Note `fulfilment` with one L here (the Stock Order flow showed `fulfillment`).
 
 | # | RITM stage reached | Step (UI) | Needs | What the platform does by itself |

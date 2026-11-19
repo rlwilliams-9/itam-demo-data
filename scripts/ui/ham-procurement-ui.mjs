@@ -3,7 +3,7 @@
 //   node scripts/ui/ham-procurement-ui.mjs source <SCTASK number>        Source Request page: Purchase, first vendor offered, Submit
 //   node scripts/ui/ham-procurement-ui.mjs transfer <SCTASK number>      Source Request page: Transfer, first source offered, Submit
 //   node scripts/ui/ham-procurement-ui.mjs order <PO number>              Order button on the purchase order form
-//   node scripts/ui/ham-procurement-ui.mjs receive <PO number> <tag prefix> <serial prefix> <first seq> <count>
+//   node scripts/ui/ham-procurement-ui.mjs receive <PO number> <tag prefix> <serial prefix> <first seq|next> <count>
 //                                                                         Receive page: asset tags and serials, Done, Submit
 // Nothing here writes a stage or a flag: `sourced`, `received`, the purchase order lines and the assets are created by the platform.
 // Environment: SN_INSTANCE_URL, PW_CDP (default http://localhost:9222), PLAYWRIGHT_MODULE_DIR (node_modules holding playwright).
@@ -63,7 +63,19 @@ try {
     await page.waitForTimeout(6000);
     console.log(`ordered ${a[0]}`);
   } else if (cmd === 'receive') {
-    const [po, tagPrefix, serialPrefix, first, count] = a;
+    const [po, tagPrefix, serialPrefix, firstArg, count] = a;
+    // first seq "next": take the number after the highest asset tag with this prefix on the instance (read-only REST in the
+    // signed-in page), so repeated builds keep the ITD-HW- sequence without a hand-picked number.
+    let first = firstArg;
+    if (firstArg === 'next') {
+      first = String(await page.evaluate(async (prefix) => {
+        const ck = window.g_ck || [...document.querySelectorAll('iframe')].map((i) => { try { return i.contentWindow.g_ck; } catch { return null; } }).find(Boolean);
+        const r = await fetch(`/api/now/table/alm_asset?sysparm_query=${encodeURIComponent(`asset_tagSTARTSWITH${prefix}^ORDERBYDESCasset_tag`)}&sysparm_fields=asset_tag&sysparm_limit=1`, { headers: { Accept: 'application/json', 'X-UserToken': ck } });
+        const top = (await r.json()).result?.[0]?.asset_tag ?? '';
+        return Number(top.slice(prefix.length) || 0) + 1;
+      }, tagPrefix));
+      console.log(`next free tag: ${tagPrefix}${first.padStart(6, '0')}`);
+    }
     await open(page, `proc_po.do?sysparm_query=number=${po}`);
     await frameOf(page, 'proc_po.do').locator('#receive').first().click();
     await page.waitForTimeout(9000);
@@ -86,6 +98,8 @@ try {
     await page.waitForTimeout(2500);
     await rf.getByRole('button', { name: 'Submit', exact: true }).first().click();
     await page.waitForTimeout(15000);
+    const tags = Array.from({ length: Number(count) }, (_, i) => `${tagPrefix}${String(Number(first) + i).padStart(6, '0')}`);
     console.log(`received ${po}`);
+    console.log(`tags: ${tags.join(',')}`);
   } else throw new Error('Usage: source <SCTASK> | order <PO> | receive <PO> <tag prefix> <serial prefix> <first seq> <count>');
 } finally { await browser.close(); }
