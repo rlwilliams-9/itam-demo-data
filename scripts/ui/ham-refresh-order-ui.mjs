@@ -89,14 +89,35 @@ try {
     bucket = await runFilter();
     console.log(`Assets list collector (default filter): ${bucket.available.length} available`);
     if (!offered(bucket)) {
-      const del = frame.locator(`[id^="${LIST}"] button, [id^="${LIST}"] a`).filter({ hasText: /delete/i })
-        .or(frame.locator(`[id^="${LIST}"] [title*="Delete" i], [id^="${LIST}"] [aria-label*="Delete" i]`));
-      const n = await del.count();
-      if (!n) throw new Error('an asset is not offered and the default condition has no Delete button to remove it');
-      await del.first().click();
-      await page.waitForTimeout(1500);
-      bucket = await runFilter();
-      console.log(`deleted the default condition; ${bucket.available.length} available`);
+      // A user narrows the collector's condition to the asset they want. The platform's weekly job sets Eligible for refresh
+      // only from the record's creation date (SAMRefreshEligibityCalculator: sys_created_on older than the model's useful
+      // life), so a newly entered asset is never offered under the default condition, and deleting the condition leaves
+      // only the first 100 assets. Narrow it with the collector's own filter (the same <name>g_filter / <name>acRequest the
+      // condition builder uses), to the sys_ids or tags asked for.
+      const ids = assets.filter((a) => SYS_ID.test(a));
+      const tags = assets.filter((a) => !SYS_ID.test(a));
+      const query = [ids.length ? `sys_idIN${ids.join(',')}` : '', tags.length ? `asset_tagIN${tags.join(',')}` : ''].filter(Boolean).join('^OR');
+      const narrowed = await frame.evaluate(([name, q]) => {
+        const f = window[`${name}g_filter`]; const run = window[`${name}acRequest`];
+        if (!f || typeof f.setQuery !== 'function' || typeof run !== 'function') return false;
+        f.reset(); f.setQuery(q); run(null); return true;
+      }, [LIST, query]);
+      if (narrowed) {
+        await page.waitForTimeout(5000);
+        bucket = await readBucket(frame);
+        console.log(`narrowed the condition to ${query}; ${bucket.available.length} available`);
+      }
+      if (!offered(bucket)) {
+        // Fallback: delete the default condition with its visible Delete button (a hidden template row has one too).
+        const del = frame.locator(`[id^="${LIST}"] button:visible, [id^="${LIST}"] a:visible`).filter({ hasText: /delete/i })
+          .or(frame.locator(`[id^="${LIST}"] [title*="Delete" i]:visible, [id^="${LIST}"] [aria-label*="Delete" i]:visible`));
+        const n = await del.count();
+        if (!n) throw new Error('an asset is not offered and the condition has no visible Delete button to remove it');
+        await del.first().click();
+        await page.waitForTimeout(1500);
+        bucket = await runFilter();
+        console.log(`deleted the default condition; ${bucket.available.length} available`);
+      }
     }
 
     // 4. Select each asset in Available (by sys_id, or by option text starting with the asset tag) and click the add arrow.
