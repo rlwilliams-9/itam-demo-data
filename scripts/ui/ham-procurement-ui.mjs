@@ -36,6 +36,17 @@ async function open(page, table, ref) {
   throw new Error(`${table} ${ref} did not open within 45 s`);
 }
 
+/** Waits for the Source Request page frame: it can take well over the old fixed 9 s to load (seen 2026-11-20 on rlwap2). */
+async function sourcePage(page) {
+  const deadline = Date.now() + 60000;
+  while (Date.now() < deadline) {
+    const f = page.frames().find((x) => x.url().includes('source_request.do?'));
+    if (f && (await f.evaluate(() => document.readyState === 'complete').catch(() => false))) { await page.waitForTimeout(2000); return f; }
+    await page.waitForTimeout(1000);
+  }
+  throw new Error('the Source Request page did not open within 60 s');
+}
+
 const [cmd, ...a] = process.argv.slice(2);
 if (!BASE) throw new Error('Set SN_INSTANCE_URL');
 const browser = await chromium.connectOverCDP(CDP);
@@ -44,8 +55,7 @@ try {
   if (cmd === 'source') {
     const form = await open(page, 'sc_task', a[0]);
     await form.getByRole('button', { name: 'Source Request' }).first().click();
-    await page.waitForTimeout(9000);
-    const f = page.frames().find((x) => x.url().includes('source_request.do?'));
+    const f = await sourcePage(page);
     await f.getByRole('button', { name: 'Purchase' }).first().click();
     await page.waitForTimeout(3000);
     // The vendor picker is a select2 control: open it and take the highlighted vendor with Enter.
@@ -61,8 +71,7 @@ try {
     // stockroom (sn_itam_common_m2m_stockroom_channel). The destination and the quantity are filled in by the page.
     const form = await open(page, 'sc_task', a[0]);
     await form.getByRole('button', { name: 'Source Request' }).first().click();
-    await page.waitForTimeout(9000);
-    const f = page.frames().find((x) => x.url().includes('source_request.do?'));
+    const f = await sourcePage(page);
     await f.getByRole('button', { name: 'Transfer' }).first().click();
     await page.waitForTimeout(5000);
     await f.getByText('Select source stockroom').first().click();
