@@ -52,3 +52,11 @@ Later the same day:
 | ham-stock-order-transfer 0.3.0 | 20261120230726-6ba09b34 | RITM0012112, TOL0011042 | unit ITD-HW-000111 entered in San Diego South - Pickup/Dropoff, transferred to in transit; verify 5/5 |
 
 Instance facts read on the way: San Diego South Warehouse's inbound channel stockrooms on rlwap2 are San Diego South - Pickup/Dropoff and San Diego North - Pickup/Dropoff (not Southern California Warehouse). The stopped run 20261120230244-7071fb64 left RITM0012111 at fulfillment, unsourced, and ITD-HW-000110 In stock in Southern California Warehouse.
+
+Remaining paths, the same day:
+
+| Recipe | Run | Records | Result |
+|---|---|---|---|
+| ham-rma 0.3.0, off-site replace | 20261120231208-60cf18de | RMAO0001110 | returned ITD-HW-000112, replacement ITD-HW-000117 (both script 128); verify 9/9 after one resume ('Frame was detached' on the ship task) |
+| ham-lease-expiry 0.4.0, extend and buyout | 20261120231341-fe4b1673 | CNTR0011019, PO0012028, PO0012029 | ITD-HW-000113, 000114 (In use when leased); verify 13/13 |
+| ham-asset-reclamation 0.2.0, ship and pick-up | 20261120231815-3beb4dfd | ARR0001017, ARR0001018 | ITD-HW-000115, 000116 to closed complete; verify 10/10 |
