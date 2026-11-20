@@ -1,6 +1,6 @@
-Instance release: Australia patch 5a (glide-australia-02-11-2026__patch5aw42-10-08-2026_10-13-2026_1247) | Plugin versions: sn_hamp 15.2.0, sn_itam_common 15.1.4 | Verified: 2026-11-12
+Instance release: Australia patch 5b (glide-australia-02-11-2026__patch5bw46-11-07-2026) | Plugin versions: sn_hamp 15.2.0, sn_itam_common 15.1.4 (last read on patch 5a; not read again) | Verified: 2026-11-17 (rlwap4, patch 5b: the sections listed under "Patch 5b status"; the rest from patch 5a, 2026-10-27 to 2026-11-12)
 
-> **Possibly stale (checked 2026-11-16):** rlwap4 now reports Australia patch 5b. This doc was verified on patch 5a. Re-verify before relying on it.
+> **Patch 5b status.** Exercised on rlwap4 on patch 5b (2026-11-17, ITAM Demo Builder runs of disposal, reclamation, the stock order, a SAM reclamation candidate and a loaner, all through `ham-flow-ui.mjs`, `transfer-order-ui.mjs` and the procurement driver attached to Playwright's own Chromium): "Setup that worked" (sign-in by the person, `connectOverCDP`, Playwright Chromium not Google Chrome), "Navigating" (classic forms in the shell, inner frame match, buttons by id), and "Driving HAM forms and catalog items". The Hardware Asset Workspace record route was also opened on another patch 5b instance on 2026-11-19 (`rlwap2_patch5b_reverification.md`). **Not re-verified on patch 5b:** "Background scripts and jobs" (MCP tool behaviour), "What was checked in the UI" (a record of 2026-10-27), "Reading Adoption Services guided setups" and "Running a SAM job or reconciliation by UI".
 
 # rlwap4: Validating and Driving the UI with Playwright
 
