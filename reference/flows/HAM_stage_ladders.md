@@ -1,8 +1,8 @@
 # HAM Stage Ladders (what it takes to reach each stage)
 
-Instance release: Australia patch 5a (glide-australia-02-11-2026__patch5aw42-10-08-2026_10-13-2026_1247) | Plugin versions: sn_hamp 15.2.0, sn_itam_common 15.1.4 | Verified: 2026-10-27 (rlwap4, every workflow below walked end to end); request approval in "Catalog flows" step 2 re-verified 2026-11-17 on Australia patch 5b; disposal Documentation attachment rule read 2026-11-19 on patch 5b (rlwap2); Lease extend and buyout driven end to end 2026-11-18 and return with settlement 2026-11-19, and Standard Hardware Asset Request by local stock, transfer and purchase 2026-11-19, on Australia patch 5b (rlwap2)
+Instance release: Australia patch 5b (glide-australia-02-11-2026__patch5bw46-11-07-2026_11-11-2026_0042) | Plugin versions: sn_hamp 15.0.0, sn_itam_common 15.0.0 on one lab instance; 15.2.0 and 15.1.4 when last read on the other | Verified: 2026-11-19 (patch 5b, for the sections listed under "Patch 5b status"; the rest was walked on patch 5a on 2026-10-27 and is marked "Not re-verified on patch 5b")
 
-> **Possibly stale (checked 2026-11-16):** rlwap4 now reports Australia patch 5b. This doc was verified on patch 5a. Re-verify before relying on it. **Exception:** "Refresh order: placing it from the catalog (rung 0)" was walked on patch 5b (glide-australia-02-11-2026__patch5bw46-11-07-2026, build date 11-11-2026_0042) on 2026-11-17; that section is current. "Catalog flows" step 2 (which request approval appears, and when none does) was re-verified on the same build on 2026-11-17 by reading the request, its approvals and the request approval rules; that step is current.
+> **Patch 5b status (2026-11-19).** Driven end to end on patch 5b (2026-11-17 to 19) or re-read on it: Driver rules; Disposal (draft to completed, Documentation with the certificate); RMA (on-site, off-site, replace); Loaner (submit to completed, Reclaim); Reclamation by ship (to `pending_received`) and drop-off (to `closed_complete`); Lease (fresh contract, expiration, extend, buyout, return, settlement); Catalog flows (stock order by transfer to `in_transit`, the approval threshold, refresh order rung 0); both Procurement sections; Standard Hardware Asset Request; Stage names at a glance (re-read from `sys_choice`). **Not re-verified on patch 5b:** the effects of the disposal cancel paths (the Cancel action's condition was re-read), reclamation by pick-up and a ship reclaim past `pending_received`, the Refresh ladder after rung 0, and everything under "Not walked". Evidence (runs, records, reads): `reference/instance-notes/rlwap2_patch5b_reverification.md`.
 
 Purpose: when a build is requested "at stage X", this doc says exactly which records to create and which UI actions to run, in order, to reach X. Nothing is seeded at a stage (CLAUDE.md, "Real flow only"): a record is created as a draft, and the platform's flows move it as tasks are closed. To reach a stage, run the ladder up to the row for that stage and stop.
 
@@ -60,6 +60,8 @@ Stage names (sys_choice on the order): Draft, Scheduling, Transit, Confirmation,
 To stop at a stage, stop after the row above it; for example "order in Transit" means stop after step 2 (the Depart task is open).
 
 ### Disposal cancel paths (walked 2026-10-27, `scripts/29-disposal-cancel-orders.server.js`)
+
+> **Not re-verified on patch 5b:** the cancel effects below were walked on patch 5a. On patch 5b (2026-11-19) only the order Cancel action's condition was re-read: stage `draft`, `scheduled` or `in_transit`, as below.
 
 Two cancel actions exist on the disposal records (read from `sys_ui_action`, then used in the UI):
 
@@ -134,6 +136,8 @@ Driver: `scripts/ui/ham-loaner-ui.mjs` (`inspect`, `submit`, `reclaim-inspect`, 
 Without the Reclaim button the flow also reclaims on its own: it waits until 2 days before the return date (or `asset_returned` = Y), sends a reminder, then creates the reclaim task. Cancel is available only in `new` and `prepare`.
 
 ## Reclamation (`asset_reclamation_request`, lines `sn_hamp_asset_reclaim_line`, tasks `sn_hamp_asset_reclaim_task`)
+
+> Patch 5b: ship (to `pending_received`) and drop-off (to `closed_complete`) were driven on 2026-11-17 and the line stages re-read. **Not re-verified on patch 5b:** pick-up, and a ship reclaim past `pending_received`.
 
 Seed: `scripts/21-reclamation-request.server.js` (one request, two assigned assets) and `scripts/22-shipping-carriers.server.js` (the Ship task's Shipping carrier is mandatory and rlwap4 had no carriers; UPS and FedEx added as reference data). There is no catalog item for this one; a user creates the request on its form. **`requested_by` is a choice** (`asset_manager`, `manager`, `user`), not a user: the rule "Validate Asset Reclamation Request" aborts the insert (null sys_id, nothing created) if it is wrong. With `requested_by = asset_manager`, `requested_for` and `reclaim_date` and `reclaim_method` (`ship`, `drop_off`, `pick_up`) are required; for `user` and `manager` the assets must be assigned to `requested_for`. Built walk: `ARR0001003` (numbers 1001 and 1002 were burned by the aborted attempts), two assets (`ITD-HW-000011`, `012`), method Ship.
 
@@ -368,6 +372,8 @@ Notes and gaps:
 
 ## Refresh (`sn_hamp_hw_refresh_line`, tasks `sn_hamp_hw_refresh_line_task` and `sn_itam_common_pick_task`)
 
+> **Not re-verified on patch 5b:** this ladder was walked on patch 5a (2026-10-27). Only rung 0 (placing the refresh order from the catalog, "Catalog flows") was walked on patch 5b.
+
 Starts when the refresh order's replacement assets are **received** (step 3 above, via the rule "Create Refresh Line when PO is Received"): one line per received unit, stage `pick`, `replacement_asset` and `request_item` set, aged `asset` empty. Built: `HARL0001001` to `003`, order `RITM0010007` (3 aged Latitude 7450 replaced by 3 Dell Pro 14).
 
 | # | Line stage reached | Step (UI) | Needs | Result |
@@ -387,9 +393,9 @@ The refresh RITM moves to stage `refresh` after the first line and stays open un
 |---|---|---|
 | Disposal order | `sn_hamp_hardware_disposal` | `draft`, `scheduled` (Scheduling), `in_transit`, `pending_certificate` (Confirmation), `documentation`, `completed`, `cancelled` |
 | RMA line | `sn_hamp_rma_request_line` | `assess`, `repair` (on-site) or `ship`, `vendor_confirmation`, `receive` (off-site), `completed`, `cancelled` |
-| Loaner order | `sn_hamp_loaner_asset_order` | `new`, `prepare`, `deployed`, `completed`, `cancelled` (plus `waiting_for_approval`, `request_approved`) |
+| Loaner order | `sn_hamp_loaner_asset_order` | `new`, `prepare`, `deployed`, `completed`, `cancelled` (`waiting_for_approval` and `request_approved` were seen on patch 5a; they are not in `sys_choice` on patch 5b, UNVERIFIED whether the flow still sets them) |
 | Reclaim line | `sn_hamp_asset_reclaim_line` | `ready`, `pending_received`, `pending_evaluation`, `closed_complete`, `closed_skipped` |
-| Lease contract asset | `clm_m2m_contract_asset` | `lease_planning`, then per action: `lease_extension`, `lease_extension_confirmation`; `lease_buyout`, `lease_buyout_confirmation`; `lease_collection`, `lease_preparation`, `lease_shipment`, `lease_return_confirmation`; then `completed` or `cancelled` |
+| Lease contract asset | `clm_m2m_contract_asset` | `lease_planning`, then per action: `lease_extension`, `lease_extension_confirmation`; `lease_buyout`, `lease_buyout_confirmation`; `lease_collection`, `lease_preparation`, `lease_shipment`, `lease_return_confirmation`, `lease_return_settlement` (when a settlement is due); then `completed` or `cancelled` |
 | Requested item, Standard Hardware Asset Request | `sc_req_item` | `waiting_for_approval`, `awaiting_approval`, `fulfilment`, `awaiting_delivery`, `awaiting_pick`, `pick_complete`, `deployment`, `complete` |
 | Transfer order | `alm_transfer_order` | see `ITAM_Common_flows.md` and `../tables/HAM_Stockroom_and_Transfer.md` |
 
