@@ -8,7 +8,7 @@
 // Real flow: these are plain user-editable CI fields (a discovery run or an admin sets them). Nothing the platform computes is written.
 // Side effect (platform behaviour, not written here): every CI this script updates gets a new sys_updated_on, which lowers the
 // "CIs not updated in last 30 days" tile. Expected, record it in reference/ after the live run.
-// Tiles refresh only after the job "CMDB Advisor - SAM Daily Data Collection" (sysauto_script 9880ba5a839749899f7657c80eb036db) runs;
+// Tiles refresh only after the job "CMDB Advisor - SAM Daily Data Collection" runs (script 71 finds it by name);
 // that is a separate step (UI, scripts/ui) and not done here.
 //
 // Background script via the MCP SN-Execute-Background-Script tool. Output: syslog, messageSTARTSWITHSAMADVATTR.
