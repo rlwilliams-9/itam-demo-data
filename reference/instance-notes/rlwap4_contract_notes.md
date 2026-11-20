@@ -2,7 +2,7 @@
 
 Instance release: Australia patch 5a (glide-australia-02-11-2026__patch5aw42-10-08-2026_10-13-2026_1247) | Plugin versions: sn_hamp 15.2.0, sn_itam_common 15.1.4 | Verified: 2026-10-27 (rlwap4; read from `sys_script`, `sys_script_include`, `sys_dictionary`, `sys_ui_action`, `clm_condition_checker`, `sys_properties`, plus the live build of script 08 and a manual activation of CNTR0010001)
 
-> **Possibly stale (checked 2026-11-16):** rlwap4 now reports Australia patch 5b. This doc was verified on patch 5a. Re-verify before relying on it.
+> **Patch 5b status (2026-11-19): not re-verified on rlwap4**, so the stamp above stays at patch 5a. On rlwap4 on patch 5b only the UI approval route was driven (2026-11-17, see "What activating a contract does to hardware assets"). On another patch 5b instance (rlwap2, read-only, 2026-11-19) the platform facts below read the same: `state` and `substate` read-only; the rules Manage Contract Lifecycle, Create Approval Record, Warranty expiration update on Asset, LeaseAssetCovered Update - Handle assets, Verify rate card's start and end dates, Calculate Totals with Tax, Update Contract, Update Contract Lifetime Cost and Expense roll up for Asset TCO active; `com.sn_itam.enable_flow_designer.contract_approval` true; "Process FM Costs" in `sys_trigger` (type 11); the four `distribute_cost` choices; the four contract model sys_ids. Submit For Review on `ast_contract` there needs `contract_manager` (admin passes). Lease contracts were created, approved and expired through the UI there on 2026-11-18 and 19. **Not re-verified on patch 5b anywhere:** the REST write behaviour, rate cards and expense lines, asset TCO roll-up, lifetime cost lag, the background-script build order, and the defects section. Evidence: `rlwap2_patch5b_reverification.md`.
 
 What was learned while building contracts and rate cards (script `08-hardware-contracts.mjs`). Table and flow detail for leases is in `reference/flows/HAM_flows.md`.
 
@@ -19,6 +19,8 @@ What was learned while building contracts and rate cards (script `08-hardware-co
 - Warranty: "Warranty expiration update on Asset" (`sn_itam_common`) calls `ContractRenewalUtils.updateWarrantyExpirationOnAsset`, which only acts on enterprise (EAM) class assets (`sn_eam.EAMUtils.isEnterpriseClassAsset`). `alm_hardware` is not one, so a Warranty contract does not change `warranty_expiration` on hardware. Verified: ITD-HW-000001 stayed 2026-02-07 after CNTR0010001 went active with a 2027-07-31 end.
 - Lease: `lease_expiration_date` is copied from the contract `ends` to the covered `alm_asset` rows (seen on ITD-HW-000013 after the build). The `lease_contract` stamp is by the rule "LeaseAssetCovered Update - Handle assets" on `clm_m2m_contract_asset`. Observed 2026-10-27: after the build, the active lease's assets carried the stamp; the completed lease (expired, past dates) stamped 0 of 5 assets and left `lease_expiration_date` empty on them, so past-dated leases do not mark assets as leased.
 - Draft contracts are skipped by `FMCostProcessor` (it processes `active` and `expired` only).
+
+- Through the UI (2026-11-17, patch 5b): Submit For Review is button `#submit_for_review` on the draft form; the approval opens at `sysapproval_approver.do?sysparm_query=sys_id=<id>` and `#approve` as admin set `CNTR0010013` active at once. `scripts/126-lease-contract.server.js` stops at the draft so these two steps stay user steps.
 
 ## Rate cards and expense lines
 

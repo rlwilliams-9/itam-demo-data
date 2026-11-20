@@ -1,8 +1,8 @@
 # HAM Flows (sn_hamp)
 
-Instance release: Australia patch 5 (glide-australia-02-11-2026__patch5w42-10-09-2026_10-13-2026_1247) | Plugin versions: sn_hamp 15.0.0 | Verified: 2026-10-22 (rlwap2)
+Instance release: Australia patch 5b (glide-australia-02-11-2026__patch5bw46-11-07-2026_11-11-2026_0042) | Plugin versions: sn_hamp 15.0.0 | Verified: 2026-11-19 (flow inventory, flow statuses, starter business rules and the lease UI action re-read on patch 5b; the rest read on 2026-10-22 on patch 5, see "Patch 5b status")
 
-> **Release not re-checked (2026-11-16):** this doc is stamped against rlwap2, a reference-only instance. Its current release was not read. Treat as possibly stale.
+> **Patch 5b status (2026-11-19).** Re-read on patch 5b (read-only): the 23 active `sn_hamp` records (17 flows, 6 subflows; Zero Touch Asset Refresh Flow still a draft), their published status, the starter business rules named in the master table (active, same tables and timing), and the Begin lease expiration process condition. The flows' behaviour was exercised on patch 5b by end-to-end runs of RMA, disposal, loaner, reclamation, lease, the stock order and Standard Hardware Asset Request (2026-11-17 to 19). **Not re-verified on patch 5b:** the trigger conditions and step contents, the decision tables, and the "Runs on instance" counts (still the 2026-10-22 counts; they have grown since). The section "Verified by walking the flows" is from patch 5a; its RMA, disposal, loaner, lease and catalog-flow results were seen again on patch 5b, its reclamation three-flow result was not re-checked. Evidence: `reference/instance-notes/rlwap2_patch5b_reverification.md`.
 
 ## How to read this
 

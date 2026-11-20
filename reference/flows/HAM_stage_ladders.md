@@ -1,8 +1,8 @@
 # HAM Stage Ladders (what it takes to reach each stage)
 
-Instance release: Australia patch 5a (glide-australia-02-11-2026__patch5aw42-10-08-2026_10-13-2026_1247) | Plugin versions: sn_hamp 15.2.0, sn_itam_common 15.1.4 | Verified: 2026-10-27 (rlwap4, every workflow below walked end to end)
+Instance release: Australia patch 5b (glide-australia-02-11-2026__patch5bw46-11-07-2026_11-11-2026_0042) | Plugin versions: sn_hamp 15.0.0, sn_itam_common 15.0.0 on one lab instance; 15.2.0 and 15.1.4 when last read on the other | Verified: 2026-11-19 (patch 5b, for the sections listed under "Patch 5b status"; the rest was walked on patch 5a on 2026-10-27 and is marked "Not re-verified on patch 5b")
 
-> **Possibly stale (checked 2026-11-16):** rlwap4 now reports Australia patch 5b. This doc was verified on patch 5a. Re-verify before relying on it. **Exception:** "Refresh order: placing it from the catalog (rung 0)" was walked on patch 5b (glide-australia-02-11-2026__patch5bw46-11-07-2026, build date 11-11-2026_0042) on 2026-11-17; that section is current.
+> **Patch 5b status (2026-11-19).** Driven end to end on patch 5b (2026-11-17 to 19) or re-read on it: Driver rules; Disposal (draft to completed, Documentation with the certificate); RMA (on-site, off-site, replace); Loaner (submit to completed, Reclaim); Reclamation by ship (to `pending_received`) and drop-off (to `closed_complete`); Lease (fresh contract, expiration, extend, buyout, return, settlement); Catalog flows (stock order by transfer to `in_transit`, the approval threshold, refresh order rung 0); both Procurement sections; Standard Hardware Asset Request; Stage names at a glance (re-read from `sys_choice`). **Not re-verified on patch 5b:** the effects of the disposal cancel paths (the Cancel action's condition was re-read), reclamation by pick-up and a ship reclaim past `pending_received`, the Refresh ladder after rung 0, and everything under "Not walked". Evidence (runs, records, reads): `reference/instance-notes/rlwap2_patch5b_reverification.md`.
 
 Purpose: when a build is requested "at stage X", this doc says exactly which records to create and which UI actions to run, in order, to reach X. Nothing is seeded at a stage (CLAUDE.md, "Real flow only"): a record is created as a draft, and the platform's flows move it as tasks are closed. To reach a stage, run the ladder up to the row for that stage and stop.
 
@@ -29,10 +29,12 @@ Cannot be built on rlwap4: Standard Hardware Asset Request, Zero touch request (
 - **Save, then close.** Close-style UI actions read the saved record, not the unsaved form. Set the fields, click Update (`#sysverb_update`), then click the close button. Setting fields and clicking Close in one go fails with "mandatory fields are not filled in" even when the form shows the values.
 - **Set fields one at a time** with `g_form.setValue` and a pause (the driver does this). Some fields are filled by client scripts (the RMA task stockroom defaults to the asset's own stockroom; setting a different one was discarded).
 - **Dot-walked fields work.** On disposal tasks the vendor, scheduled date and so on live on the order and are set as `hardware_disposal.<field>`.
-- **List actions** ("Actions on selected rows...") are driven by ticking the list's select-all box (`input.list_allcheckbox`, needs `force`) and choosing the entry by label (`rowaction`).
+- **List actions** ("Actions on selected rows...") are driven by ticking the list's select-all box and choosing the entry by label (`rowaction`). The checkbox input sits hidden under a styled label: click the label (`label[for=<checkbox id>]`); checking the input itself can leave it unticked (rlwap2, 2026-11-19).
 - **Attachments** go on through the form's paper-clip (`attach`); the flow copies them where it needs them.
 - Dates entered in the UI are in the user's time zone (stored UTC): 09:00 Pacific showed as 16:00 in REST.
 - Task numbers: read them from the task table after each step, do not predict them.
+- **Open records by sys_id, not by number.** Record numbers can repeat on an instance: rlwap2 has duplicates in disposal tasks, `sc_task`, `sc_req_item`, `proc_po`, RMA tasks and lines, transfer order line tasks and reclamation candidates, from old base data with a number counter behind it (see the disposal section). Every driver takes `sys_id:<id>` where it takes a number (`ham-flow-ui`, `ham-procurement-ui`, `transfer-order-ui`, `ham-sourcing-ui`, `ham-loaner-ui`), and waits until the form shows that exact record before acting. The ITAM Demo Builder recipes pass sys_id everywhere (2026-11-19).
+- **A refused click still "works" in the browser.** A business rule can put the record back and show an error on the form; `ham-flow-ui act` reads those errors and fails.
 
 **Shipments are always platform-made.** Closing the ship-type task in disposal (Schedule/Depart), RMA (Shipment), reclamation (Ship) and lease return (Shipment) each created a `sn_itam_common_shipment` row, linked to the asset and the line, stage In Transit then Delivered when the receiving step closed. Never insert shipments.
 
@@ -47,13 +49,19 @@ Seed: `scripts/18-disposal-order.server.js`. Insert the order (stockroom, locati
 | 2 | Transit (`in_transit`) | On the Schedule task set vendor, vendor order ID, pickup contact, scheduled date (on the order: `hardware_disposal.*`), Update, then **Close task** | none enforced beyond the form | Order gets vendor, vendor order id, scheduled date; `depart` task created |
 | 3 | Confirmation (`pending_certificate`) | On the Depart task: select all assets, list action **Depart**; **Close task** | assets departed | Assets leave the stockroom: `install_status` 9, substatus `pending_disposal`, stockroom emptied; `confirm` task created |
 | 4 | Documentation (`documentation`) | Close the Vendor Confirmation task (no fields) | none | `documentation` task created; order `certificate_of_disposal` = N |
-| 5 | Completed (`completed`) | On the Documentation task: attach the certificate PDF (paper-clip), select all assets, list action **Dispose**, set `hardware_disposal.certificate_of_disposal` to Yes, **Close task** | attachment optional but the flow copies it | Assets `install_status` 7 (Retired), substatus `disposed`; the attachment is copied from the task to the order; order `completed`, certificate Y |
+| 5 | Completed (`completed`) | On the Documentation task: attach the certificate PDF (paper-clip; `ham-flow-ui.mjs attach <task> "scripts/ui/fixtures/Certificate of Disposal.pdf"`, the workshop kit's TruCycle certificate), select all assets, list action **Dispose**, set `hardware_disposal.certificate_of_disposal` to Yes, **Close task** | **an attachment on the Documentation task and certificate Yes, both required** | Assets `install_status` 7 (Retired), substatus `disposed`; the attachment is copied from the task to the order; order `completed`, certificate Y |
+
+**Trap: task numbers repeat, so open task forms by sys_id.** On rlwap2 (2026-11-19), base-data order `HWDIS0001000` (2023) holds `HWDISTASK0001027` to `HWDISTASK0001031`, and the disposal task number counter is behind it, so new tasks get the same numbers. A form opened by number (`ham-flow-ui.mjs ... <number>`) can land on the old, closed task: the Close button is missing, and an Update saves nothing. A count of duplicate numbers found repeats in 12 disposal task groups and in `sc_task`, `sc_req_item`, `proc_po`, RMA tasks and lines, transfer order line tasks and reclamation candidates (old ranges; new records there were past the old numbers on that date). Pass `sys_id:<id>` to `ham-flow-ui.mjs`. The driver also now waits until the form shows that exact record before it acts.
+
+**Trap: Close task on the Documentation task needs an attachment.** The business rule "Check disposal task completion" (before update, on a state change) calls `HampHWDisposalUtils.checkTaskCompletion`. For the `documentation` task it refuses unless the task has an attachment and the order's `certificate_of_disposal` is Yes: "To complete the task, please add disposal report/certificate of data destruction as an attachment and update Certificate of disposal attribute value to Yes." The state is put back to Open and the error shows on the form; the order stays at Documentation. Read on rlwap2 (Australia patch 5b) on 2026-11-19, after a run that set the certificate without an attachment stalled there. The same rule also refuses: Verify with no asset verified; Schedule or Depart with vendor, scheduled date, vendor order ID or pickup contact empty; Depart with verified assets not departed. Vendor Confirmation has no check.
 
 Stage names (sys_choice on the order): Draft, Scheduling, Transit, Confirmation, Documentation, Completed, Cancelled. Task `task_name` values: verify, schedule, depart, confirm, documentation. Task states: 1 Open, 2 Work in progress, 3 Closed complete, 4 Closed incomplete.
 
 To stop at a stage, stop after the row above it; for example "order in Transit" means stop after step 2 (the Depart task is open).
 
 ### Disposal cancel paths (walked 2026-10-27, `scripts/29-disposal-cancel-orders.server.js`)
+
+> **Not re-verified on patch 5b:** the cancel effects below were walked on patch 5a. On patch 5b (2026-11-19) only the order Cancel action's condition was re-read: stage `draft`, `scheduled` or `in_transit`, as below.
 
 Two cancel actions exist on the disposal records (read from `sys_ui_action`, then used in the UI):
 
@@ -90,6 +98,8 @@ Request `state`: 1 Open, 2 Completed, 3 Cancelled (set by the platform from the 
 | 4 | `completed` | Receive task: Asset received = Yes (replace also needs the replacement asset on the Receive tab), Update, **Close Task** | asset_received; replacement_asset for Replace (In stock, Available, no parent) | Repair: asset In stock / Available, back in the stockroom. Replace: asset Retired (`install_status` 7) substatus `vendor_credit`, replacement asset acquisition method `rma_replacement`; line `completed` |
 | 5 | Request `completed`, state 2 | Automatic when every line is completed or cancelled | | Request stage `completed` |
 
+Stored values for the task fields (read from `sys_choice` on rlwap4, 2026-11-17; see `../tables/HAM_RMA_and_Disposal.md`): RMA action `onsite` / `offsite`; Repair confirmation `Y` / `N`; Vendor action `repair` / `replace`; Asset received `Y` / `N`.
+
 Request stays state 1 / `open` while any line is open. A request cannot be cancelled once an assessment task is closed on any line (HAMRMAUtils).
 
 ## Loaner (`sn_hamp_loaner_asset_order`, tasks in `sn_hamp_loaner_asset_task`)
@@ -106,9 +116,28 @@ The flow waits until `start_date` minus `lead_time` (default 2 days) before it c
 | 2 | `deployed` (state 2) | Close the Deploy task (no fields) | none | Order `deployed`; asset In use (`install_status` 1), assigned to requester, stockroom emptied |
 | 3 | `completed` (state 3) | On the order click **Reclaim** (visible only while `deployed`); in the dialog set Asset returned = Yes, Asset functional, Stockroom (type slowly and click the suggestion), Returned on, **OK** | stockroom; returned date must not be in the future (today's date was rejected, yesterday's accepted) | `reclaim` task created and closed by the platform; order `completed`, `asset_returned` Y; asset back In stock / Available in the chosen stockroom, assignment and process cleared |
 
+### Driving the loaner ladder (walked again 2026-11-17 on rlwap4, Australia patch 5b)
+
+Driver: `scripts/ui/ham-loaner-ui.mjs` (`inspect`, `submit`, `reclaim-inspect`, `reclaim`; `DRY_RUN` on by default), plus `scripts/ui/ham-flow-ui.mjs act` for the two tasks. Built walk: `LAO0001003` (start +2 days, return +7) submitted, prepared with `ITD-HW-000064`, deployed and reclaimed to Completed in one sitting. Steps and what was read back:
+
+| # | Step | Driver call | Read back on rlwap4 |
+|---|---|---|---|
+| 0b | Submit the producer | `ham-loaner-ui.mjs submit <producer> <location> <model> <start> <return> <justification>` | Info message "Your Loaner Request LAO... for <model> model is successfully submitted." on catalog home (the producer's `redirect_url` is `catalog_home`); order `prepare`, Prepare task created at once. The driver reads the number from that message and prints `ordered: <LAO> <sys_id>` |
+| 1 | Prepare task | `ham-flow-ui.mjs act sn_hamp_loaner_asset_task <AT> "#sysverb_update" loaner_order.asset=<asset sys_id>`, then `act ... "#asset_close_task"` | Asset In stock / `pending_install`, `reserved_for` the requester; `deploy` task created |
+| 2 | Deploy task | `ham-flow-ui.mjs act sn_hamp_loaner_asset_task <AT> "#asset_close_task"` (the Deploy task's button is also `#asset_close_task`) | Order `deployed`, state 2; asset `install_status` 1, assigned to the requester, stockroom empty |
+| 3 | Reclaim | `ham-loaner-ui.mjs reclaim <LAO> <stockroom name> <returned on> functional` | Order `completed`, state 3, `asset_returned` Y, `returned_on` set; a `reclaim` task created and closed by the platform; asset In stock / `available` in the chosen stockroom, assignment, reservation and process cleared |
+
+**Producer variables** (variable set on the item, read on rlwap4): `request_type` (default `for_me`), `requested_for` (sys_user), `location` (cmn_location, mandatory), `model` (cmdb_model, mandatory; qualifier `HampLoanerUtils.getModelsWithLoanerAssets(location)`, so set location first), `start_date` and `return_date` (Date, mandatory, typed in the user's date format), `justification` (multi-line, mandatory), and `lead_time` on the item itself (default 2). Trap: on the first, slow load of the item the form's onLoad can clear `location` and `model` just set (seen once); the driver polls each value until it holds.
+
+**Reclaim dialog:** the Reclaim button is UI action `early_return` (shown while `stage` is `deployed` and no reclaim task exists). It opens the UI page `early_return_loaner_asset` in a GlideModal in the order frame. Controls: `select#assetreturned` (`N` default, `Y`), `select#isassetfunctional` (`''`, `Y`, `N`; OK refuses None), the stockroom reference (hidden `#stockroom`, typed into `#sys_display.stockroom` with the suggestion clicked), `#returned_on` (user date format), `#ok_button`, Cancel. Hidden `#actual_stockroom` holds the asset's last stockroom; choosing another one shows a warning, not an error. The page's processing script rejects a returned date in the future and otherwise calls `HampLoanerUtils.earlyReturnLoanerAsset(order, asset, returned_on, stockroom, functional)`. Returned on = yesterday was accepted again.
+
+`LAO0001001` from the 2026-10-27 walk is no longer at New: the flow created its Prepare task once the start date came within lead time, and it holds `ITD-HW-000065` reserved (read 2026-11-17).
+
 Without the Reclaim button the flow also reclaims on its own: it waits until 2 days before the return date (or `asset_returned` = Y), sends a reminder, then creates the reclaim task. Cancel is available only in `new` and `prepare`.
 
 ## Reclamation (`asset_reclamation_request`, lines `sn_hamp_asset_reclaim_line`, tasks `sn_hamp_asset_reclaim_task`)
+
+> Patch 5b: ship (to `pending_received`) and drop-off (to `closed_complete`) were driven on 2026-11-17 and the line stages re-read. **Not re-verified on patch 5b:** pick-up, and a ship reclaim past `pending_received`.
 
 Seed: `scripts/21-reclamation-request.server.js` (one request, two assigned assets) and `scripts/22-shipping-carriers.server.js` (the Ship task's Shipping carrier is mandatory and rlwap4 had no carriers; UPS and FedEx added as reference data). There is no catalog item for this one; a user creates the request on its form. **`requested_by` is a choice** (`asset_manager`, `manager`, `user`), not a user: the rule "Validate Asset Reclamation Request" aborts the insert (null sys_id, nothing created) if it is wrong. With `requested_by = asset_manager`, `requested_for` and `reclaim_date` and `reclaim_method` (`ship`, `drop_off`, `pick_up`) are required; for `user` and `manager` the assets must be assigned to `requested_for`. Built walk: `ARR0001003` (numbers 1001 and 1002 were burned by the aborted attempts), two assets (`ITD-HW-000011`, `012`), method Ship.
 
@@ -136,9 +165,20 @@ Results read back: after Receive the asset is In stock (6), substatus `pending_r
 
 ## Lease (`ast_contract` model Lease, lines `clm_m2m_contract_asset`, tasks `sn_hamp_contract_asset_task`)
 
-Seed: none needed beyond the contract from `scripts/08-hardware-contracts.mjs` (`ITD-CTR-LSE-001` = `CNTR0010004`, active, 5 covered assets, contract administrator set). Nothing to insert: the process is started by a user clicking a **form link** (not a button) and the platform writes everything else. The flow only runs for an `active` Lease-model contract with covered assets, a contract administrator, `substate` not already `expiring`, and no earlier lease planning (the link is hidden otherwise, which is why a contract that already went through it cannot be started again).
+Seed: `scripts/126-lease-contract.server.js` makes a fresh Lease contract per build (contract number and covered assets are settings), because a contract that already went through lease planning can never start it again. The October walk used `ITD-CTR-LSE-001` = `CNTR0010004` from `scripts/08-hardware-contracts.mjs`, which is now used up. Nothing to insert: the process is started by a user clicking a **form link** (not a button) and the platform writes everything else. The flow only runs for an `active` Lease-model contract with covered assets, a contract administrator, `substate` not already `expiring`, and no earlier lease planning (the link is hidden otherwise, which is why a contract that already went through it cannot be started again).
 
-Two levels: the contract (`substate`) and each covered asset (`stage` on the contract-asset row), which then runs its own flow depending on the lease action chosen. Contract `state` stays `active` and `substate` stays `expiring` while any asset is open; the contract was left `expiring` after the walk (the three walked assets completed, two stayed at planning).
+### Fresh lease contract per build (walked 2026-11-17 on rlwap4, Australia patch 5b)
+
+| # | Step | How | Read back on rlwap4 |
+|---|---|---|---|
+| a | Seed the contract as a draft | `126-lease-contract.server.js` (`CONTRACT_NUMBER`, `TAGS`, start and end as day offsets) | `ITD-CTR-LSE-003` = `CNTR0010013`, `draft` / `awaiting_review`, 3 coverage rows (`ITD-HW-000049` to `051`) |
+| b | Submit For Review | `ham-flow-ui.mjs act ast_contract <CNTR> "#submit_for_review"` (button id on the draft form) | substate `under_review`; one `sysapproval_approver` row for the approver (Beth Anglin), `requested` |
+| c | Approve | `ham-flow-ui.mjs act sysapproval_approver sys_id:<approval> "#approve"` (as admin) | contract `active`, substate cleared; `lease_expiration_date` = `ends`; every covered asset gets `lease_contract`, `lease_expiration_date` and `lease_term_months` |
+| d | Begin lease expiration process | `ham-flow-ui.mjs act ast_contract <CNTR> "Begin lease expiration process"` (form link, clicked by text) | substate `expiring`, `flow_context` set; one `lease_planning` task per asset, assigned to the contract administrator; every contract-asset row at `lease_planning` |
+
+Dates: the default lease started 100 days before the run and ends 30 days after it (4 months), because the free demo assets were bought in August 2026 and a lease that began before the asset was bought looks wrong. The platform's check (`HAMContractManagementUtils.canBeginLeaseExpirationProcess`) has no end-date window: active, Lease model, covered assets, not already `expiring`, no earlier `lease_planning` task, not an EAM contract; Begin also needs a contract administrator.
+
+Two levels: the contract (`substate`) and each covered asset (`stage` on the contract-asset row), which then runs its own flow depending on the lease action chosen. Contract `state` stays `active` and `substate` stays `expiring` while any asset is open; the contract was left `expiring` after the walk (the three walked assets completed, two stayed at planning). Once every asset is completed, `substate` is cleared (verified 2026-11-18, see "Extend and buyout through the engine").
 
 | # | Step (UI) | Needs | Result |
 |---|---|---|---|
@@ -151,11 +191,42 @@ Two levels: the contract (`substate`) and each covered asset (`stage` on the con
 
 **Buyout** (`lease_buyout` > `lease_buyout_confirmation` > `completed`): same pattern with `contract_asset.buyout_amount`, `buyout_date`, `buyout_confirmation` = Y, and its own PO (amount = buyout amount), Ordered and Received before the confirmation closes.
 
+**Extend and buyout through the engine** (2026-11-18, rlwap2, Australia patch 5b, `ham-lease-expiry` 0.2.2; one extend and one buyout asset on a fresh contract, every step clicked in the classic UI):
+- **Finding the PO.** The contract-asset row's `purchase_order` field stays **empty**. The PO is reached through the row's `po_line_item` (`proc_po_item`), then `proc_po_item.purchase_order`, which is what `sn_hamp.HAMLeaseContractExpirationUtils` reads. The PO also carries `contract` = the lease contract, and its short description is "Lease extension for Contract : <vendor contract>" (or the buyout equivalent). One PO per asset action was made here (`PO...17` extend, `PO...18` buyout), status `requested`. To read the PO from the line in one query: `proc_po` with `RLQUERYproc_po_item.purchase_order,>=1^sys_id=<po_line_item>^ENDRLQUERY`.
+- **Order and Receive** worked as described: **Order** (`#order`) on the PO, then the lease **Receive** (`#lease_po_receive`) with no dialog. The PO goes to `received`.
+- **Extend result.** The platform creates an **extension contract**: a new `ast_contract` with `vendor_contract` = `EXT_<original vendor contract>`, state `draft`, substate `approved`, starting on the extension start date and ending on the extension end date. The extended asset's `lease_contract` moves to it. The original contract-asset row is `completed`.
+- **Buyout result.** The asset keeps `lease_contract` = the original contract, its `acquisition_method` becomes `purchase` and its `cost` becomes the buyout amount. The row is `completed`.
+- **Contract after the last asset.** When every covered asset was completed, the original contract stayed `active` but its `substate` was **cleared** (no longer `expiring`). So "contract is expiring" holds only while an asset row is still open.
+- The common-scope class (`sn_itam_common.AssetCommonLeaseContractExpirationUtils`) uses `cmn_`-prefixed fields (`cmn_extension_confirmation`, `cmn_buyout_date`, `cmn_po_line_item`). The HAM tasks use the HAM class with the unprefixed fields above.
+
 **Return** (`lease_collection` > `lease_preparation` > `lease_shipment` > `lease_return_confirmation` > `completed`)
 - Collection: set `leased_asset_collected` = Y and Update (this reveals the Stockroom field), set Stockroom, Close. Without the stockroom Close fails ("mandatory fields: Stockroom").
 - Preparation: Close (no fields). Asset becomes In stock / `pending_transfer`.
 - Shipment: Shipping carrier, Tracking number (`track_number`), Ship date, Update, Close. Asset becomes `install_status` 9 (Pending disposal state group).
 - Return confirmation: set `contract_asset.return_confirmation` = Y and `contract_asset.lease_settlement` = N (Y adds a settlement task and PO), Update, Close: asset row `stage` = `completed`, the asset is Retired (`install_status` 7) with substate `lease_return`.
+- **With settlement** (driven end to end 2026-11-19 on rlwap2, Australia patch 5b, `ham-lease-expiry` 0.3.0). On the Return confirmation task set `contract_asset.lease_settlement` = Y and `contract_asset.lease_settlement_amount` (currency) above zero, then Update and Close. Close refuses an amount of zero or less: "Settlement amount should be greater than zero." The asset is Retired / `lease_return` as without settlement. The platform then adds a **Lease Return Settlement** task (`lease_return_settlement`) and a purchase order: status `requested`, total = the settlement amount, short description "Lease settlement for Contract : <vendor contract>". As with extend and buyout, the PO is reached through the row's `po_line_item`.
+  1. On the PO, click **Order** (`#order`), then the lease **Receive** (`#lease_po_receive`). The PO goes to `received`.
+  2. Receiving the PO **closes the settlement task by itself**. It goes to state 3, with the work note "Task closed due to receiving of purchase order PO...", written by `HAMLeaseContractExpirationUtils.closeLeaseReturnSettlementTasks` through the PO line's `asset_task`. Do not close it by hand: its Close check only asks for the PO to be Received.
+  3. The asset row reaches `completed`.
+
+**Task names and values** (read on rlwap4, 2026-11-17, from `sys_choice` and `sys_ui_action`; not yet driven through the UI from these values):
+
+| `sn_hamp_contract_asset_task.task_name` | Label | Path |
+|---|---|---|
+| `lease_planning` | Planning | all |
+| `lease_extension` | Extension | Extend |
+| `lease_extension_confirmation` | Extension Confirmation | Extend |
+| `lease_buyout` | Buyout | Buyout |
+| `lease_buyout_confirmation` | Buyout Confirmation | Buyout |
+| `lease_collection` | Collection | Return |
+| `lease_preparation` | Preparation | Return |
+| `lease_shipment` | Shipment | Return |
+| `lease_return_confirmation` | Return Confirmation | Return |
+| `lease_return_settlement` | Lease Return Settlement | Return, only when `lease_settlement` = Y |
+
+- The planning task's **Lease action** takes its list from `clm_m2m_contract_asset.lease_action`: `return`, `extend`, `buyout`.
+- Task `state`: 1 Open, 2 Work in Progress, 3 Closed Complete.
+- The purchase order's lease **Receive** (`lease_po_receive` on `proc_po`, sn_hamp; a second one, `common_lease_po_receive`, is in sn_itam_common) is a server-side action with no client script: clicking it calls `receiveLeasePO` and reloads the PO, with **no dialog**. Confirmed by the engine run of 2026-11-18 on rlwap2: clicking `#lease_po_receive` set the PO to `received`.
 
 Built walk on `ITD-CTR-LSE-001`: `ITD-HW-000013` extended, `014` bought out, `018` returned, `016` and `017` left at planning.
 
@@ -164,7 +235,11 @@ Built walk on `ITD-CTR-LSE-001`: `ITD-HW-000013` extended, `014` bought out, `01
 The first four steps below were walked first and stopped at Fulfillment; the Procurement sourcing and the refresh line tasks were walked afterwards and are in the next two sections. What is verified up to Fulfillment:
 
 1. Order from the catalog (open the item in the classic catalog view, set variables with `g_form.setValue`, click **Order Now**; for list collector variables such as the refresh order's Assets, click **Run filter**, select the options and click the move arrow, because `setValue` of ids is ignored until the options are loaded; the refresh order has its own driver and rung 0, see "Refresh order: placing it from the catalog" below). The RITM is created at stage `waiting_for_approval`, approval `not requested`, no flow context. Built: `RITM0010007` (Hardware Asset Refresh Order, single model Dell Pro 14, three aged Latitude 7450 assets), `RITM0010008` (Hardware Inventory Stock Order, three MacBook Air 13-inch M4 into Southern California Warehouse).
-2. The platform creates a **request-level approval** for the requester's manager (`sysapproval_approver` on the REQ, approver Eric Schroeder here, state requested). Open that record and click **Approve** (`#approve`). The RITM moves to `fulfillment` and the HAM flow starts (RITM `flow_context` set; refresh: Hardware Asset Refresh Flow; stock order: Hardware Stock Order Flow).
+2. **Request approval: depends on the request total (`sc_request.price`), not on the requester's manager.** The request is approved by the platform's catalog request approval rules (`sysrule_approvals` on `sc_request`), not by a workflow (no `wf_context` on the request).
+   - **Total over $1000** (rule "Catalog Request Approval > $1000", condition `price>1000`): the platform creates a **request-level approval** (`sysapproval_approver` on the REQ, state requested) for each member of the group **Catalog Request Approvers > $1000**. Open that record and click **Approve** (`#approve`). The RITM moves to `fulfillment` and the HAM flow starts (RITM `flow_context` set; refresh: Hardware Asset Refresh Flow; stock order: Hardware Stock Order Flow). The approver is the group member whatever the requester's manager is: the requester in every walk had no manager.
+   - **Total $1000 or less** (rule "Catalog Request Default Approval", condition `price<=1000`, sets approval `approved`): **no approval record is created and this rung is skipped.** The request `approval` reads `approved` at once, and the RITM goes straight to `fulfillment` with the HAM flow already started (stock order: `flow_context` = Hardware Stock Order Flow) and the catalog task **Source Request Items** already open; the next rung is step 4 (sourcing). Step 1's `waiting_for_approval` is not seen. The RITM `approval` still reads `requested` (cosmetic, step 3).
+   - Verified 2026-11-17 on Australia patch 5b (glide-australia-02-11-2026__patch5bw46-11-07-2026) by REST reads: a Hardware Inventory Stock Order for 1 unit ($800) took the second path; stock and refresh orders of $1400 to $4200, all placed by a requester with no manager, took the first. The order total is the model cost x quantity (stock order) or x number of assets (refresh order), so the quantity decides which path a demo gets.
+   - The two rules were created by `glide.maint` and last updated in 2006 and 2007, which reads as platform baseline data, not an rlwap4 change. **UNVERIFIED** that the rule set and the $1000 threshold are the same on every instance, and that the group's membership (one active user on rlwap4) is not a local change: check the rules and the group before relying on either path. The "> $1000" rule also names a single user, who did **not** get an approval row; why is **UNVERIFIED**. Other active rules on `sc_request`: "Catalog Request Approval for Sales" (requested-for department is Sales, its own approver group) and "Catalog Request Start Approval Process". The manager rules "Requestor's Manager Approves" and "Requested for Manager Approves" exist but are inactive. Record numbers and names: `../instance-notes/rlwap4_ham_baseline.md`, "Catalog request approval rules".
 3. The flow then logs "Skipping approvals due to invalid rule: ApprovesRejectsAny": its own "placeholder" approval is skipped by the platform, so no RITM approver is needed. The RITM `approval` field reads `requested` forever; that is cosmetic. Adding an approver on the RITM and approving it changes nothing for the flow (tested).
 4. The flow now waits for `sc_req_item.sourced = true`, then `received = true`, then (refresh) for the items to be refreshed. Nothing in the HAM workspace or the classic RITM form offers a sourcing action. The platform had already created a catalog task **Source Request Items** on the request (parent = REQ, its `request_item` is empty, so a query by RITM misses it); sourcing is done from that task (next section).
 
@@ -197,7 +272,7 @@ On success it prints `request: <REQ> <REQ sys_id>; stage <stage>` and then the s
 4. Select the aged asset in Available (option text is `<asset tag> - <model display name>`, value the `alm_hardware` sys_id), click the add arrow. `g_form.getValue('assets')` then reads the comma-separated sys_ids.
 5. **Order Now** (`#order_now`). The browser goes to `com.glideapp.servicecatalog_checkout_view_v2.do?...&sysparm_sys_id=<REQ sys_id>&sysparm_new_request=true`.
 
-**What the platform produces:** REQ and RITM (RITM stage `waiting_for_approval`, state Open, approval `not requested`, no `flow_context`); `price` = replacement model cost x number of assets; a **request-level approval** (`sysapproval_approver` on the REQ, approver = requester's manager, state `requested`); and on each aged asset `alm_asset.refresh_request_line` = the RITM, set at order time by `HAMAssetRefreshUtils.processRefreshRitm`. The next rung is step 2 of the list above (approve the request approval).
+**What the platform produces:** REQ and RITM (RITM stage `waiting_for_approval`, state Open, approval `not requested`, no `flow_context`); `price` = replacement model cost x number of assets; a **request-level approval** when the total is over $1000 (`sysapproval_approver` on the REQ, approver = member of the group Catalog Request Approvers > $1000, state `requested`; at $1000 or less there is none and the RITM goes straight to `fulfillment`, see step 2 above); and on each aged asset `alm_asset.refresh_request_line` = the RITM, set at order time by `HAMAssetRefreshUtils.processRefreshRitm`. The next rung is step 2 of the list above (approve the request approval).
 
 **Finding the order again from its aged asset** (both verified on `RITM0010014`):
 
@@ -239,8 +314,8 @@ Drivers: `scripts/ui/ham-stock-order-ui.mjs` (`order`, DRY_RUN on by default), `
 
 | # | Stage reached | Step (UI) | Needs | Result |
 |---|---|---|---|---|
-| 1 | RITM `waiting_for_approval` | Order the catalog item (`ham-stock-order-ui.mjs order <item id> model=<sys_id> quantity=2 stockroom=<destination sys_id>`) | the three item variables | request approval for the requester's manager |
-| 2 | RITM `fulfillment` | Approve the request approval (`#approve`) | | catalog task `Source Request Items` |
+| 1 | RITM `waiting_for_approval` | Order the catalog item (`ham-stock-order-ui.mjs order <item id> model=<sys_id> quantity=2 stockroom=<destination sys_id>`) | the three item variables | request approval for the Catalog Request Approvers > $1000 group when the total is over $1000; at $1000 or less none, and the RITM is already at `fulfillment` (skip row 2) |
+| 2 | RITM `fulfillment` | Approve the request approval (`#approve`). Skipped when the request total is $1000 or less: the platform approves the request itself ("Catalog flows" step 2) | | catalog task `Source Request Items` |
 | 3 | RITM `awaiting_delivery`, `sourced` = true; `alm_transfer_order` created in `draft` | Task, **Source Request**, **Transfer**, open **Select source stockroom** and take the one offered, **Submit** (`ham-procurement-ui.mjs transfer <SCTASK>`) | distribution channel rows: the dropdown listed exactly one source (Southern California Warehouse, 10 in stock), the channel of the destination. Destination and quantity are filled in by the page | one transfer order line per unit, `request_line` = the RITM, asset chosen by the platform (first in stock and available). The header and the `Ready for fulfillment` line tasks appear on their own. The order stays Draft: no Submit exists on the classic or workspace form |
 | 4 | order and lines `requested` | Close **Ready for fulfillment** on each line | | order `requested` (the platform pushes it when the first task closes); `Prepare for shipment` and `Receive` tasks appear |
 | 5 | `shipment_preparation` | Close **Prepare for shipment** | | Ship tasks appear |
@@ -251,7 +326,53 @@ Drivers: `scripts/ui/ham-stock-order-ui.mjs` (`order`, DRY_RUN on by default), `
 
 Notes: the Purchase button was disabled for this model (no vendor catalog item), so only Transfer was possible. With the Distribution channel toggle on, a destination with no inbound rows would have shown no sources.
 
+## Standard Hardware Asset Request: a hardware catalog item sourced from local stock, by transfer or by purchase (walked 2026-11-19 on rlwap2, Australia patch 5b)
+
+The Standard Hardware Asset Request flow (sn_hamp, published) is bound to the plain hardware catalog items (`pc_hardware_cat_item`, 15 active on rlwap2, for example Apple MacBook Pro 15" with model MD322LL/A at $1,099.99). It is a different flow from the Stock Order and Refresh Order above, but the request side (approval by total, the Source Request Items task) is the same. Walked end to end three times, once per sourcing option: local stock (Consume), Transfer and Vendor purchase. The table below is the Consume path; the other two follow it. The item had one optional variable, `user` (reference to `sys_user`), which was left empty, so everything went to the person who ordered it.
+
+Drivers: `scripts/ui/ham-stock-order-ui.mjs order` (prints the request sys_id), `ham-flow-ui.mjs act` (approval, consume, pick, and Close Task on the deploy task), `ham-sourcing-ui.mjs <SCTASK> consume|transfer|purchase` (the workspace Sourcing page), `transfer-order-ui.mjs` (line tasks), `ham-procurement-ui.mjs order|receive` (receive with `next` takes the next free `ITD-HW-` tag). The ITAM Demo Builder recipe `ham-standard-hardware-request` runs all three paths with them (2026-11-19, rlwap2, verify 16/16).
+
+RITM `stage` values in order, from the item's `sys_audit`: `waiting_for_approval` > `awaiting_approval` > `fulfilment` > `awaiting_delivery` > `awaiting_pick` > `pick_complete` > `deployment` > `complete`. Note `fulfilment` with one L here (the Stock Order flow showed `fulfillment`).
+
+| # | RITM stage reached | Step (UI) | Needs | What the platform does by itself |
+|---|---|---|---|---|
+| 0 | `waiting_for_approval`, then `awaiting_approval` and `fulfilment` within a second | Open the item in the catalog view and click **Order Now** (`ham-stock-order-ui.mjs order <cat item sys_id>`) | | REQ and RITM created. The flow context starts at once, and the RITM moves to `fulfilment` while the request still waits for its approval. Total over $1000: group approval on the REQ for **Catalog Request Approvers > $1000**, one `sysapproval_approver` per member (three on rlwap2) |
+| 1 | `fulfilment` (unchanged) | Approve the request: open one member's `sysapproval_approver` and click **Approve** (`#approve`). Skipped at $1000 or less, as in "Catalog flows" step 2 | | The other approvals become `No Longer Required`, the group approval and the REQ go to approved, and catalog task **Source Request Items** is created on the REQ (parent = REQ, assignment group Procurement) |
+| 2 | `awaiting_delivery`, `sourced` = true | On the task click **Source Request**. **New on rlwap2:** a dialog "You are being redirected to another section of the platform to source this request" (OK, Cancel) opens first. OK opens **Sourcing - SCTASK...** in Hardware Asset Workspace (`/now/hardwareassetworkspace/source_request/<id>`), not the classic `$source_request.do`. The page shows To be sourced, plus cards **Local stock** (Consume), **Transferable stock** (Transfer) and **Vendor purchase**, with "Source through distribution channel" ticked by default. Click **Consume**: a Local order row fills itself (source stockroom, in stock, quantity 1, Reserved for = requester). Then **Submit** | stock of the model in a stockroom the requester's location is served from (rlwap2: Southern California Warehouse, 4 available) | Source task Closed Complete. One asset of the model goes to In stock / **Reserved**, `reserved_for` = requester. **Consume Asset Task** "Confirm assigned asset" (`consume_asset_task`, parent = RITM) is created with that asset filled in |
+| 3 | `awaiting_pick`, `received` = true | Consume Asset Task: **Close Task** (`#asset_close_task`); the asset field is already set | | `received` = true. About a minute later an **Asset pick task** "Pick asset from inventory" (`sn_itam_common_pick_task`, parent = RITM) is created with the asset, its stockroom and aisle and space |
+| 4 | `pick_complete`, then `deployment` | Pick task: **Close Task** (`#asset_close_task`). Drop off location is optional and was left empty | | Asset In stock / **Pending install**. A catalog task "Please deploy item to the user" is created (parent = RITM) |
+| 5 | `complete`; RITM and REQ Closed Complete | Deploy task: **Close Task** (`#close_sc_task`). The walks first used **Deploy Asset**, an sn_eam UI action whose id starts with a digit (click it by its label, not `#id`; no dialog, the RITM form opens), with the same result (see the notes) | | The task closes and the asset goes to **In use**, `assigned_to` = requester, stockroom and `reserved_for` cleared, `install_date` set. RITM `complete`, REQ Closed Complete, and the flow context Complete |
+
+**By transfer** (rows 0 and 1 as above; then):
+
+| # | RITM stage reached | Step (UI) | What the platform does by itself |
+|---|---|---|---|
+| 2T | `awaiting_delivery`, `sourced` = true | Sourcing page: **Transfer**. A Transfer order row fills itself: the source stockroom (the distribution channel's source with stock, here San Diego South Warehouse, 2 in stock), quantity 1 and the destination (the requester's stockroom, Southern California Warehouse). **Submit** | Source task Closed Complete. One asset in the source stockroom goes to In stock / **Pending transfer**, reserved for the requester. A transfer order line (`request_line` = the RITM) and its **Ready for fulfillment** line task are created. **Trap: the line was added to an existing open transfer order for the same route** (created months earlier for another request, with three Draft lines of its own), not to a new one. So the order's stage reflects the other lines too (it read "Partially Shipped" while this line was received). Read the line's stage, not the order's |
+| 3T to 7T | stays `awaiting_delivery` | Close the line tasks in order with `transfer-order-ui.mjs`: **Ready for fulfillment**, **Prepare for shipment**, **Ship** (`ship <task> <tracking>`), **Receive**, **Deliver**. Each next task appears within a minute | As in "Procurement by transfer" above. Ship creates a shipment In Transit. Receive moves the asset to the destination, In stock / Reserved, and creates an **Asset put away task** "Put away assets to granular locations." (no parent). Deliver sets the line `delivered` and the RITM `received` = true |
+| 8T to 10T | `awaiting_pick` > `pick_complete` > `deployment` > `complete` | Pick task: **Close Task**, then the deploy task: **Close Task** (or Deploy Asset), as in rows 4 and 5 | No Confirm assigned asset task on this path. The put away task was set to **Closed Incomplete** by the platform when the asset was deployed. The asset ends In use, assigned to the requester |
+
+**By vendor purchase** (rows 0 and 1 as above; then):
+
+| # | RITM stage reached | Step (UI) | What the platform does by itself |
+|---|---|---|---|
+| 2P | `awaiting_delivery`, `sourced` = true | Sourcing page: the vendor card's button is labelled **purchase** (lower case; find it by role and name). A Purchase order row fills itself: vendor and price from the model's vendor catalog item (Apple, $1,099.99), quantity 1, destination stockroom. **Consolidate PO line with open POs** is unticked by default; leave it, or the line may join an older open PO (compare the transfer trap). **Submit** | Source task Closed Complete. A new **purchase order** (`requested`, total = price x quantity) with one PO line |
+| 3P | unchanged | PO form: **Order** (`#order`; `ham-procurement-ui.mjs order <PO>`) | PO `ordered` |
+| 4P | `received` = true | PO form: **Receive** (`#receive`) opens the classic **Receive Purchase Order** page (`$po_receive.do`, unchanged from the 2026-10-27 walk): Receiving Stockroom, Receiving Quantity, a **Reserve** toggle (off by default) and the capture icon for asset tags and serial numbers. `ham-procurement-ui.mjs receive <PO> ITD-HW- <serial prefix> <first seq> 1` | PO `received`. A new asset is created with the tag and serial given, acquisition method Purchase, In stock / **Reserved** for the requester (even with the Reserve toggle off), and an Asset put away task |
+| 5P to 7P | `awaiting_pick` > `pick_complete` > `deployment` > `complete` | Pick task: **Close Task**, then the deploy task's **Close Task** (or Deploy Asset) | As on the transfer path. The new asset ends In use for the requester and the put away task Closed Incomplete |
+
+**No stock for Consume or Transfer (fallback).** The Sourcing page shows **Local stock 0** or **Transferable stock 0** and **disables** the Consume or Transfer button when no unit of the item's exact model is In stock / Available in the requester's stockroom (Consume), or in a stockroom with an inbound distribution channel to it (Transfer). Units that are Reserved, Pending transfer or Pending repair do not count, and neither do other models with the same name (on rlwap2 every MD322LL/A was in one of those states by 2026-11-19). Only Vendor purchase stays enabled. Fallback: add one unit to the stockroom first with `scripts/127-stock-top-up.server.js`, which creates one `ITD-HW-` asset of the model, In stock / Available, as an asset manager does on the asset form. Then source as usual. Verified 2026-11-19 on rlwap2: after the top-up put `ITD-HW-000087` in San Diego South Warehouse, the page offered Transfer, and the unit was transferred on a new transfer order, picked and deployed (ITAM Demo Builder recipe `ham-standard-hardware-request` 0.2.0, run `20261119185740-17f2fb65`, verify 11/11). The same for Consume: with no available unit in Southern California Warehouse, the top-up added `ITD-HW-000089` there, the page offered Consume, and the platform reserved and deployed that unit (run `20261119191113-95acd38e`, verify 5/5). `ham-sourcing-ui.mjs` now stops with "no stock for <path>" when the button is disabled.
+
+Notes and gaps:
+- The RITM's stage history was the same on all three paths (`fulfilment` > `awaiting_delivery` > `awaiting_pick` > `pick_complete` > `deployment` > `complete`). Only local stock (Consume) adds the **Confirm assigned asset** task between sourcing and `received`.
+- Asset tags for purchased demo assets follow the `ITD-HW-` sequence (`source_tag_convention.md`); take the next free number on the instance.
+- **Close Task deploys the asset; Deploy Asset is not needed** (tested 2026-11-19 on rlwap2, `RITM0012090`, consume path, stopped at `deployment` by the recipe). Clicking **Close Task** (`#close_sc_task`) on "Please deploy item to the user" had the same result as Deploy Asset within a minute: the asset In use, assigned to the requester, stockroom and `reserved_for` cleared, `install_date` set; the RITM `complete` and Closed Complete, the REQ Closed Complete, the flow context Complete. So the deployment is done by the Standard Hardware Asset Request flow when the task closes. The **Deploy Asset** button on that task belongs to sn_eam (condition `current.parent.parent.sourced`) and also works, but Close Task is the HAM path and has a plain `#id`. The recipe uses Close Task from version 0.1.1.
+- The asset's `request_line` stayed empty. The link from asset to request is only through the tasks.
+- On rlwap2 the Hardware Asset Workspace shell carries a CCaaS phone-simulator iframe. Drivers must find frames by URL and not take `frames()[0]`.
+- On rlwap4 no catalog item is bound to this flow ("Catalog flows" above). Check the binding before planning a build there.
+
 ## Refresh (`sn_hamp_hw_refresh_line`, tasks `sn_hamp_hw_refresh_line_task` and `sn_itam_common_pick_task`)
+
+> **Not re-verified on patch 5b:** this ladder was walked on patch 5a (2026-10-27). Only rung 0 (placing the refresh order from the catalog, "Catalog flows") was walked on patch 5b.
 
 Starts when the refresh order's replacement assets are **received** (step 3 above, via the rule "Create Refresh Line when PO is Received"): one line per received unit, stage `pick`, `replacement_asset` and `request_item` set, aged `asset` empty. Built: `HARL0001001` to `003`, order `RITM0010007` (3 aged Latitude 7450 replaced by 3 Dell Pro 14).
 
@@ -272,13 +393,14 @@ The refresh RITM moves to stage `refresh` after the first line and stays open un
 |---|---|---|
 | Disposal order | `sn_hamp_hardware_disposal` | `draft`, `scheduled` (Scheduling), `in_transit`, `pending_certificate` (Confirmation), `documentation`, `completed`, `cancelled` |
 | RMA line | `sn_hamp_rma_request_line` | `assess`, `repair` (on-site) or `ship`, `vendor_confirmation`, `receive` (off-site), `completed`, `cancelled` |
-| Loaner order | `sn_hamp_loaner_asset_order` | `new`, `prepare`, `deployed`, `completed`, `cancelled` (plus `waiting_for_approval`, `request_approved`) |
+| Loaner order | `sn_hamp_loaner_asset_order` | `new`, `prepare`, `deployed`, `completed`, `cancelled` (`waiting_for_approval` and `request_approved` were seen on patch 5a; they are not in `sys_choice` on patch 5b, UNVERIFIED whether the flow still sets them) |
 | Reclaim line | `sn_hamp_asset_reclaim_line` | `ready`, `pending_received`, `pending_evaluation`, `closed_complete`, `closed_skipped` |
-| Lease contract asset | `clm_m2m_contract_asset` | `lease_planning`, then per action: `lease_extension`, `lease_extension_confirmation`; `lease_buyout`, `lease_buyout_confirmation`; `lease_collection`, `lease_preparation`, `lease_shipment`, `lease_return_confirmation`; then `completed` or `cancelled` |
+| Lease contract asset | `clm_m2m_contract_asset` | `lease_planning`, then per action: `lease_extension`, `lease_extension_confirmation`; `lease_buyout`, `lease_buyout_confirmation`; `lease_collection`, `lease_preparation`, `lease_shipment`, `lease_return_confirmation`, `lease_return_settlement` (when a settlement is due); then `completed` or `cancelled` |
+| Requested item, Standard Hardware Asset Request | `sc_req_item` | `waiting_for_approval`, `awaiting_approval`, `fulfilment`, `awaiting_delivery`, `awaiting_pick`, `pick_complete`, `deployment`, `complete` |
 | Transfer order | `alm_transfer_order` | see `ITAM_Common_flows.md` and `../tables/HAM_Stockroom_and_Transfer.md` |
 
 ## Not walked
 
 - Sourcing by Consume (Purchase and Transfer were walked); refresh lines started from a transfer order line or a consume task. The refresh RITM `RITM0010007` has since completed (`HARL0001003` finished).
-- Standard Hardware Asset Request and Zero touch (no item or flow on rlwap4).
-- RMA on-site "not repaired, change to off-site", loaner waitlist and approval stages, lease settlement when `lease_settlement` = Y. Disposal cancel at Confirmation or later (no Cancel action is offered there). Walked since the first version of this doc: disposal cancel paths, reclamation drop-off and pick-up, Transfer sourcing.
+- Standard Hardware Asset Request on rlwap4 (no item bound to the flow there); on rlwap2 all three sourcing options were walked 2026-11-19. Zero touch request (no item or flow on rlwap4).
+- RMA on-site "not repaired, change to off-site", loaner waitlist and approval stages. Disposal cancel at Confirmation or later (no Cancel action is offered there). Walked since the first version of this doc: disposal cancel paths, reclamation drop-off and pick-up, Transfer sourcing, lease extend, buyout and return with settlement (2026-11-18 and 19).

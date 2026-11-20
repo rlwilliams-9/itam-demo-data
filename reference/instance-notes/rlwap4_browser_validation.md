@@ -1,6 +1,6 @@
-Instance release: Australia patch 5a (glide-australia-02-11-2026__patch5aw42-10-08-2026_10-13-2026_1247) | Plugin versions: sn_hamp 15.2.0, sn_itam_common 15.1.4 | Verified: 2026-11-12
+Instance release: Australia patch 5b (glide-australia-02-11-2026__patch5bw46-11-07-2026) | Plugin versions: sn_hamp 15.2.0, sn_itam_common 15.1.4 (last read on patch 5a; not read again) | Verified: 2026-11-17 (rlwap4, patch 5b: the sections listed under "Patch 5b status"; the rest from patch 5a, 2026-10-27 to 2026-11-12)
 
-> **Possibly stale (checked 2026-11-16):** rlwap4 now reports Australia patch 5b. This doc was verified on patch 5a. Re-verify before relying on it.
+> **Patch 5b status.** Exercised on rlwap4 on patch 5b (2026-11-17, ITAM Demo Builder runs of disposal, reclamation, the stock order, a SAM reclamation candidate and a loaner, all through `ham-flow-ui.mjs`, `transfer-order-ui.mjs` and the procurement driver attached to Playwright's own Chromium): "Setup that worked" (sign-in by the person, `connectOverCDP`, Playwright Chromium not Google Chrome), "Navigating" (classic forms in the shell, inner frame match, buttons by id), and "Driving HAM forms and catalog items". The Hardware Asset Workspace record route was also opened on another patch 5b instance on 2026-11-19 (`rlwap2_patch5b_reverification.md`). **Not re-verified on patch 5b:** "Background scripts and jobs" (MCP tool behaviour), "What was checked in the UI" (a record of 2026-10-27), "Reading Adoption Services guided setups" and "Running a SAM job or reconciliation by UI".
 
 # rlwap4: Validating and Driving the UI with Playwright
 
@@ -10,6 +10,7 @@ How the UI was used on 2026-10-27 to check the stockroom data and to move transf
 
 - Playwright was not an MCP tool in the Claude Code session. Playwright 1.64.1 and Chromium were already on the machine (modules under `~/.npm/_npx/<hash>/node_modules`, browsers under `~/Library/Caches/ms-playwright`). Scripts load the module by path (`PLAYWRIGHT_MODULE_DIR`).
 - Sign-in is a person's job. The instance asks for a password and an MFA code; only API (OAuth) credentials are held by the scripts, so the browser is opened for the user to sign in, and nothing about the sign-in is stored in the repo. The browser is started with `--remote-debugging-port=9222` and a persistent profile (`.pw-profile/`, gitignored), then later scripts attach with `connectOverCDP`. The signed-in session survived restarting the browser on the same profile.
+- **Use Playwright's own Chromium, not Google Chrome** (2026-11-17): a Google Chrome 154 started with `--remote-debugging-port=9222` and the `.pw-profile` folder refuses `connectOverCDP` from Playwright 1.64.1 with "Browser context management is not supported". Start Playwright's Chromium (`launchPersistentContext`, as `transfer-order-ui.mjs serve` does); if 9222 is already taken, use another port and set `PW_CDP` to match (9223 was used).
 - A page-side check of "am I signed in" by calling `/api/now/table/...` from the page returns 401 even with a valid UI session. Test sign-in by title or URL instead (a signed-in page reads `Home | Unified Navigation App | ServiceNow`); an earlier title check that treated the MFA page as signed in closed the window early.
 
 ## Navigating

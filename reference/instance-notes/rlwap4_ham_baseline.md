@@ -51,6 +51,30 @@ HAM operational tables found on rlwap4 (own column counts): `sn_hamp_rma_request
 - Stockrooms: 9. Types: Warehouse 7, Central Warehouse 1, empty 1. Only two have a manager (both Aileen Mottern: Santa Monica, San Francisco). Names: San Diego South Warehouse, San Diego Border - Pickup/Dropoff, San Diego North Central - Pickup/Dropoff, Southern California Warehouse (Central Warehouse), San Diego South Central - Pickup/Dropoff, Santa Monica Warehouse, San Diego South - Pickup/Dropoff, San Francisco Warehouse, San Diego North - Pickup/Dropoff.
 - Transfer orders: 6 (Delivered 3, Shipment Preparation 2, Draft 1).
 
+## Catalog request approval rules (read 2026-11-17, Australia patch 5b)
+
+Read-only REST reads of `sysrule_approvals`, `sysapproval_approver`, `sc_request`, `sys_user_grmember`. Explains "Catalog flows" step 2 in `../flows/HAM_stage_ladders.md`.
+
+| Rule (`sysrule_approvals`, table `sc_request`) | Active | Condition | Approver | Effect |
+|---|---|---|---|---|
+| Catalog Request Approval > $1000 (`221bb5a3c611228401581448eda853b4`) | yes | `price>1000^approval=not requested` | group Catalog Request Approvers > $1000 (`220f8e71c61122840197e57c33464f70`, one member: Eric Schroeder); user Fred Luddy also set on the rule | sets approval `requested` |
+| Catalog Request Default Approval (`946b5d04c611227801523de07c01838d`) | yes | `price<=1000^approval!=approved` | none | sets approval `approved` |
+| Catalog Request Approval for Sales (`221d501cc611228400b1e8770957814c`) | yes | requested-for department = Sales | group Catalog Request Approvers for Sales | sets approval `requested` |
+| Catalog Request Start Approval Process (`e44867e5c0a8010a002a7abcbd192a04`) | yes | `approval!=approved^approval=rejected` | none | sets `requested` |
+| Requestor's Manager Approves, Requested for Manager Approves, Add Approvers | no | | | |
+
+Requests seen, all opened and requested for `admin` (no manager):
+
+| Request | Price | Request approval rows | Result |
+|---|---|---|---|
+| `REQ0010007` | 4200 | Eric Schroeder, approved | approved after the approval |
+| `REQ0010008` | 3600 | Eric Schroeder, approved | approved after the approval |
+| `REQ0010013` | 1600 | Eric Schroeder, approved | approved after the approval |
+| `REQ0010014` | 1400 | Eric Schroeder, requested | waiting |
+| `REQ0010015` | 800 | none | approved at once; `RITM0010015` (Hardware Inventory Stock Order, quantity 1) at `fulfillment`, `flow_context` Hardware Stock Order Flow, `SCTASK0010010` (Source Request Items) open, RITM approval `requested` |
+
+No `wf_context` on `REQ0010015`, and no journal entry on it. Fred Luddy, named on the > $1000 rule, has no approval row on any of these requests.
+
 ## Open questions
 
 - Whether the 8 rows without CI or asset tag are the `system`-created ones.

@@ -1,6 +1,6 @@
 # Scripts index
 
-Instance release: n/a (index of repo files, no instance read) | Plugin versions: n/a | Verified: 2026-11-16 (script header comments only)
+Instance release: n/a (index of repo files, no instance read) | Plugin versions: n/a | Verified: 2026-11-17 (script header comments only)
 
 Every script in this folder is in one of the groups below. The filenames are the names the findings docs use, so they are not moved. Run order is by number prefix.
 
@@ -43,7 +43,7 @@ The Playwright drivers in `scripts/ui/` are listed at the end.
 | `17-remove-direct-staged-data.server.js` | Cleanup / toggle | Removes rows written outside the real flow, with the user's confirmation. |
 | `18-disposal-order.server.js` | Build | One disposal order, left in Draft. |
 | `19-rma-request.server.js` | Build | One RMA request with three lines. |
-| `20-loaner-assets.server.js` | Build | Flags two assets as loaners. |
+| `20-loaner-assets.server.js` | Build | Flags stocked assets as loaners (`TAGS` setting, default two Latitude 7450s; `DRY_RUN`, summary line). |
 | `21-reclamation-request.server.js` | Build | One reclamation request. |
 | `22-shipping-carriers.server.js` | Build | Reference data: carriers. |
 | `23-vendor-catalog-items.server.js` | Build | Reference data: vendor catalog items. |
@@ -53,7 +53,7 @@ The Playwright drivers in `scripts/ui/` are listed at the end.
 | `27-disable-ham-sourcing-trigger.server.js` | Cleanup / toggle | Switches the sourcing trigger back off (undoes 25). |
 | `28-reclamation-dropoff-pickup.server.js` | Build | Two reclamation requests, drop-off and pick-up. |
 | `29-disposal-cancel-orders.server.js` | Build | Three disposal orders for the cancel paths. |
-| `69-unique-ci-names.server.js` | Build | Gives duplicate-named hardware CIs unique names. |
+| `69-unique-ci-names.server.js` | Build | Gives duplicate-named hardware CIs unique names. Scope: `cmdb_ci_hardware` and its child classes only (includes OT device classes; excludes AI Function / AI digital-asset CIs, which also carry an asset). Class rule: `reference/tables/CMDB_cmdb_ci_and_Classes.md`. |
 
 ## Software Asset Management (SAM)
 
@@ -162,6 +162,18 @@ These scripts are the research behind `reference/flows/SAM_Oracle_stage_ladder.m
 | `121-sam-oracle-cloud-byol-parents.server.js` | Stand-in | Completes the cloud parent chain. Documented deviation. |
 | `122-sam-oracle-cloud-byol-host-standin.server.js` | Stand-in | Azure cloud host and Oracle instance for the BYOL probe. |
 
+## Base data (realistic values on untagged CIs)
+
+Fixes for base data (rows without the source tag), rules in `reference/tables/CMDB_Base_Data_Realism.md`. Background scripts, ES5, with top-level `var DRY_RUN = true;` and `var SCOPE = 'base';` ('base', 'demo' or 'all'). No deletes, no computed fields; bulk updates on base data, so each live run needs the user's confirmation (`reference/instance-notes/source_tag_convention.md`, "Exception: base-data fixes"). Script 69 (unique CI names) is the other base-data fix.
+
+| Script | Group | Notes |
+|---|---|---|
+| `123-base-cpu-ram.server.js` | Build (base data) | Fill-only CPU and RAM fields on servers and install hosts, deterministic profiles by class, CPU maker and make. Log prefix `BDCPU`. |
+| `124-base-os-by-make.server.js` | Build (base data) | Fills a blank OS by class and make; corrects real Macs showing Windows; reports wrong-manufacturer rows. The OS phase of 50 without deletes. Log prefix `BDOS`. |
+| `125-base-host-env-owner.server.js` | Build (base data) | Fill-only `environment` (name rule) and `assigned_to` (asset, owner, server owner, next free user) on install hosts. Log prefix `BDHOST`. |
+| `126-lease-contract.server.js` | Build | One fresh Lease contract as a draft over chosen assets (settings: contract number, tags, day offsets); activation and lease expiration are UI steps. |
+| `127-stock-top-up.server.js` | Build (fallback) | One `ITD-HW-` asset of a model, In stock / Available, in a stockroom with no available unit, so a catalog order can be sourced by Consume or Transfer. Idempotent per `TOP_UP_KEY`; skips when the stockroom has stock. Log prefix `STOCKTOPUP`. Declares `real-flow: initial-values install_status,substatus on insert`: it sets the new asset's state as on the asset form and updates nothing. |
+
 ## Shared helpers (`scripts/lib/`)
 
 Not runnable steps.
@@ -174,7 +186,9 @@ Not runnable steps.
 Playwright drivers that move records through the real UI. They open a headed browser, and the user signs in and completes MFA. See `reference/instance-notes/rlwap4_browser_validation.md`.
 
 **Build (writes through the UI, as a user would):**
-`change-asset-action-ui.mjs`, `change-step-ui.mjs`, `ham-flow-ui.mjs`, `ham-procurement-ui.mjs`, `ham-refresh-order-ui.mjs` (places a Hardware Asset Refresh Order: list collector via Run filter and the add arrow; prints `ordered: <RITM> <sys_id>`), `ham-stock-order-ui.mjs`, `okta-add-app-ui.mjs`, `okta-add-groups-ui.mjs`, `okta-add-people-ui.mjs`, `okta-assign-app-ui.mjs`, `sam-add-relation-ui.mjs`, `sam-allocate-license-ui.mjs`, `sam-allocate-user-license-ui.mjs`, `sam-contract-rate-card-ui.mjs`, `sam-create-entitlement-ui.mjs`, `sam-create-okta-sso-profile-ui.mjs`, `sam-create-oracle-instance-ui.mjs`, `sam-create-resource-value-ui.mjs`, `sam-create-separation-request-ui.mjs`, `sam-create-software-model-ui.mjs`, `sam-eol-close-task-ui.mjs`, `sam-execute-job-ui.mjs`, `sam-guided-setup-ui.mjs`, `sam-link-related-entitlement-ui.mjs`, `sam-run-reconciliation-ui.mjs`, `sam-run-sso-job-ui.mjs`, `sam-set-entitlement-end-date-ui.mjs`, `sam-set-field-ui.mjs`, `sam-set-number-field-ui.mjs`, `sam-update-allocation-ui.mjs`, `sam-update-license-rights-ui.mjs`, `transfer-order-ui.mjs`.
+Record arguments: the HAM drivers (`ham-flow-ui`, `ham-procurement-ui`, `transfer-order-ui`, `ham-sourcing-ui`, `ham-loaner-ui`) take a record number or `sys_id:<id>`; pass sys_id, because record numbers can repeat on an instance.
+
+`change-asset-action-ui.mjs`, `change-step-ui.mjs`, `ham-flow-ui.mjs`, `ham-loaner-ui.mjs` (submits the Loaner Asset Request producer, prints `ordered: <LAO> <sys_id>`; fills and confirms the order's Reclaim dialog), `ham-procurement-ui.mjs` (`receive ... next 1` takes the next free tag and prints `tags: ...`; every record argument may be `sys_id:<id>`), `ham-refresh-order-ui.mjs` (places a Hardware Asset Refresh Order: list collector via Run filter and the add arrow; prints `ordered: <RITM> <sys_id>`), `ham-sourcing-ui.mjs` (Sourcing page in Hardware Asset Workspace: consume, transfer or purchase, then Submit; DRY_RUN on by default), `ham-stock-order-ui.mjs` (prints `request: <sys_id>` after Order Now), `okta-add-app-ui.mjs`, `okta-add-groups-ui.mjs`, `okta-add-people-ui.mjs`, `okta-assign-app-ui.mjs`, `sam-add-relation-ui.mjs`, `sam-allocate-license-ui.mjs`, `sam-allocate-user-license-ui.mjs`, `sam-contract-rate-card-ui.mjs`, `sam-create-entitlement-ui.mjs`, `sam-create-okta-sso-profile-ui.mjs`, `sam-create-oracle-instance-ui.mjs`, `sam-create-resource-value-ui.mjs`, `sam-create-separation-request-ui.mjs`, `sam-create-software-model-ui.mjs`, `sam-eol-close-task-ui.mjs`, `sam-execute-job-ui.mjs`, `sam-guided-setup-ui.mjs`, `sam-link-related-entitlement-ui.mjs`, `sam-run-reconciliation-ui.mjs`, `sam-run-sso-job-ui.mjs`, `sam-set-entitlement-end-date-ui.mjs`, `sam-set-field-ui.mjs`, `sam-set-number-field-ui.mjs`, `sam-update-allocation-ui.mjs`, `sam-update-license-rights-ui.mjs`, `transfer-order-ui.mjs`.
 
 **Session helper:** `ham-impersonate-ui.mjs` starts or ends impersonation through the admin menu (see the impersonation note in the build scripts).
 

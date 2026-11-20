@@ -55,6 +55,7 @@ Each manifest and reference doc carries a version stamp (`Instance release | Plu
 - Connecting a session to a sandbox (environment variables, MCP, browser, safety rules): [reference/instance-notes/Connecting_to_an_instance.md](reference/instance-notes/Connecting_to_an_instance.md)
 - Source tag convention for demo records: [reference/instance-notes/source_tag_convention.md](reference/instance-notes/source_tag_convention.md)
 - Browser validation and sign-in method: [reference/instance-notes/rlwap4_browser_validation.md](reference/instance-notes/rlwap4_browser_validation.md)
+- Patch 5b re-verification of the HAM findings (evidence behind the 5b stamps): [reference/instance-notes/rlwap2_patch5b_reverification.md](reference/instance-notes/rlwap2_patch5b_reverification.md)
 - Roles on the build instance: [reference/instance-notes/rlwap4_roles.md](reference/instance-notes/rlwap4_roles.md)
 
 ## Scripts

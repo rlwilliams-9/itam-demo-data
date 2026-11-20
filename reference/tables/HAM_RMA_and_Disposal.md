@@ -64,20 +64,31 @@ Header only. Fields: `number` (string(40), read-only), `state` (integer, read-on
 | Field | Type | Reference | Mandatory | Notes |
 |---|---|---|---|---|
 | `rma_request_line` | reference | `sn_hamp_rma_request_line` | No (read-only) | Parent line. |
-| `rma_action` | choice | - | No | Choice list `UNVERIFIED`. |
+| `rma_action` | choice | - | No | `onsite` On-site, `offsite` Off-site (list taken from `sn_hamp_rma_request_line.rma_action`; read on rlwap4 2026-11-17). |
 | `rma_action_change` | string(40) | - | No | |
 | `vendor` | reference | `core_company` | No | |
-| `vendor_action` | choice | - | No | |
+| `vendor_action` | choice | - | No | `repair` Repair, `replace` Replace (list taken from `sn_hamp_rma_request_line.vendor_action`; read on rlwap4 2026-11-17). |
 | `vendor_rma_number` | string(40) | - | No | |
-| `asset_received` | choice | - | No | |
-| `repair_confirmation` | string(40) | - | No | |
+| `asset_received` | choice | - | No | `Y` Yes, `N` No (list taken from `sn_hamp_rma_request_line.asset_received`; read on rlwap4 2026-11-17). |
+| `repair_confirmation` | string(40) | - | No | Own choice list: `Y` Yes, `N` No (read on rlwap4 2026-11-17). |
 | `replacement_asset` | reference | `alm_asset` | No | |
 | `replacement_model` | reference | `cmdb_model` | No | |
 | `shipping_carrier`, `vendor_shipping_carrier` | reference | `sn_itam_common_shipping_carrier` | No | |
 | `carrier` | string(40) | - | No | Labelled "Carrier DEPRECATED". |
 | `tracking_number`, `vendor_tracking_number`, `ship_date`, `vendor_ship_date` | string / glide_date | - | No | |
 
-The same action and carrier fields exist on both the line and the task as `string` (line) and `choice` (task); do not assume the values are interchangeable.
+The same action and carrier fields exist on both the line and the task as `string` (line) and `choice` (task). The task's `rma_action`, `vendor_action` and `asset_received` take their choice lists from the line table (`choice_table` = `sn_hamp_rma_request_line` in `sys_dictionary`), so the stored values are the same on both. Do not use the `sn_itam_common_rma_order_line` lists: that table also offers `reject` (and `offsite` under `vendor_action`), which the HAM task does not.
+
+### RMA choice values (read on rlwap4, 2026-11-17)
+
+Instance release: Australia patch 5b | Plugin versions: sn_hamp not re-read | Verified: 2026-11-17 (sys_choice and sys_dictionary reads only; not yet set through the UI)
+
+| Task field | Label shown on the task | Stored value |
+|---|---|---|
+| `rma_action` (Assessment task) | On-site / Off-site | `onsite` / `offsite` |
+| `repair_confirmation` (On-site repair task) | Yes / No | `Y` / `N` |
+| `vendor_action` (Vendor RMA decision task) | Repair / Replace | `repair` / `replace` |
+| `asset_received` (Receive task) | Yes / No | `Y` / `N` |
 
 ## Disposal
 

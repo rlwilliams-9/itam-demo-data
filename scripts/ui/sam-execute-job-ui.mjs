@@ -32,6 +32,8 @@ if (/login|mfa|signin/i.test(page.url())) throw new Error('session is signed out
 const nameField = await page.locator('input#sysauto_script\\.name, input[id="sysauto_script.name"]').first().inputValue().catch(() => '');
 if (expectedName && nameField && nameField !== expectedName) throw new Error(`job name mismatch: form shows "${nameField}"`);
 
+// 1Password (com-1password-notification) can cover the button and intercept the click; remove it from the page, the user's extension is not affected.
+await page.evaluate(() => document.querySelectorAll('com-1password-notification').forEach((e) => e.remove()));
 const btn = page.locator('#execute_now, button:has-text("Execute Now"), input[value="Execute Now"]').first();
 await btn.waitFor({ timeout: 20000 });
 await btn.click();
