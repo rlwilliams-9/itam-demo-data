@@ -6,6 +6,11 @@
 //                                                       fails when the form then shows an error message (ACT_ALLOW_ERRORS=1 skips)
 //   node scripts/ui/ham-flow-ui.mjs shot <table> <number> <name>                 screenshot the form into captures/
 // Nothing here writes a stage or any computed field: fields set are only the ones the form asks the user to fill.
+// Retry: a form can reload itself while it is opened or filled (an onChange script, a late redirect), and Playwright then
+// throws "Frame was detached" or "Execution context was destroyed" (rlwap2 2026-11-20, RMA ship task). Up to that point
+// nothing is saved, so the driver opens the form again and refills it, up to FLOW_UI_ATTEMPTS times (default 3). It never
+// retries once the committing action has started (the button click, the list action, the file upload): that action may have
+// been saved, so a reload there fails with a clear message and the engine's done_if decides on resume whether it took.
 // Environment: SN_INSTANCE_URL, PW_CDP (default http://localhost:9222), PLAYWRIGHT_MODULE_DIR (node_modules holding playwright).
 
 import { createRequire } from 'node:module';
@@ -45,11 +50,35 @@ async function openForm(page, table, number) {
   throw new Error(`form frame for ${table} ${number} not found within 45 s`);
 }
 
+/** Errors Playwright throws when the page or frame navigated away under it. */
+export const isDetached = (e) => /Frame was detached|frame got detached|Execution context was destroyed|Cannot find context with specified id|Target page, context or browser has been closed/i.test(String(e?.message ?? e));
+
+/** Runs attempt(commit) up to `attempts` times. The attempt calls commit() right before its committing action; a detached
+ *  frame before that is retried, after it is not (the action may have been saved). */
+export async function withDetachRetry(attempt, { attempts = 3, wait = async () => {}, log = () => {} } = {}) {
+  for (let n = 1; ; n++) {
+    let committed = false;
+    try {
+      return await attempt(() => { committed = true; });
+    } catch (e) {
+      if (!isDetached(e)) throw e;
+      if (committed) throw new Error(`the page reloaded during the action itself, so whether it was saved is unknown (${String(e.message ?? e).split('\n')[0]}). The run re-checks the step's done_if before trying it again.`);
+      if (n >= attempts) throw new Error(`the form kept reloading while it was opened or filled (${attempts} attempts): ${String(e.message ?? e).split('\n')[0]}`);
+      log(`the form reloaded before the action (${String(e.message ?? e).split('\n')[0]}); opening it again (attempt ${n + 1} of ${attempts})`);
+      await wait();
+    }
+  }
+}
+
 const [cmd, table, number, ...rest] = process.argv.slice(2);
+if (!process.argv[1] || fileURLToPath(import.meta.url) !== path.resolve(process.argv[1])) {
+  // Imported (tests): only the helpers above are wanted.
+} else {
 if (!BASE) throw new Error('Set SN_INSTANCE_URL');
 const browser = await chromium.connectOverCDP(CDP);
 const page = browser.contexts()[0].pages().find((p) => p.url().startsWith(BASE)) ?? browser.contexts()[0].pages()[0];
 try {
+  await withDetachRetry(async (commit) => {
   const frame = await openForm(page, table, number);
   if (cmd === 'inspect') {
     const info = await frame.evaluate(() => {
@@ -73,6 +102,8 @@ try {
       }
     }
     const loc = button.startsWith('#') ? frame.locator(button).first() : frame.getByRole('button', { name: button }).or(frame.getByRole('link', { name: button, exact: true })).first();
+    await loc.waitFor({ state: 'visible', timeout: 30000 });
+    commit();
     await loc.click();
     await page.waitForTimeout(6000);
     await page.screenshot({ path: path.join(CAPTURES, 'last-act.png') });
@@ -102,6 +133,7 @@ try {
     if (!(await box.isChecked())) await box.check({ force: true }).catch(() => {});
     const ticked = await frame.evaluate(() => [...document.querySelectorAll('tr.list_row input[type=checkbox]')].filter((c) => c.checked).length);
     if (!ticked) throw new Error(`no row of the list on ${number} could be ticked`);
+    commit();
     await frame.locator('select[id$="_labelAction"]').first().selectOption({ label });
     await page.waitForTimeout(8000);
     console.log(`ran list action "${label}" on ${process.env.ROW_MATCH ? `the row matching ${process.env.ROW_MATCH}` : 'all rows'} of ${number}`);
@@ -109,6 +141,7 @@ try {
     // Same as the paper-clip on the form header: the file chooser is fed the local file.
     await frame.locator('#header_add_attachment').first().click();
     await page.waitForTimeout(1500);
+    commit();
     await frame.locator('input[type=file]').first().setInputFiles(rest[0]);
     await page.waitForTimeout(6000);
     console.log(`attached ${path.basename(rest[0])} to ${number}`);
@@ -116,4 +149,6 @@ try {
     await page.screenshot({ path: path.join(CAPTURES, `${rest[0]}.png`) });
     console.log(`captured ${rest[0]}.png`);
   } else throw new Error('Usage: inspect | act | shot');
+  }, { attempts: Number(process.env.FLOW_UI_ATTEMPTS ?? 3), wait: () => page.waitForTimeout(3000), log: (m) => console.log(m) });
 } finally { await browser.close(); }
+}
