@@ -28,3 +28,18 @@ Not driven on patch 5b: disposal cancel (any stage), reclamation by pick-up, a s
 - Stage choices (`sys_choice`, active, English): disposal `draft`, `scheduled`, `in_transit`, `pending_certificate`, `documentation`, `completed`, `cancelled`; RMA line `assess`, `repair`, `ship`, `vendor_confirmation`, `receive`, `completed`, `cancelled`; loaner `new`, `prepare`, `deployed`, `completed`, `cancelled` (no `waiting_for_approval` or `request_approved` entries); reclaim line `ready`, `pending_received`, `pending_evaluation`, `closed_complete`, `closed_skipped`; lease contract asset `stage` adds `lease_return_settlement` to the values in the doc. `sc_req_item.stage` lists only `waiting_for_approval`, `fulfillment`, `delivery`; the Standard Hardware Asset Request stages (`fulfilment`, `awaiting_delivery` and on) are flow stage values, confirmed by the runs above.
 - The Hardware Asset Workspace record page `/now/hardwareassetworkspace/record/sn_hamp_hardware_disposal/<sys_id>` opened `HWDIS0001011` (tabs Details, Planned Assets, Hardware Disposal Tasks, Disposed Assets, Shipment lines).
 - Record numbers repeat in 13 of the 19 HAM tables checked (disposal orders and tasks, `sc_req_item`, `sc_task`, `sc_request`, `proc_po`, RMA requests, lines and tasks, transfer order line tasks, reclamation requests, reclamation candidates). The number counter (`sys_number_counter`) is below existing numbers in the table's own format for disposal orders (3 numbers above it), transfer orders, transfer lines and transfer line tasks (2 each), loaner orders (4) and reclamation candidates (500 or more; the next number, `RCC0000557`, already exists). The RMA, reclaim, loaner and contract asset task tables have no counter of their own (they take `AT` numbers). Read with the ITAM Demo Builder data-health check "repeated-record-numbers".
+
+## Builds that create their own assets (script 128), 2026-11-20
+
+Demo Builder runs on rlwap2 (story 1 again), each build first entering its assets with `scripts/128-provision-assets.server.js`. All verify steps passed (60 of 60).
+
+| Recipe | Run | Records | New asset and where the flow left it |
+|---|---|---|---|
+| ham-standard-hardware-request 0.2.2 | 20261120220735-681afde7 | RITM0012105, 0106, 0107 | (no script 128; stock top-up 127 as before) |
+| ham-loaner 0.3.0 | 20261120221207-43b5d46a | LAO0001007, LAO0001008 | ITD-HW-000100 In use (deployed); ITD-HW-000101 In stock / Available (reclaimed) |
+| ham-lease-expiry 0.4.0 | 20261120221541-975c4262 | CNTR0011018 | ITD-HW-000102 MacBook Pro 14, entered In use, Retired / lease_return |
+| ham-rma 0.3.0 | 20261120221915-0abf47d8 | RMAO0001108, RMAO0001109 | ITD-HW-000103 back In stock / Available (on-site completed); ITD-HW-000104 In transit (off-site, vendor confirmation) |
+| ham-disposal-order 0.3.0 | 20261120222234-5dafd42b | HWDIS0001013 | ITD-HW-000105 OptiPlex Micro 7020, Retired / disposed |
+| ham-asset-reclamation 0.2.0 | 20261120222553-e301c436 | ARR0001016 | ITD-HW-000106 still In use, assigned (drop-off, pending received) |
+
+Each asset has a CI made by the platform. Comments carry `purpose:provision <run id>.<item key>#1;`.
