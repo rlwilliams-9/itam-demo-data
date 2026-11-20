@@ -8,7 +8,8 @@ Where: CMDB Workspace, `/now/cmdb/home` (opens "Software Asset Management - Dash
 
 ## How it works (verified)
 
-- Tiles read a daily snapshot in `sn_cmdb_advisor_sam_aggregate_data` (REST 403). Any fix shows only after the job "CMDB Advisor - SAM Daily Data Collection" (sysauto_script `9880ba5a839749899f7657c80eb036db`) runs; `gs.executeNow` on it worked (script 71) and the dashboard "Last updated" moved to the run time.
+- Tiles read a daily snapshot in `sn_cmdb_advisor_sam_aggregate_data` (REST 403). Any fix shows only after the job "CMDB Advisor - SAM Daily Data Collection" runs; `gs.executeNow` on it worked (script 71) and the dashboard "Last updated" moved to the run time.
+- **Trap: the collection job differs between instances.** Its sys_id is instance-specific, and on another patch 5b instance (checked 2026-11-20) there is no "CMDB Advisor - SAM Daily Data Collection" at all; the nearest job is "CMDB success advisor data collection for SAM" (`sysauto_pa`, shipped inactive). Whether that job feeds the same tiles is UNVERIFIED. Script 71 therefore finds the job by name, runs it only when active, and otherwise reports it and changes nothing.
 - **The tiles count INSTALLS, not CIs.** Every tile is a COUNT over the view `sn_cmdb_advisor_sam_sw_install` with the host CI's field empty. A CI with no install adds nothing, and a CI with 4 installs adds 4. Only the CI classes the dashboard scope lists count (Computer, VMware Virtual Machine Instance, Windows Server).
 - Counting query on `cmdb_sam_sw_install`: `installed_on.<field>ISEMPTY`. The cpu fields live on `cmdb_ci_computer`, so the dot-walk needs the cast `installed_on.ref_cmdb_ci_computer.cpu_countISEMPTY`; without the cast the clause matches every install.
 
