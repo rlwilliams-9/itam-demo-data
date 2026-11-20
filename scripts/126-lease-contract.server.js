@@ -16,6 +16,8 @@
 // Settings (top-level vars, so a caller can set them):
 //   CONTRACT_NUMBER     vendor_contract, the natural key. Prefix ITD-CTR- (source_tag_convention.md). Max 40 characters.
 //   TAGS                asset tags to cover (a list, or one comma-separated string). Each must exist, not be retired and have no lease contract (or this one).
+//   PROVISION_KEY       instead of TAGS: cover the assets script 128 created under this key (comments contain
+//                       purpose:provision <key>#), sorted by asset tag. Empty: use TAGS.
 //   STARTS_OFFSET_DAYS  start date, days from today (negative = past). ENDS_OFFSET_DAYS: end date, must be after today.
 //                       Defaults: a short-term lease that started 100 days ago and ends in 30, so it fits demo assets bought
 //                       in the last few months (an asset bought after its lease started would look wrong) and is due to expire.
@@ -30,6 +32,7 @@ var DRY_RUN = true;
 var BUILD_VERSION = 'ham-2026.11.17.2';
 var CONTRACT_NUMBER = 'ITD-CTR-LSE-003';
 var TAGS = ['ITD-HW-000049', 'ITD-HW-000050', 'ITD-HW-000051'];
+var PROVISION_KEY = '';
 var STARTS_OFFSET_DAYS = -100;
 var ENDS_OFFSET_DAYS = 30;
 var LEASE_TERM_MONTHS = 4;
@@ -41,6 +44,17 @@ var TAG = 'source:itam-demo-data;build:' + BUILD_VERSION;
 (function () {
   // TAGS may also be one comma-separated string ('A,B'): a caller that can only set literal values passes it that way.
   if (typeof TAGS === 'string') TAGS = TAGS.split(',').map(function (s) { return s.trim(); }).filter(function (s) { return s; });
+  if (PROVISION_KEY) {
+    // The build's own assets, made by script 128 just before this script.
+    TAGS = [];
+    var pv = new GlideRecord('alm_hardware'); pv.addQuery('comments', 'CONTAINS', 'purpose:provision ' + PROVISION_KEY + '#'); pv.orderBy('asset_tag'); pv.query();
+    while (pv.next()) TAGS.push(pv.getValue('asset_tag'));
+    if (!TAGS.length && DRY_RUN) {
+      gs.info('LSESEED dry run: no assets provisioned under ' + PROVISION_KEY + ' yet (script 128 creates them in the live run); nothing to check');
+      gs.info('LSESEED summary: would update 0 / skipped 0 / reported 0 / failed 0 | verify: NOT RUN');
+      return;
+    }
+  }
   // Number settings may arrive quoted ('-100') for the same reason.
   STARTS_OFFSET_DAYS = Number(STARTS_OFFSET_DAYS); ENDS_OFFSET_DAYS = Number(ENDS_OFFSET_DAYS); LEASE_TERM_MONTHS = Number(LEASE_TERM_MONTHS);
   var counts = { created: 0, updated: 0, skipped: 0, reported: 0, failed: 0 };
