@@ -43,3 +43,12 @@ Demo Builder runs on rlwap2 (story 1 again), each build first entering its asset
 | ham-asset-reclamation 0.2.0 | 20261120222553-e301c436 | ARR0001016 | ITD-HW-000106 still In use, assigned (drop-off, pending received) |
 
 Each asset has a CI made by the platform. Comments carry `purpose:provision <run id>.<item key>#1;`.
+
+Later the same day:
+
+| Recipe | Run | Records | Result |
+|---|---|---|---|
+| ham-laptop-refresh 0.4.0 | 20261120225039-b0dc4174 (resumed three times) | RITM0012108, 0109, 0110; PO0012027 | aged ITD-HW-000107 to 000109 ordered; order C sourced by purchase on the workspace Sourcing page; verify 14/15 (stage_waiting: the total is $1000 or less, approved at once) |
+| ham-stock-order-transfer 0.3.0 | 20261120230726-6ba09b34 | RITM0012112, TOL0011042 | unit ITD-HW-000111 entered in San Diego South - Pickup/Dropoff, transferred to in transit; verify 5/5 |
+
+Instance facts read on the way: San Diego South Warehouse's inbound channel stockrooms on rlwap2 are San Diego South - Pickup/Dropoff and San Diego North - Pickup/Dropoff (not Southern California Warehouse). The stopped run 20261120230244-7071fb64 left RITM0012111 at fulfillment, unsourced, and ITD-HW-000110 In stock in Southern California Warehouse.
