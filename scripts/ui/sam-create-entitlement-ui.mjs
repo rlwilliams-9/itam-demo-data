@@ -44,18 +44,27 @@ await page.getByText('Fill out the details in a standard form').click();
 await page.getByRole('button', { name: 'Next' }).click();
 await page.waitForTimeout(8000);
 
-// reference pickers: type, wait for the result list, open it with ArrowDown and take the first match (options are not click-visible to
-// Playwright). A typed value that was never chosen from the list leaves the field in error ("Please select a value from the list"), so
-// the check is that error being absent after blur, not that the text matches what was typed.
-const pick = async (label, text) => {
+// reference pickers: type, wait for the result list, then move to the option whose name is exactly the text (options are not
+// click-visible to Playwright, so ArrowDown n times and Enter). Typing is a "contains" search: "Per Core" also lists
+// "Per Core (with CAL)" first, and taking the first match bought the wrong metric (rlwap2, 2026-11-23). With exact, the field
+// must show exactly the text afterwards or the driver stops before Save. A typed value that was never chosen from the list
+// leaves the field in error ("Please select a value from the list").
+const norm = (v) => String(v ?? '').split('\n')[0].trim().toLowerCase();
+const pick = async (label, text, { exact = false } = {}) => {
   const box = page.getByRole('combobox', { name: new RegExp(label, 'i') }).first();
   await box.click(); await box.fill(text);
   await page.waitForSelector('[role=option]', { state: 'attached', timeout: 15000 }).catch(() => {});
   await page.waitForTimeout(1500);
-  await page.keyboard.press('ArrowDown'); await page.keyboard.press('Enter'); await page.waitForTimeout(1000);
+  const names = await page.getByRole('option').allInnerTexts().catch(() => []);
+  const at = names.findIndex((n) => norm(n) === norm(text));
+  if (exact && at < 0) throw new Error(`${label}: no option named exactly "${text}" (offered: ${names.map((n) => n.split('\n')[0].trim()).join(' | ') || 'none'})`);
+  for (let i = 0; i <= Math.max(at, 0); i += 1) await page.keyboard.press('ArrowDown');
+  await page.keyboard.press('Enter'); await page.waitForTimeout(1000);
   await page.keyboard.press('Tab'); await page.waitForTimeout(1000);
   if (await page.getByText('Please select a value from the list').count()) throw new Error(`${label}: "${text}" was not chosen from the list (try the full name the picker shows)`);
-  console.log(`${label}: ${await box.inputValue()}`);
+  const got = await box.inputValue();
+  if (exact && norm(got) !== norm(text)) throw new Error(`${label}: the form shows "${got}", not "${text}"; nothing was saved`);
+  console.log(`${label}: ${got}`);
 };
 await pick('Software model', modelName);
 if (typeName) {
@@ -66,7 +75,7 @@ if (typeName) {
   await opt.dispatchEvent('click');
   await page.waitForTimeout(2000);
 }
-await pick('License metric', metricName);
+await pick('License metric', metricName, { exact: true });
 // dates are now-date-time components: fill() leaves them unregistered ("Start date is required"); real keystrokes plus Enter commit them
 for (const [name, v] of [['start_date', startDate], ['end_date', endDate]]) {
   if (!v) continue;

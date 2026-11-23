@@ -112,6 +112,8 @@ Verified:
 Traps:
 
 - **Pack sizes:** SQL Server cores are sold in packs of 2 and Windows Server cores in packs of 16. The form rejects rights that are not a whole number of packs.
+- **The metric picker is a contains search.** Typing "Per Core" lists "Per Core (with CAL)" first, and taking the first match buys the wrong metric: the entitlement then creates its own metric result and leaves the Per Core position alone (2026-11-23). The driver now picks the exact option and checks the field before Save.
+- **A second metric on the same model splits the installs.** After a Per Core (with CAL) entitlement was added beside a Per Core one, the next reconciliation counted about 147 of 151 SQL Server installs against Per Core (with CAL) (590 owned, 11528 consumed, true-up 150,375,624) and only the rest against Per Core (1050 owned, 1047 consumed). Never add a second metric to a demo product by accident.
 - **Several metric results per model:** a model can have results for several metrics (SQL Server 2016 has Per Core, Per Instance and CALs), so filter metric results by `license_metric.name`.
 - `UNVERIFIED`: whether the next reconciliation moves the position by exactly the rights a new Per Core entitlement adds (not run yet). The pack fields were verified for Windows Server (16), not for SQL Server (2).
 
