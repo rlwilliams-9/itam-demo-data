@@ -39,7 +39,7 @@ Naming: flat files here, product prefix first (`HAM_`, `SAM_`, `CMDB_`, `EAM_`, 
 | `SAM_Content_Service_and_Publisher_Packs.md` | SAM | Content service, downloaded content, custom products, published products |
 | `SAM_Discovery_Sources_and_Installs.md` | SAM | Install sources, dedup, discovery model statuses, how installs reach reconciliation, plus the `cmdb_sam_sw_install`, discovery model and name mapping field reference (merged 2026-10-29 with the former `SAM_Installs_and_Discovery.md`) |
 | `SAM_Normalization_and_Software_Models.md` | SAM | Normalization, software models, suites, custom content |
-| `SAM_Entitlement_Records.md` | SAM | `alm_license` rules and derived fields, license and agreement types, allocation tables, consumption rules |
+| `SAM_Entitlement_Records.md` | SAM | `alm_license` rules and derived fields, license and agreement types, allocation tables, consumption rules, how many Per Core rights to buy (sized from the last reconciliation) |
 | `SAM_License_Metric_Consumption.md` | SAM | How each metric type consumes installs, users, devices and resources; BYOL |
 | `SAM_Reconciliation_Position_Chain.md` | SAM | License to position chain, result tables and their fields (merged 2026-10-29 with the former `SAM_Reconciliation_Results.md`), field derivations, true-up and over-licence maths, position report |
 | `SAM_Contracts_Obligations.md` | SAM | Contracts, obligations (tables absent on rlwap4), renewal calendar |

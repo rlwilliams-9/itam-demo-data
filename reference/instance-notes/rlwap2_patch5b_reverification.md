@@ -60,3 +60,18 @@ Remaining paths, the same day:
 | ham-rma 0.3.0, off-site replace | 20261120231208-60cf18de | RMAO0001110 | returned ITD-HW-000112, replacement ITD-HW-000117 (both script 128); verify 9/9 after one resume ('Frame was detached' on the ship task) |
 | ham-lease-expiry 0.4.0, extend and buyout | 20261120231341-fe4b1673 | CNTR0011019, PO0012028, PO0012029 | ITD-HW-000113, 000114 (In use when leased); verify 13/13 |
 | ham-asset-reclamation 0.2.0, ship and pick-up | 20261120231815-3beb4dfd | ARR0001017, ARR0001018 | ITD-HW-000115, 000116 to closed complete; verify 10/10 |
+
+## SAM Per Core positions on rlwap2, 2026-11-23 (read-only)
+
+Read to size Per Core rights for the ITAM Demo Builder recipe `sam-publisher-position` 1.2.0. Nothing was written.
+
+| Model | Metric | Latest result | Owned | Consumed | Available | Unlicensed installs | True-up |
+|---|---|---|---|---|---|---|---|
+| Microsoft SQL Server 2019 Enterprise | per core for microsoft | RR0001073 (2026-11-23) | 1050 | 1652 | -602 | 151 | 57372.75 |
+| Microsoft SQL Server 2017 Enterprise | per core for microsoft | latest read (2026-06-15) | 8000 | 1501 | 6499 | 0 | 0 |
+
+- The SQL Server 2019 Enterprise installs sampled sit on `cmdb_ci_win_server` VMs (`virtual` true, for example 1 x 8 cores, 5 x 1, 2 x 4) with no allocation.
+- All 18 Windows Server 2019 Standard installs are on 2-vCPU VMs with no host, so a Windows Server Per Core (host metric) position is not reachable on rlwap2 without host CIs.
+- rlwap2 has seven "Per Core" metrics in `samp_sw_license_metric`: values `per core`, `per core for microsoft`, `per core for redhat`, `per core with cal for microsoft`, `per physical core for microsoft`, `per virtual core for microsoft`, and one with an empty value.
+- `samp_sw_default_metric_attribute` returned HTTP 403 to `admin` over REST.
+

@@ -15,6 +15,8 @@
 // and Start/End date; Maintenance adds Start/End date (all required on the form).
 // Microsoft Per Core / Per Core (with CAL) are bought in packs: the form then has Rights per license pack and Number of packs instead of Purchased
 // rights (computed). Pass --pack <rights per pack> (Windows Server core packs are 16); number of packs = rights / pack, and rights must divide evenly.
+// --pack 0 (or no --pack) means no packs: Purchased rights is typed directly (Per Device, Per User). Callers that pass the flag for every
+// metric send 0 for the ones without packs. SQL Server cores are sold in packs of 2.
 // Re-running creates another entitlement: check the model for an existing license first (callers do the natural-key check).
 // The form has no comments field: the caller tags the new record afterwards (printed sys_id) through a script, per source_tag_convention.md.
 
@@ -72,7 +74,7 @@ for (const [name, v] of [['start_date', startDate], ['end_date', endDate]]) {
   await inp.click(); await page.keyboard.press('Meta+A'); await page.keyboard.press('Backspace');
   await page.keyboard.type(v, { delay: 60 }); await page.keyboard.press('Enter'); await page.keyboard.press('Tab'); await page.waitForTimeout(1200);
 }
-if (pack) {
+if (pack && Number(pack) > 0) {
   if (Number(rights) % Number(pack)) throw new Error(`rights ${rights} is not a multiple of the pack size ${pack}`);
   await page.locator('input[name=rights_per_license_pack]').fill(String(pack)); await page.keyboard.press('Tab');
   await page.locator('input[name=number_of_packs]').fill(String(Number(rights) / Number(pack))); await page.keyboard.press('Tab'); await page.waitForTimeout(1000);

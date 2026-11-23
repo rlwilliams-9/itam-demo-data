@@ -93,6 +93,28 @@ Content-driven. Weekly job "Download software content: Downgrade Rights" fills `
 - Must exist for the feature to show something: Per Named User/Device demos need allocations; maintenance and SA demos need the base entitlement linked; subscription demos need start/end dates; renewal calendar needs `end_date` within 90 days (see `SAM_Contracts_Obligations.md`).
 - Only entitlements In use count; Retired sets active rights to 0.
 
+## Per Core entitlements: how many rights to buy (patch 5b, 2026-11-23)
+
+Per Core rights cannot be sized from the install count. Reconciliation computes the cores a product consumes from the devices it is installed on (core counts and the publisher's minimums, held as content in `samp_sw_default_metric_attribute`, which `admin` could not read over REST, HTTP 403) and writes them on the product's metric result.
+
+Stage ladder to a Per Core position the platform computes:
+
+1. **Prerequisite:** the product already has a Per Core entitlement and a completed reconciliation, so `samp_license_metric_result` has a row for its model with `license_metric.name` = Per Core. Read `rights_consumed` (cores needed) and `rights_owned` from the latest row (`ORDERBYDESCsys_created_on`).
+2. **Over-licensed:** buy `max(consumed - owned, 0) + surplus`, rounded **up** to whole license packs.
+3. **Under-licensed:** buy `consumed - owned - shortfall`, rounded **down** to whole packs. If that is under one pack, the product is already short by more than the shortfall, and no purchase gives that position.
+4. Create each entitlement on the Software Asset Workspace form with Rights per license pack and Number of packs (`scripts/ui/sam-create-entitlement-ui.mjs ... --pack <rights per pack>`; `--pack 0` means no packs), Publish, then run reconciliation.
+
+Verified:
+
+- **Per Core consumption needs no allocation on VMs.** Microsoft SQL Server Per Core entitlements on installs that sit only on virtual Windows servers (no host relation, no allocation) read both over-licensed (rights available > 0) and under-licensed (unlicensed installs, true-up cost) results. Evidence: `../instance-notes/rlwap2_patch5b_reverification.md` (Per Core section).
+- **Windows Server Per Core is a host metric.** It was verified with allocations to physical ESX hosts (the "Reconciliation after the rebuild" bullet in `SAM_Software_Assurance.md`). A Windows Server estate made only of VMs with no host gives no Per Core story.
+
+Traps:
+
+- **Pack sizes:** SQL Server cores are sold in packs of 2 and Windows Server cores in packs of 16. The form rejects rights that are not a whole number of packs.
+- **Several metric results per model:** a model can have results for several metrics (SQL Server 2016 has Per Core, Per Instance and CALs), so filter metric results by `license_metric.name`.
+- `UNVERIFIED`: whether the next reconciliation moves the position by exactly the rights a new Per Core entitlement adds (not run yet). The pack fields were verified for Windows Server (16), not for SQL Server (2).
+
 ## UNVERIFIED
 
 Choice list of `product_type`/`license_duration` on patch 5a (RESOLVED 2026-11-05, `sys_choice` read: `product_type` = full, subscription, upgrade, perpetual_maintenance, perpetual_software_assurance, maintenance, software_assurance, step_up, subscription_step_up, add_on, from_sa; `license_duration` = 1 Perpetual, 2 Subscription, 3 Contractual); full effect of `reserve_entitlement`/`pre_allocated`; copy-allocations action table (RESOLVED 2026-11-05 in the workspace: the **Copy allocations** button on a license's User Allocations tab opens `/now/softwareasset/copyallocations/samp_m2m_entitlements/<target license sys_id>/params/extra-params/alm_entitlement_user`, a form on table `samp_m2m_entitlements` (label Entitlement Allocation; fields `source_entitlement` mandatory reference to `alm_license`, `target_entitlement` = the open license, `job_result` reference to `samp_job_log`), with tabs Details (Source entitlement picker) and Source allocations; the table has 0 rows on rlwap4, so the copy runs as a job logged in `samp_job_log`; submitting was not tried; device licenses presumably pass `alm_entitlement_asset` in the same route, UNVERIFIED); whether PPN-based create works for demo models without content (content library is loaded: 4.9M product definitions on rlwap4).
