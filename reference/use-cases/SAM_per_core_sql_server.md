@@ -61,4 +61,16 @@ The build promises those directions, not exact numbers. Reconciliation writes **
 ## Verified
 
 - A build on these two products, with surplus 5 and a 12-core shortfall, completed on 2026-11-23. The over-licensed product showed rights to spare on both Per Core rows. The under-licensed product showed unlicensed installs and a true-up on its existing row, with a few rights to spare on the new row. Records and figures: `../instance-notes/rlwap2_patch5b_reverification.md` (SAM Per Core section).
-- `UNVERIFIED`: why reconciliation splits Per Core results by entitlement group, and why consumption rises after a new entitlement. The narrative's wording has not yet been run through the planner. The recipe version it targets (1.2.2) has not run live.
+- **Planner check (2026-11-23):** the narrative above, pasted as it is, gave one build of `sam-publisher-position`, with nothing rejected or uncovered. Settings:
+  - publisher Microsoft, metric Per Core, `pack_size` 2;
+  - SQL Server 2017 Enterprise over-licensed, surplus 5, unit cost 7500;
+  - SQL Server 2019 Enterprise under-licensed, unit cost 7500, shortfall left at the recipe default (10).
+
+  Its stated assumptions:
+  - the publisher name is "Microsoft";
+  - the 5-core top-up rounds up to 6 cores;
+  - the default shortfall applies;
+  - both products need an earlier Per Core entitlement and reconciliation result.
+
+  The read-only preview passed with 5 planned writes. On an instance where this story was already built, both creates show "skip (exists)", and the run only tags and reconciles.
+- `UNVERIFIED`: why reconciliation splits Per Core results by entitlement group, and why consumption rises after a new entitlement. The recipe version it targets (1.2.2) has not run live.
