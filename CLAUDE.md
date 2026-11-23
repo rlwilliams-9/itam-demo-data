@@ -10,6 +10,7 @@ You are expected to have no prior context. Everything you need is in this repo.
    - `reference/flows/README.md`: how flows start and what they produce, per product (`HAM_`, `SAM_`, `EAM_`, `ITAM_Common_`).
    - `reference/tables/README.md`: table structures and key fields, plus the backlog of docs still to write.
    - `reference/relationships/`: how `alm_asset`, `cmdb_ci` and related records link.
+   - `reference/use-cases/README.md`: demo stories with the narrative to give the builder's planner, what each builds and its traps.
 2. **Pick the stage ladder.** `reference/flows/HAM_stage_ladders.md`, `SAM_stage_ladders.md` and `SAM_Oracle_stage_ladder.md` give the ordered user steps that move a record from one stage to the next. Build to a stage by running the ladder up to it.
 3. **Check what already exists.** `manifests/` has one manifest per product: record counts, named entities (assets, models, CIs, users, publishers) and which demo story each serves. Use existing entities where they fit and build only the missing piece.
 4. **Check prerequisites.** Each doc lists the plugins, roles and reference data that must exist first. `reference/instance-notes/` holds plugin inventories, role requirements and instance quirks.
@@ -65,6 +66,7 @@ All seeded demo data replicates the real platform flow.
 |---|---|
 | `reference/tables/` | Table structures and key fields, one doc per table or group |
 | `reference/relationships/` | CI-to-asset mapping, relationship diagrams |
+| `reference/use-cases/` | Demo stories: planner narrative, what it builds, prerequisites, traps |
 | `reference/flows/` | Flow Designer flows, stage ladders, what each produces |
 | `reference/instance-notes/` | Roles, plugins, instance quirks |
 | `manifests/` | One dataset manifest per product |
