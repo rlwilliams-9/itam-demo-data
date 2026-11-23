@@ -159,3 +159,35 @@ The decision in section 6 still holds. Where to read the state, because the thre
 | Metric result | `samp_license_metric_result` (Per Device) | rights 3, consumed 3, available 0, `not_allocated_in_use` 3, unlicensed 0 | Consumption is capped at the rights owned |
 
 Why 3 of 5: the Per Device `samp_licenses_required_by` rows name `ITD-WSD-VM01`, `VM02` and `VM03` as licensed; the other two Standard installs (`ITD-WSD-HOST01`, `ITD-WSD-VM04`) have `unlicensed_install` true and make up the "actionable" count with the 6 Datacenter VM installs (2 + 6 = 8). The install rows are unchanged since 2026-10-28 15:40. So the shortfall is real and unlicensed shows 0 because the engine caps consumption, not because Standard became compliant. Reading only the model or metric result misleads; check the product result.
+
+## 8. Standard host where SAM recommends Datacenter (patch 5b, verified 2026-11-23)
+
+Built by the ITAM Demo Builder recipe `sam-windows-server-edition` 0.2.0. Evidence (instance, records, numbers): `../instance-notes/rlwap2_patch5b_reverification.md`, section "Microsoft server licensing builds".
+
+### Stage ladder
+
+1. **Servers:** a physical host (`cmdb_ci_win_server`, `virtual` false) with many Windows Server VMs (`cmdb_ci_win_server`, `virtual` true), each linked by Virtualized by, with a Windows Server Standard install on the host and every VM. Script `129-sam-server-estate.server.js` stands in for Discovery.
+2. **Normalization:** the installs' discovery model must be normalized (product Windows Server, edition Standard) and mapped to the edition's software model (`cmdb_sam_sw_discovery_model.model`). Record the install version the way the instance already normalizes it: `Microsoft Windows Server 2022 Standard` with version `2022` joined an existing normalized discovery model at once.
+3. **Standard licence:** create and publish it on the Software Asset Workspace form (Perpetual, Per Core (with CAL), 16-core packs). Allocate it to the **host** on the Device Allocations form.
+4. **Datacenter licence (optional):** Perpetual + Software Assurance with start and end dates, for an SA renewal angle.
+5. **Reconciliation** (Execute Now). It sets `software_model` on the installs and writes one `samp_ms_optimization_report` row for the host.
+
+### What the platform computed
+
+- **Current:** "Microsoft Windows Server 2022 Standard Licenses (32 cores licenses)", with the cost of the 32 allocated cores.
+- **Recommended:** "Microsoft Windows Server 2022 Datacenter Licenses (32 cores licenses)" at the physical layer, cheaper, with `potential_savings` filled in.
+- **Conservative:** "Windows Server DC licenses with Software Assurance at Physical layer".
+- `recommendation_details`: "licensing the installations with Microsoft Windows Server 2022 Datacenter Licenses at the physical layer is the most cost-effective decision".
+
+### How the comparison is priced (verified)
+
+- **The current cost is the allocated Standard cores only.** 14 VMs on a 32-core host were costed as 32 Standard cores. The Standard two-VMs-per-set rule is not charged, so the report does not show the extra Standard sets 14 VMs would need. This confirms, on 5b, that the 2-VM rule is not enforced (section 5).
+- **Datacenter is priced at the weighted average unit cost of every Datacenter licence of that version on the instance,** not only the build's. On the verified instance that average (37.90 per core) was below the Standard price (74), so Datacenter won on price alone. Where Datacenter licences cost more per core than Standard, whether the optimizer then recommends Datacenter for a dense host is `UNVERIFIED`.
+
+### Traps
+
+- **Installs get `software_model` only from reconciliation** (`../relationships/SAM_Discovery_to_Software_Model_Mapping.md`, stage D). Before reconciliation, check `discovery_model.model` instead.
+- **A new version may not normalize.** "Microsoft Windows Server 2025 Standard" with version `10.0.26100` got a discovery model with status `missed` (no product, edition or version) on patch 5b, although content holds Windows Server 2025 definitions. Models created on the form did not help. Normalize the discovery model by hand, or use a version the instance already normalizes.
+- **Software Assurance does not reach renewals (5b, as on 5a).** A Perpetual + SA licence created on the form reads `maintenance` true with start and end dates, but `maintenance_expiration_date` stays empty, and the renewals calendar reads that field.
+- **Existing licences take part.** Every licence of the version (allocated or not) sets the Datacenter price, so pick a version whose licences you control, or state the prices in the story.
+
