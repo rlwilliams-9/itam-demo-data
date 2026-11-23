@@ -117,6 +117,7 @@ Traps:
 - **Several metric results per model:** a model can have results for several metrics (SQL Server 2016 has Per Core, Per Instance and CALs), so filter metric results by `license_metric.name`.
 - **Verified 2026-11-23:** the workspace form takes SQL Server packs of 2 (3 x 2 and 295 x 2, published In use on `per core for microsoft`).
 - **The position does not move by exactly the rights added.** The next reconciliation wrote **one Per Core metric result per entitlement group**, not one per product: the existing entitlements in one row and the new entitlement in another. Each row reports its own owned, consumed, available, unlicensed and true-up figures. Total consumption also rose (one product from 1652 to 1926 cores, another from 1501 to 1669). So a Per Core build gives the direction (rights to spare; unlicensed installs with a true-up), not an exact surplus or shortfall. Read results by model and metric **and** expect several rows. Why the rows split (unit cost, purchase or another grouping) and why consumption rises is `UNVERIFIED`.
+- **Demo story built on this:** `../use-cases/SAM_per_core_sql_server.md`.
 - **Reconciliation must start after the entitlements.** A build that accepts any reconciliation created after the build began can pick one that started before its entitlements existed, and report positions without them.
 
 ## UNVERIFIED
