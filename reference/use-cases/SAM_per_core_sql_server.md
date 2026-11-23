@@ -73,4 +73,5 @@ The build promises those directions, not exact numbers. Reconciliation writes **
   - both products need an earlier Per Core entitlement and reconciliation result.
 
   The read-only preview passed with 5 planned writes. On an instance where this story was already built, both creates show "skip (exists)", and the run only tags and reconciles.
-- `UNVERIFIED`: why reconciliation splits Per Core results by entitlement group, and why consumption rises after a new entitlement. The recipe version it targets (1.2.2) has not run live.
+- **Planner build run live (2026-11-23, recipe 1.2.2):** on an instance where the story was already built, the run created and updated nothing: 7 steps were skipped, both entitlements were found by their source tag, and the latest reconciliation, started after the entitlements, was reused. All 10 checks passed. The over-licensed product had 2 Per Core rows with rights to spare and none with unlicensed installs. The under-licensed product had 1 row with unlicensed installs.
+- `UNVERIFIED`: why reconciliation splits Per Core results by entitlement group, and why consumption rises after a new entitlement. A 1.2.2 run that buys new entitlements and then runs its own reconciliation has not been done yet (on a fresh instance, or after removing these entitlements with Undo).
