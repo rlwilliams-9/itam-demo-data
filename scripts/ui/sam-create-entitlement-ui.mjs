@@ -66,6 +66,13 @@ const pick = async (label, text, { exact = false } = {}) => {
   if (exact && norm(got) !== norm(text)) throw new Error(`${label}: the form shows "${got}", not "${text}"; nothing was saved`);
   console.log(`${label}: ${got}`);
 };
+// The workspace remembers collapsed form sections per user: if "Product Details" was collapsed once, the Software model field
+// stays hidden on every later visit (rlwap2, 2026-11-24). Expand it when the field is not visible; never collapse anything.
+if (!(await page.getByRole('combobox', { name: /Software model/i }).first().isVisible().catch(() => false))) {
+  await page.getByText('Product Details', { exact: true }).first().click();
+  await page.getByRole('combobox', { name: /Software model/i }).first().waitFor({ state: 'visible', timeout: 15000 });
+  console.log('expanded the collapsed Product Details section');
+}
 await pick('Software model', modelName);
 if (typeName) {
   // custom dropdown inside shadow DOM: only Playwright locators reach the options, and they are not click-visible, so dispatch the click

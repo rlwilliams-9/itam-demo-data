@@ -24,9 +24,12 @@
 //                     skipped those installs on rlwap2 (2026-11-23, no software model, no optimization row), so do not use it.
 //   HOSTS             number of hosts (1-6). HOST_CPUS processors (1-4) x HOST_CORES cores per processor (2-64) each.
 //   VMS_PER_HOST      VMs on each host (0-30), cmdb_ci_win_server with virtual true, 1 processor x VM_CORES cores (1-32).
-//   VM_PRODUCTS       installs on every VM: list of 'display name|version' or 'display name|version|edition' (publisher
-//                     Microsoft), for example ['Microsoft Windows Server 2022 Standard|2022'] or
-//                     ['Microsoft SQL Server 2019 Enterprise|2019|Enterprise'].
+//   VM_PRODUCTS       installs on every VM: list of 'display name|version', 'display name|version|edition' or
+//                     'display name|version|edition|pattern' (publisher Microsoft), for example
+//                     ['Microsoft Windows Server 2022 Standard|2022'] or ['Microsoft SQL Server 2019 Enterprise|2019|Enterprise|pattern'].
+//                     'pattern' sets created_by_application_pattern true, as the SQL Server Discovery pattern does on the installs it
+//                     makes: rlwap2's reconciled SQL Server installs carry it (software_model_source calculator), and installs made
+//                     without it were not given a software model by reconciliation (three builds, 2026-11-23).
 //   HOST_PRODUCTS     installs on every host itself (default adapter: the host's own Windows Server). [] for none.
 //   DRY_RUN           true lists what it would create and writes nothing.
 // Edition: leave it out for Windows Server (the platform derives it from the display name; writing it split the installs onto
@@ -74,8 +77,8 @@ var HOST_PRODUCTS = ['Microsoft Windows Server 2025 Standard|10.0.26100'];
     var out = [];
     for (var i = 0; i < list.length; i++) {
       var p = String(list[i]).split('|');
-      if ((p.length !== 2 && p.length !== 3) || !/^Microsoft /.test(p[0]) || !p[1]) problems.push(name + ' entry "' + list[i] + '" must be "Microsoft <product>|<version>[|<edition>]"');
-      else out.push({ display: p[0], version: p[1], edition: p[2] || '' });
+      if (p.length < 2 || p.length > 4 || !/^Microsoft /.test(p[0]) || !p[1] || (p[3] && p[3] !== 'pattern')) problems.push(name + ' entry "' + list[i] + '" must be "Microsoft <product>|<version>[|<edition>[|pattern]]"');
+      else out.push({ display: p[0], version: p[1], edition: p[2] || '', pattern: p[3] === 'pattern' });
     }
     return out;
   }
@@ -154,7 +157,7 @@ var HOST_PRODUCTS = ['Microsoft Windows Server 2025 Standard|10.0.26100'];
       var ex = new GlideRecord('cmdb_sam_sw_install'); ex.addQuery('installed_on', on); ex.addQuery('display_name', prod.display); ex.addQuery('instance_key', IKEY); ex.setLimit(1); ex.query();
       if (ex.next()) { counts.skipped++; log('SKIP INSTALL ' + prod.display + ' on ' + ci.name); return; }
     }
-    log((DRY_RUN ? 'WOULD CREATE ' : 'CREATE ') + 'INSTALL ' + prod.display + ' ' + prod.version + (prod.edition ? ' (' + prod.edition + ')' : '') + ' on ' + ci.name);
+    log((DRY_RUN ? 'WOULD CREATE ' : 'CREATE ') + 'INSTALL ' + prod.display + ' ' + prod.version + (prod.edition ? ' (' + prod.edition + ')' : '') + (prod.pattern ? ' [application pattern]' : '') + ' on ' + ci.name);
     if (DRY_RUN) { counts.created++; return; }
     try {
       var g = new GlideRecord('cmdb_sam_sw_install'); g.initialize();
@@ -162,6 +165,7 @@ var HOST_PRODUCTS = ['Microsoft Windows Server 2025 Standard|10.0.26100'];
         install_date: daysAgo(90 + (i % 40) * 7) + ' 09:00:00', last_scanned: daysAgo(1 + (i % 3)), last_used: daysAgo(1),
         discovery_source: 'ServiceNow', instance_key: IKEY, active: true };
       if (prod.edition) vals.edition = prod.edition;
+      if (prod.pattern) vals.created_by_application_pattern = true;
       for (var k in vals) g.setValue(k, vals[k]);
       if (g.insert()) counts.created++; else { counts.failed++; log('FAIL INSTALL on ' + ci.name + ': insert returned no sys_id'); }
     } catch (e) { counts.failed++; log('FAIL INSTALL on ' + ci.name + ': ' + e); }
