@@ -91,4 +91,13 @@ ITAM Demo Builder recipes `sam-windows-server-edition` and `sam-sql-server-sa`, 
     - Datacenter: 16 cores, Perpetual + SA, at 423, start 2024-01-08, end 2027-01-07, `maintenance` true, `maintenance_expiration_date` empty.
   - RR0001077: all 8 checks passed. The host's optimization row read current Standard (32 cores) at 2,368 and recommended Datacenter (32 cores) at the physical layer at 1,212.80, saving 1,155.20.
   - Datacenter 2022 licences already on the instance: 8000 cores at 16.86, 300 Perpetual + SA at 599. With the build's 16 at 423, they give the weighted average of 37.90 per core used for the Datacenter price.
+- **SQL Server SA builds** (recipe `sam-sql-server-sa`; all left in place, tagged by estate key). Each build had 3 hosts, 12 VMs, and 2 licences: Perpetual for the VMs' cores, and Perpetual + SA, 8 cores, ending 2027-01-07.
+
+  | Run | Recipe | Layout | Cluster | Reconciliation | Result |
+  |---|---|---|---|---|---|
+  | 20261123230349-a0a06017 | 0.1.1 | VMware, SQL 2014, no edition | ITD-SQ-A06017-CL01 | RR0001078 | no result for the 2014 Enterprise model |
+  | 20261123232858-53761f81 | 0.2.0 | VMware, SQL 2019, edition Enterprise | ITD-SQ-761F81-CL01 | RR0001079 | installs on the reconciled discovery model, but no software model and no cluster row |
+  | 20261123235459-10dc069e | 0.3.0 | Nutanix, copied from Cluster16 | ITD-SQ-DC069E-CL01 | RR0001080 | same as the 2019 VMware run |
+
+  Compared with a reconciled install on Cluster16_HOST1_Computer1, the only differences are `created_by_application_pattern` and `software_model_source`.
 

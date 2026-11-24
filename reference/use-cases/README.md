@@ -7,3 +7,4 @@ Name docs `<PRODUCT>_<story>.md` and add each one here.
 | Doc | Product | Story |
 |---|---|---|
 | [`SAM_per_core_sql_server.md`](SAM_per_core_sql_server.md) | SAM | Microsoft SQL Server licensed Per Core: one edition over-licensed with cores to spare, another under-licensed with unlicensed installs and a true-up |
+| [`SAM_windows_server_standard_to_datacenter.md`](SAM_windows_server_standard_to_datacenter.md) | SAM | Windows Server host on Standard with many VMs, where SAM recommends Datacenter; Datacenter licence with SA ending soon |
