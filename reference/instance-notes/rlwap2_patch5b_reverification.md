@@ -100,4 +100,9 @@ ITAM Demo Builder recipes `sam-windows-server-edition` and `sam-sql-server-sa`, 
   | 20261123235459-10dc069e | 0.3.0 | Nutanix, copied from Cluster16 | ITD-SQ-DC069E-CL01 | RR0001080 | same as the 2019 VMware run |
 
   Compared with a reconciled install on Cluster16_HOST1_Computer1, the only differences are `created_by_application_pattern` and `software_model_source`.
+- **SQL Server SA build, verified** (run 20261124204955-373f79ef, recipe 0.4.0, 2026-11-24).
+  - Servers and installs: Nutanix cluster ITD-SQ-3F79EF-CL01, 3 hosts, 12 guests; SQL Server 2019 Enterprise installs with `created_by_application_pattern` true.
+  - Licences: 48 cores Perpetual at 7,562, and 8 cores Perpetual + SA at 9,452 (2024-01-09 to 2027-01-08, `maintenance_expiration_date` empty).
+  - RR0001082, all 6 checks passed. Installs on the 2019 Enterprise model. The cluster's optimization row: current consumption empty, current cost 4,699.47 = recommended cost; recommended "Enterprise Licenses with SA (48 cores licenses)" at the virtual layer; savings 0.
+  - The first two attempts of the licence step timed out: the workspace form's Product Details section was collapsed for this user. The driver now expands it.
 

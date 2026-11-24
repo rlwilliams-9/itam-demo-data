@@ -51,9 +51,9 @@ Extends, does not repeat, `SAM_Windows_Server_Licensing.md` (playbooks, host/VM 
 
 For a first demo that shows a Microsoft result without the pack reports, Windows Server on the default adapter is already built (build `sam-2026.10.28.1`). SQL Server and Hyper-V are untried.
 
-## SQL Server optimization from seeded installs: unresolved (patch 5b, 2026-11-23)
+## SQL Server optimization from seeded installs (patch 5b, resolved 2026-11-24)
 
-Goal: a SQL Server Enterprise cluster licensed without Software Assurance, where `samp_ms_optimization_report` recommends "Enterprise Licenses with SA". The Demo Builder recipe `sam-sql-server-sa` is **blocked** until this is solved. Evidence: `../instance-notes/rlwap2_patch5b_reverification.md`, section "Microsoft server licensing builds".
+Goal: a SQL Server Enterprise cluster licensed without Software Assurance, where `samp_ms_optimization_report` recommends "Enterprise Licenses with SA". The Demo Builder recipe `sam-sql-server-sa` builds it from 0.4.0. Evidence: `../instance-notes/rlwap2_patch5b_reverification.md`, section "Microsoft server licensing builds".
 
 What the instance does for its own SQL clusters (read-only, verified):
 
@@ -74,5 +74,15 @@ Traps found on the way:
 - **Record the SQL edition on the install.** Without `edition`, the installs get a discovery model without the edition (`...2014 Enterprise.2014`). Windows Server installs are the opposite: never write `edition` for them.
 - **Link a VMware guest through a VM instance, not straight to the ESX host.** The layout Discovery records goes through the VM instance; the shortcut is not what the instance optimizes. Whether the VMware adapter needs `cmdb_ci_vmware_instance` in between is `UNVERIFIED`.
 
-Next to try (`UNVERIFIED`): set `created_by_application_pattern` true on the seeded SQL installs. It is the only difference left from a reconciled install, and the SQL Server Discovery pattern writes it.
+**The fix (verified 2026-11-24):** set `created_by_application_pattern` true on each seeded SQL install, as the SQL Server Discovery pattern does. With it, reconciliation set `software_model` on all 12 installs (Nutanix layout, edition Enterprise) and wrote the cluster's optimization row:
+- recommended: "Microsoft SQL Server 2019 Enterprise Licenses with SA (48 cores licenses)" at the virtual layer, "the most cost-effective decision";
+- conservative: "SQL Server Enterprise licenses with Software Assurance at Physical Layer".
+
+Stage ladder for a SQL Server cluster position:
+1. Servers in the Nutanix layout above (script 129 `ADAPTER` `nutanix`).
+2. SQL installs with display name, version, `edition`, and `created_by_application_pattern` true (script 129 product entry `...|<version>|Enterprise|pattern`).
+3. Licences on the Software Asset Workspace form: Per Core, packs of 2.
+4. Reconciliation.
+
+Prices decide the saving. On the verified instance, `current_license_consumption` was empty and current cost equalled recommended cost: about 97.90 per core, the weighted average of the instance's existing 2019 Enterprise licences with SA. So `potential_savings` was 0; the instance's cheap SA licences already covered the VMs. A visible "without SA costs more" saving needs an instance whose SA licences for that version are not cheaper than the licences without SA (`UNVERIFIED`).
 

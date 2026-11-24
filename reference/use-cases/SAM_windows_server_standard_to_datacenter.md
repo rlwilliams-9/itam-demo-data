@@ -66,5 +66,5 @@ On the Datacenter licence, Active maintenance is on, with the SA start and end d
 
 ## Related
 
-- The SQL Server side of this story (a cluster without SA where SAM recommends licences with SA) is blocked: `../tables/SAM_Publisher_Packs_Microsoft.md`, "SQL Server optimization from seeded installs: unresolved".
+- The SQL Server side (a cluster where SAM recommends Enterprise licences with SA) is built by recipe `sam-sql-server-sa` 0.4.0: `../tables/SAM_Publisher_Packs_Microsoft.md`, "SQL Server optimization from seeded installs".
 - Software Assurance concepts: `../tables/SAM_Software_Assurance.md`.
