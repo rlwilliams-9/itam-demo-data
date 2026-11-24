@@ -50,3 +50,29 @@ Extends, does not repeat, `SAM_Windows_Server_Licensing.md` (playbooks, host/VM 
 | (maybe) published products entry | Infra/optimization report rows: not yet reproduced |
 
 For a first demo that shows a Microsoft result without the pack reports, Windows Server on the default adapter is already built (build `sam-2026.10.28.1`). SQL Server and Hyper-V are untried.
+
+## SQL Server optimization from seeded installs: unresolved (patch 5b, 2026-11-23)
+
+Goal: a SQL Server Enterprise cluster licensed without Software Assurance, where `samp_ms_optimization_report` recommends "Enterprise Licenses with SA". The Demo Builder recipe `sam-sql-server-sa` is **blocked** until this is solved. Evidence: `../instance-notes/rlwap2_patch5b_reverification.md`, section "Microsoft server licensing builds".
+
+What the instance does for its own SQL clusters (read-only, verified):
+
+- The report already recommends SA for real clusters: current "Microsoft SQL Server 2019 Enterprise Licenses (245 cores licenses)", recommended "... Enterprise Licenses with SA (144 cores licenses)" at the physical layer, with `potential_savings` filled in.
+- The clusters it optimizes are Nutanix, recorded by Discovery as:
+  - `cmdb_ci_nutanix_cluster` **Members** `cmdb_ci_nutanix_host` (cores on the host);
+  - per VM, a `cmdb_ci_nutanix_vm_instance` (`cpus`, `state` on), **Registered on** its host and **Hosted on** the cluster;
+  - a guest `cmdb_ci_win_server` (`virtual` true, cores) that **Instantiates** and is **Virtualized by** the VM instance, and carries the SQL install.
+- Reconciled SQL installs read `edition` Enterprise (discovery model `...2019 Enterprise.2019.Enterprise`), `created_by_application_pattern` true and `software_model_source` `calculator`. The guest has no `cmdb_ci_db_mssql_instance` related to it.
+
+What seeded installs got (three builds: VMware with 2014, VMware with 2019, Nutanix with 2019):
+
+- Normalized and on the right discovery model, `is_reconciled` true, a product result.
+- But **no `software_model`, no metric result and no optimization row**, while both licences (Perpetual, and Perpetual + SA) were published on the right model and metric.
+
+Traps found on the way:
+
+- **Record the SQL edition on the install.** Without `edition`, the installs get a discovery model without the edition (`...2014 Enterprise.2014`). Windows Server installs are the opposite: never write `edition` for them.
+- **Link a VMware guest through a VM instance, not straight to the ESX host.** The layout Discovery records goes through the VM instance; the shortcut is not what the instance optimizes. Whether the VMware adapter needs `cmdb_ci_vmware_instance` in between is `UNVERIFIED`.
+
+Next to try (`UNVERIFIED`): set `created_by_application_pattern` true on the seeded SQL installs. It is the only difference left from a reconciled install, and the SQL Server Discovery pattern writes it.
+
