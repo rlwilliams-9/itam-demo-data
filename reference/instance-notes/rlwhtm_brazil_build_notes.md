@@ -23,6 +23,8 @@ What the platform did:
 | order-a (target waiting for approval) | RITM0010115 / REQ0010037 | $1,400 | Stage Waiting Approval; request approval Requested for the three members of Catalog Request Approvers > $1000 (Eric Schroeder, Casey Kuhn, Maria Davies). Check passed. |
 | order-b (target fulfillment) | RITM0010116 / REQ0010038 | $1,400 | Approved as Eric Schroeder (the other two became No Longer Required). The RITM then stayed at stage **Request Approved** with no `flow_context` and no Source Request Items task; the run failed after two 300-second waits. |
 
+RITM0010116 itself has **no approver**: no `sysapproval_approver` or `sysapproval_group` row on the RITM, only the three on its request. Its history shows one change at 09:27:14 by admin (the request approval): `approval` not requested to requested, `stage` waiting_for_approval to request_approved. Its **Hardware Asset Refresh Flow** context was created at 09:26:48, when the order was placed, and is still Queued. That flow is what handles the RITM's own approval (on the Australia instances it skips its placeholder approval and moves the RITM to fulfillment, `../flows/HAM_stage_ladders.md`, "Catalog flows" step 3), so with the flow queued no RITM approver exists and the stage stays at request_approved. Do not add an approver by hand: on Australia that changed nothing for the flow.
+
 Why: every recent `sys_flow_context` on rlwhtm was **Queued** (the oldest from 09:03 instance time that day, including timer triggers), so the item's Hardware Asset Refresh Flow never started. The flow engine was not processing contexts. Cause `UNVERIFIED`. Until it runs flows, no catalog order on rlwhtm can pass request approval.
 
 ## Traps
