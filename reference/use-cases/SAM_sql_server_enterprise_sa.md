@@ -1,4 +1,4 @@
-Instance release: Australia patch 5b (glide-australia-02-11-2026__patch5bw46-11-07-2026_11-11-2026_0042) | Plugin versions: sn_samp 1.0.0, sn_itam_samp 4.1.5, sn_sam_workspace 11.0.15 (plugin inventory) | Verified: 2026-11-24
+Instance release: Australia patch 5b (glide-australia-02-11-2026__patch5bw46-11-07-2026_11-11-2026_0042) | Plugin versions: sn_samp 1.0.0, sn_itam_samp 4.1.5, sn_sam_workspace 11.0.15 (plugin inventory) | Verified: 2026-11-25
 
 # SAM use case: SQL Server Enterprise cluster licensed without Software Assurance, where SAM recommends licences with SA
 
@@ -61,14 +61,16 @@ Run license reconciliation so the platform computes the position and the recomme
 ## What the platform shows afterwards
 
 In `samp_ms_optimization_report` for the cluster:
-- **Recommended:** "Microsoft SQL Server 2019 Enterprise Licenses with SA (48 cores licenses)" at the virtual layer, "the most cost-effective decision".
+- **Current:** "Microsoft SQL Server 2019 Enterprise Licenses (96 cores licenses)": without SA, every host's physical cores (3 x 32).
+- **Recommended:** "Microsoft SQL Server 2019 Enterprise Licenses with SA (48 cores licenses)" at the virtual layer, "the most cost-effective decision", with the potential savings.
 - **Conservative:** "SQL Server Enterprise licenses with Software Assurance at Physical Layer".
 
 The 12 installs carry the 2019 Enterprise software model. On the SA licence, Active maintenance is on, with the SA start and end dates.
 
 ## Traps
 
-- **The saving can be 0.** Each option is priced at the weighted average of every licence of that version and edition on the instance. On the verified instance its own cheap 2019 Enterprise SA licences already covered the VMs: current consumption was empty, current cost equalled recommended cost (about 97.90 per core) and `potential_savings` was 0. Tell the story from the recommendation, or use an instance whose SA licences for the version are not cheaper than those without SA (that case is `UNVERIFIED`).
+- **The first reconciliation can show no saving.** On the first verified build, current consumption was empty and `potential_savings` 0; the next reconciliation rewrote the row with the 96-core current position and the saving. If current consumption is empty, run reconciliation again (cause `UNVERIFIED`).
+- **Prices come from the instance.** Each option is priced at the weighted average of every licence of that version and edition on the instance, so the instance's existing licences shape the figures, not only this build's.
 - **Set the Discovery pattern flag.** Without `created_by_application_pattern` true, installs normalize and show `is_reconciled` true, but get no software model and the cluster gets no optimization row.
 - **Record the edition on SQL installs.** Without `edition`, installs land on a discovery model without the edition and are not reconciled to the Enterprise model. (Windows Server installs are the opposite: no `edition`.)
 - **Use the Nutanix layout.** The verified build uses the VM instance between guest and host. A VMware guest linked straight to its ESX host is not optimized; whether the VMware layout works with `cmdb_ci_vmware_instance` in between is `UNVERIFIED`.
@@ -78,8 +80,9 @@ The 12 installs carry the 2019 Enterprise software model. On the SA licence, Act
 
 ## Verified
 
-- Run 20261124204955-373f79ef on 2026-11-24 (reconciliation RR0001082) passed all 6 checks, with the result above. Records: `../instance-notes/rlwap2_patch5b_reverification.md` ("Microsoft server licensing builds").
-- Planner (2026-11-24): the narrative maps to one build of `sam-sql-server-sa` with every parameter at the recipe default (2019, 3 hosts of 2 x 16 cores, 4 VMs of 4 cores per host, SA 8 cores ending in 45 days), nothing rejected or not covered. `UNVERIFIED`: a build approved from the planner's plan has not been run.
+- Run 20261125065457-cf7f53e6 on 2026-11-25 (reconciliation RR0001083), planned from this narrative, passed all 6 checks: current 96 cores at 1,174,001.92, recommended 48 cores with SA at 4,699.47, savings 1,169,302.45.
+- Run 20261124204955-373f79ef on 2026-11-24 (RR0001082) passed all 6 checks with the same recommendation but no current consumption and a saving of 0. Records: `../instance-notes/rlwap2_patch5b_reverification.md` ("Microsoft server licensing builds").
+- Planner (2026-11-24): the narrative maps to one build of `sam-sql-server-sa` with every parameter at the recipe default (2019, 3 hosts of 2 x 16 cores, 4 VMs of 4 cores per host, SA 8 cores ending in 45 days), nothing rejected or not covered.
 
 ## Related
 
