@@ -90,6 +90,9 @@ ITAM Demo Builder recipes `sam-windows-server-edition` and `sam-sql-server-sa`, 
     - Standard: 32 cores, Perpetual (`product_type` full), at 74, allocated 32 to the host.
     - Datacenter: 16 cores, Perpetual + SA, at 423, start 2024-01-08, end 2027-01-07, `maintenance` true, `maintenance_expiration_date` empty.
   - RR0001077: all 8 checks passed. The host's optimization row read current Standard (32 cores) at 2,368 and recommended Datacenter (32 cores) at the physical layer at 1,212.80, saving 1,155.20.
+- **Windows Server 2022 build from the planner** (run 20261125162111-8f546340, recipe 0.2.0 defaults, planned from the use-case narrative, 2026-11-25).
+  - Host `ITD-WS-546340-HOST01` and 14 VMs; Standard 32 cores allocated to the host; Datacenter 16 cores Perpetual + SA, 2024-01-10 to 2027-01-09, `maintenance_expiration_date` empty.
+  - RR0001085: all 8 checks passed, with the same optimization row as the first build: current Standard (32 cores) at 2,368, recommended Datacenter (32 cores) at 1,212.80, saving 1,155.20, 14 VMs.
   - Datacenter 2022 licences already on the instance: 8000 cores at 16.86, 300 Perpetual + SA at 599. With the build's 16 at 423, they give the weighted average of 37.90 per core used for the Datacenter price.
 - **SQL Server SA builds** (recipe `sam-sql-server-sa`; all left in place, tagged by estate key). Each build had 3 hosts, 12 VMs, and 2 licences: Perpetual for the VMs' cores, and Perpetual + SA, 8 cores, ending 2027-01-07.
 

@@ -62,7 +62,7 @@ On the Datacenter licence, Active maintenance is on, with the SA start and end d
 ## Verified
 
 - Run 20261123224948-35eec91f on 2026-11-23 (reconciliation RR0001077) passed all 8 checks. Current Standard 32 cores at 2,368; recommended Datacenter 32 cores at 1,212.80; savings 1,155.20. Records: `../instance-notes/rlwap2_patch5b_reverification.md` ("Microsoft server licensing builds").
-- Planner (2026-11-25): the narrative maps to one build of `sam-windows-server-edition` with every parameter at the recipe default (2022, host 2 x 16 cores, 14 VMs of 4 cores, Standard 32 cores at 74, Datacenter 16 cores at 423 with SA ending in 45 days), nothing rejected or not covered. The planner's assumption that these prices make Datacenter cheaper "at 14 VMs" overstates the VM count's part: see the first trap. `UNVERIFIED`: a build approved from the planner's plan has not been run.
+- Planner (2026-11-25): the narrative maps to one build of `sam-windows-server-edition` with every parameter at the recipe default (2022, host 2 x 16 cores, 14 VMs of 4 cores, Standard 32 cores at 74, Datacenter 16 cores at 423 with SA ending in 45 days), nothing rejected or not covered. The planner's assumption that these prices make Datacenter cheaper "at 14 VMs" overstates the VM count's part: see the first trap. The build approved from that plan (run 20261125162111-8f546340, RR0001085) passed all 8 checks with the same figures as the first run.
 
 ## Related
 
