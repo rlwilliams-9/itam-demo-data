@@ -105,4 +105,8 @@ ITAM Demo Builder recipes `sam-windows-server-edition` and `sam-sql-server-sa`, 
   - Licences: 48 cores Perpetual at 7,562, and 8 cores Perpetual + SA at 9,452 (2024-01-09 to 2027-01-08, `maintenance_expiration_date` empty).
   - RR0001082, all 6 checks passed. Installs on the 2019 Enterprise model. The cluster's optimization row: current consumption empty, current cost 4,699.47 = recommended cost; recommended "Enterprise Licenses with SA (48 cores licenses)" at the virtual layer; savings 0.
   - The first two attempts of the licence step timed out: the workspace form's Product Details section was collapsed for this user. The driver now expands it.
+- **SQL Server SA build from the planner, verified** (run 20261125065457-cf7f53e6, recipe 0.4.0 defaults, planned from the use-case narrative, 2026-11-25).
+  - Nutanix cluster ITD-SQ-7F53E6-CL01; licences 48 cores Perpetual and 8 cores Perpetual + SA (2024-01-10 to 2027-01-09, `maintenance_expiration_date` empty).
+  - RR0001083, all 6 checks passed. The cluster's optimization row: current "Microsoft SQL Server 2019 Enterprise Licenses (96 cores licenses)" at 1,174,001.92 (the hosts' physical cores); recommended "... Enterprise Licenses with SA (48 cores licenses)" at the virtual layer at 4,699.47; savings 1,169,302.45; 12 VMs.
+  - The same reconciliation rewrote the row for the earlier cluster ITD-SQ-3F79EF-CL01 with identical values, so its saving is no longer 0. Why RR0001082 left current consumption empty for that cluster is `UNVERIFIED` (possibly the first reconciliation after its installs got their software model).
 

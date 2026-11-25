@@ -84,5 +84,7 @@ Stage ladder for a SQL Server cluster position:
 3. Licences on the Software Asset Workspace form: Per Core, packs of 2.
 4. Reconciliation.
 
-Prices decide the saving. On the verified instance, `current_license_consumption` was empty and current cost equalled recommended cost: about 97.90 per core, the weighted average of the instance's existing 2019 Enterprise licences with SA. So `potential_savings` was 0; the instance's cheap SA licences already covered the VMs. A visible "without SA costs more" saving needs an instance whose SA licences for that version are not cheaper than the licences without SA (`UNVERIFIED`).
+The saving (verified 2026-11-25): a second build and reconciliation gave each cluster's row current "Enterprise Licenses (96 cores licenses)", the hosts' physical cores without SA, at 1,174,001.92, against recommended "... with SA (48 cores licenses)" at 4,699.47, so `potential_savings` 1,169,302.45. Without SA, VMs that move need every host licensed; with SA only the VMs' cores are. The with-SA price, about 97.90 per core, is the weighted average of the instance's 2019 Enterprise licences with SA.
+
+On the first build's reconciliation, `current_license_consumption` was empty and current cost equalled recommended cost, so `potential_savings` was 0. The next reconciliation rewrote that cluster's row with the saving. Run reconciliation a second time if the first shows no current consumption; the cause is `UNVERIFIED`.
 
