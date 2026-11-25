@@ -1,4 +1,4 @@
-Instance release: Australia patch 5b (glide-australia-02-11-2026__patch5bw46-11-07-2026_11-11-2026_0042) | Plugin versions: sn_samp 1.0.0, sn_itam_samp 4.1.5, sn_sam_workspace 11.0.15 (plugin inventory) | Verified: 2026-11-23
+Instance release: Australia patch 5b (glide-australia-02-11-2026__patch5bw46-11-07-2026_11-11-2026_0042) | Plugin versions: sn_samp 1.0.0, sn_itam_samp 4.1.5, sn_sam_workspace 11.0.15 (plugin inventory) | Verified: 2026-11-25
 
 # SAM use case: Windows Server host licensed with Standard, where SAM recommends Datacenter
 
@@ -62,7 +62,7 @@ On the Datacenter licence, Active maintenance is on, with the SA start and end d
 ## Verified
 
 - Run 20261123224948-35eec91f on 2026-11-23 (reconciliation RR0001077) passed all 8 checks. Current Standard 32 cores at 2,368; recommended Datacenter 32 cores at 1,212.80; savings 1,155.20. Records: `../instance-notes/rlwap2_patch5b_reverification.md` ("Microsoft server licensing builds").
-- `UNVERIFIED`: the narrative has not been run through the planner.
+- Planner (2026-11-25): the narrative maps to one build of `sam-windows-server-edition` with every parameter at the recipe default (2022, host 2 x 16 cores, 14 VMs of 4 cores, Standard 32 cores at 74, Datacenter 16 cores at 423 with SA ending in 45 days), nothing rejected or not covered. The planner's assumption that these prices make Datacenter cheaper "at 14 VMs" overstates the VM count's part: see the first trap. `UNVERIFIED`: a build approved from the planner's plan has not been run.
 
 ## Related
 
