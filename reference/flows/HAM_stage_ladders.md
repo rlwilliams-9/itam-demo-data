@@ -244,6 +244,8 @@ The first four steps below were walked first and stopped at Fulfillment; the Pro
 3. The flow then logs "Skipping approvals due to invalid rule: ApprovesRejectsAny": its own "placeholder" approval is skipped by the platform, so no RITM approver is needed. The RITM `approval` field reads `requested` forever; that is cosmetic. Adding an approver on the RITM and approving it changes nothing for the flow (tested).
 4. The flow now waits for `sc_req_item.sourced = true`, then `received = true`, then (refresh) for the items to be refreshed. Nothing in the HAM workspace or the classic RITM form offers a sourcing action. The platform had already created a catalog task **Source Request Items** on the request (parent = REQ, its `request_item` is empty, so a query by RITM misses it); sourcing is done from that task (next section).
 
+**Trap: a model with no cost makes every order $0.** The order price is the model cost x quantity (or x assets). A model created by script 01 has cost 0 until script 06 runs, so its orders are approved at once and never show `waiting_for_approval` (rlwap2, 2026-11-20: three refresh orders at $0, all at `fulfillment`). Run script 06 first, or use a model costing over $1000 per order, when a demo needs the approval stage.
+
 The refresh order's replacement assets are not "eligible for refresh" on the RITM (field `Eligible for refresh` = false for assets younger than the model's lifecycle), and the order was accepted anyway.
 
 ### Refresh order: placing it from the catalog (rung 0, walked 2026-11-17 on patch 5b)
