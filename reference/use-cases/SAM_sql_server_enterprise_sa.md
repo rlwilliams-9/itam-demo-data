@@ -79,7 +79,7 @@ The 12 installs carry the 2019 Enterprise software model. On the SA licence, Act
 ## Verified
 
 - Run 20261124204955-373f79ef on 2026-11-24 (reconciliation RR0001082) passed all 6 checks, with the result above. Records: `../instance-notes/rlwap2_patch5b_reverification.md` ("Microsoft server licensing builds").
-- `UNVERIFIED`: the narrative has not been run through the planner.
+- Planner (2026-11-24): the narrative maps to one build of `sam-sql-server-sa` with every parameter at the recipe default (2019, 3 hosts of 2 x 16 cores, 4 VMs of 4 cores per host, SA 8 cores ending in 45 days), nothing rejected or not covered. `UNVERIFIED`: a build approved from the planner's plan has not been run.
 
 ## Related
 
