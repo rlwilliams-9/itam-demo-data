@@ -154,7 +154,7 @@ Seen in the Software Asset Workspace: RCC0000058 shows Consolidate Subscriptions
 
 ## Draft narrative for the ITAM Demo Builder planner
 
-Use once a recipe exists (working id `sam-m365-copilot-e7`).
+For the ITAM Demo Builder recipe `sam-m365-copilot-e7` (0.1.0, 2026-11-30). Its defaults give the tenant of this story: 500 people (E7 + Copilot 10, E7 20, E5 + Copilot + Agent 365 25, E5 + Copilot 395 with 110 idle, E5 50), so Copilot shows 430 assigned against 400 owned.
 
 ```text
 Microsoft 365 Copilot and E7 review ahead of an Enterprise Agreement anniversary in 45 days.
