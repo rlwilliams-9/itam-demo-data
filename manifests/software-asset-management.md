@@ -1,6 +1,6 @@
 # SAM Dataset Manifest
 
-Instance release: Australia patch 5b (glide-australia-02-11-2026__patch5bw46-11-07-2026_11-11-2026_0042) | Plugin versions: sn_samp 1.0.0, sn_itam_samp 4.1.7, sn_sam_saas_int 17.6.0, sn_sam_workspace 11.0.18 (last read on patch 5a; NOT re-read on patch 5b) | Verified: 2026-11-17 script 30 Adobe host rule added (tags on rlwap4, fallback elsewhere); rlwap4 dry-run plan unchanged, see "Adobe host rule" below; base-data scripts 123-125 added (dry runs only, demo counts unchanged). Earlier: 2026-11-16 counts re-read on patch 5b: installs explained (Oracle probes), license, rule and candidate rows corrected; SAM product and usage counts not re-checked. See "Count check 2026-11-16" below. Earlier: 2026-11-12 (Oracle section added, read-only counts; SAM counts not re-read); earlier: 2026-11-06 (read-only read-back, see "Read-back 2026-11-06"); earlier: 2026-11-02 (CMDB advisor tiles re-read, scripts 70 and 71 added; earlier: SaaS candidates run, `scripts/ui/sam-run-sso-job-ui.mjs`; scripts 61, 62 added; scripts 30-40 as of 2026-10-28; rlwap4 read-back 2026-10-29: 86 base installs, 86 `samp_sw_usage` rows, 0 `cmdb_sam_sw_usage` rows, 1 rule with 4 products, 21 candidates, reconciliation RR0001020, EOL request completed, change CHG0030001 Closed)
+Instance release: Australia patch 5b (glide-australia-02-11-2026__patch5bw46-11-07-2026_11-11-2026_0042) | Plugin versions: sn_samp 1.0.0, sn_itam_samp 4.1.7, sn_sam_saas_int 17.6.0, sn_sam_workspace 11.0.18 (last read on patch 5a; NOT re-read on patch 5b) | Verified: 2026-11-30 Microsoft 365 Copilot / E7 probes (scripts 130-132, see the section at the end). Earlier: 2026-11-17 script 30 Adobe host rule added (tags on rlwap4, fallback elsewhere); rlwap4 dry-run plan unchanged, see "Adobe host rule" below; base-data scripts 123-125 added (dry runs only, demo counts unchanged). Earlier: 2026-11-16 counts re-read on patch 5b: installs explained (Oracle probes), license, rule and candidate rows corrected; SAM product and usage counts not re-checked. See "Count check 2026-11-16" below. Earlier: 2026-11-12 (Oracle section added, read-only counts; SAM counts not re-read); earlier: 2026-11-06 (read-only read-back, see "Read-back 2026-11-06"); earlier: 2026-11-02 (CMDB advisor tiles re-read, scripts 70 and 71 added; earlier: SaaS candidates run, `scripts/ui/sam-run-sso-job-ui.mjs`; scripts 61, 62 added; scripts 30-40 as of 2026-10-28; rlwap4 read-back 2026-10-29: 86 base installs, 86 `samp_sw_usage` rows, 0 `cmdb_sam_sw_usage` rows, 1 rule with 4 products, 21 candidates, reconciliation RR0001020, EOL request completed, change CHG0030001 Closed)
 
 Target: rlwap4 (MCP `zboot`). Baseline before any build and how installs enter the platform: `reference/instance-notes/rlwap4_sam_baseline.md`. Tag convention: `reference/instance-notes/source_tag_convention.md`. Stage ladders: `reference/flows/SAM_stage_ladders.md`.
 
@@ -245,3 +245,17 @@ Verified 2026-11-17 on rlwap4 with dry runs only (`PHASE='full'`, `DRY_RUN=true`
 - The fallback has not been run on any other instance. Which hosts it picks there, and whether that instance has 60 qualifying computers, is `UNVERIFIED`. With fewer, the remaining installs are skipped with "no host".
 
 Open item seen in the same dry run, not caused by this change: the plan would create 3 installs on the `ITD-` computers that the 86-row count does not include (Office on ITD-LT-000016 and ITD-LT-000017, Visio on ITD-LT-000016). The name order of In-use, assigned `ITD-` computers has moved since the 2026-10-27 build. Not written; needs a decision before any live re-run of script 30 on rlwap4.
+
+## Microsoft 365 Copilot / E7 probes (scripts 130-132, build `sam-m365-2026.11.30.1`, 2026-11-30)
+
+Story and results: `reference/use-cases/SAM_microsoft_copilot_e7.md` (probes P1-P3). All through the UI drivers; verify PASS for each script.
+
+| Table | Rows ours | Named entities |
+|---|---|---|
+| `cmdb_software_product_model` | 5 (tag in `description`) | Microsoft Microsoft 365 Enterprise E5, Microsoft Microsoft 365 Copilot, Microsoft Agent 365, Microsoft Entra Suite, Microsoft Microsoft 365 Enterprise E7. Platform-made alongside them (untagged, `created_source` Software Model Suites 97 / Downgrade Rights 27): 124 Microsoft models, 130 `cmdb_m2m_suite_model` rows |
+| `alm_license` | 5 (`comments` ends `role:m365-<key>`) | E5 Subscription 600, Copilot Subscription 400, E7 Subscription 50, Agent 365 Subscription 80, E5 From SA 200; User Subscription; 2026-01-14 to 2027-01-14 (end = run + 45 days, the EA anniversary) |
+| `alm_entitlement_user` | 23 | E7 + Copilot: Abel Tuter, Adela Cervantsz, Aileen Mottern; E5 + Copilot + Agent 365: Alejandra Prenatt, Alene Rabeck, Alfonso Griglen; E5 + Copilot: Alissa Mountjoy, Allan Schwantd, Allie Pumphrey, Alva Pennigton |
+| `samp_reconciliation_result` | platform-made | RR0001134 (before allocations: all consumed 0), RR0001135 (after: E5 7, Copilot 10, E7 3, Agent 365 3 consumed, all "allocated not in use") |
+
+No Microsoft 365 subscription, usage or candidate rows: no tenant; the feed is to be mocked (decision 2026-11-30, method not chosen yet).
+
