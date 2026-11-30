@@ -73,7 +73,7 @@ Preconditions the script checks (read from code):
 | dual_license | one user with two subscriptions where one software model is a suite parent of the other (`cmdb_m2m_suite_model`) |
 | consolidate | one user with several child-model subscriptions of the same suite |
 
-Open choice for the user (not decided): how to get rows in without a tenant. The real-flow rule says to prefer the platform's own path. Candidates, in order of faithfulness: (1) the manual CSV attachment path above for Visio, Project and Copilot; (2) a server-side script that calls the platform's own writers (`SampO365Admin.createAppUsageRecords`, `upsertUsage`, `createSubscriptionRecord` with a prepared user/license payload) as scripts 30 and 38 do for installs and usage; (3) a mocked REST message for the Graph calls (heavier). All three are UNVERIFIED on this instance.
+**Decided and verified 2026-11-30 (no tenant will be available):** option 2 with a stand-in for the Graph REST client and the platform's own `SampO365Admin` import and usage steps, plus option 1 for Copilot activity. Method, results and traps: `../use-cases/SAM_microsoft_copilot_e7.md`, "Probe results P4-P6"; scripts 133 and 134. Original note: how to get rows in without a tenant. The real-flow rule says to prefer the platform's own path. Candidates, in order of faithfulness: (1) the manual CSV attachment path above for Visio, Project and Copilot; (2) a server-side script that calls the platform's own writers (`SampO365Admin.createAppUsageRecords`, `upsertUsage`, `createSubscriptionRecord` with a prepared user/license payload) as scripts 30 and 38 do for installs and usage; (3) a mocked REST message for the Graph calls (heavier). All three are UNVERIFIED on this instance.
 
 ## 4. Charts (UNVERIFIED)
 

@@ -1,8 +1,8 @@
-Instance release: Australia patch 5b | Plugin versions: sn_samp 1.0.0, sn_itam_samp 4.1.x, sn_sam_saas_int 17.6.0, sn_sam_workspace 11.0.x | Verified: 2026-11-30 (probes P1-P3 run on the target instance, build `sam-m365-2026.11.30.1`; P4-P6 not run)
+Instance release: Australia patch 5b | Plugin versions: sn_samp 1.0.0, sn_itam_samp 4.1.x, sn_sam_saas_int 17.6.0, sn_sam_workspace 11.0.x | Verified: 2026-11-30 (probes P1-P3 build `sam-m365-2026.11.30.1`; mocked feed P4-P6 build `sam-m365-2026.11.30.2`; all passed on the target instance)
 
 # SAM use case: Microsoft 365 Copilot seat sprawl and the E7 decision at the EA anniversary
 
-**Status: DESIGN, probes P1-P3 passed (2026-11-30).** The plan for a demo story and the probes that must pass before it becomes a builder recipe. Steps covered by P1-P3 are verified (results below); the rest is `UNVERIFIED`. **No Microsoft tenant will be available**: the per-user feed (Tier 2) has to be mocked to look real, see "Tier 2 without a tenant" below. Licensing background: `../tables/SAM_Microsoft_Copilot_E7_Licensing.md`.
+**Status: DESIGN, probes P1-P6 passed (2026-11-30); next step is a builder recipe.** The plan for a demo story and the probes that must pass before it becomes a builder recipe. Steps covered by P1-P3 are verified (results below); the rest is `UNVERIFIED`. **No Microsoft tenant will be available**: the per-user feed (Tier 2) has to be mocked to look real, see "Tier 2 without a tenant" below. Licensing background: `../tables/SAM_Microsoft_Copilot_E7_Licensing.md`.
 
 ## The story
 
@@ -51,7 +51,7 @@ Tenant users must resolve to `sys_user` by UPN, and usage-report anonymization m
 | P1 | Can a user create the E5, E7, Copilot and Agent 365 software models on the form, and do `cmdb_m2m_suite_model` rows for E7 (E5, Copilot, Agent 365, Entra Suite as children) appear from the content suite definition? | Models exist and E7 has its four suite children at model level; without them there are no Overlapping or Consolidate candidates |
 | P2 | Does the workspace entitlement form accept `User Subscription` with types Subscription and From SA for these models, and what does From SA require (a linked perpetual + SA base)? | Driver creates and publishes each; requirements recorded in `SAM_Entitlement_Records.md` |
 | P3 | Without subscription rows, what does reconciliation show for a `User Subscription` entitlement, and does allocating it to users (`scripts/ui/sam-allocate-user-license-ui.mjs`) count as consumption? | Recorded either way; if allocations count, Tier 1 can show an owned-vs-assigned position without a tenant |
-| P4 | Tenant: which demo tenant carries Copilot, E7 and Agent 365 assignments | The user chooses and provides it (sign-in and secret stay with the user) |
+| P4 | No tenant (decision 2026-11-30): can a mocked Graph feed run through the platform's own import code? | Subscriptions, discovered users and purchased details written by `SampO365Admin` from Graph-shaped data |
 | P5 | Copilot CSV attachment: file name format, whether the profile form offers it, and whether low-usage candidates follow | A Copilot low-usage candidate from a CSV |
 | P6 | With subscriptions: do E7 + Copilot give an Overlapping candidate and E5 + Copilot + Agent 365 a Consolidate-to-E7 candidate, with savings? | Candidates of both justifications with the E7 price |
 
@@ -118,7 +118,39 @@ No Microsoft tenant will be available, so the per-user subscription and usage fe
 2. The Copilot activity CSV attachment on that profile for Copilot last activity.
 3. Then run the platform's own jobs (reconciliation, Create New Reclamation Candidates for Office 365 Integration) so positions, candidates and savings are computed by the platform.
 
-Mocked rows carry the source tag and are labelled "mocked feed" in the manifest. The mocking method is confirmed with the user before the first feed row is written.
+Mocked rows carry the source tag and are labelled "mocked feed" in the manifest. Method chosen and proven 2026-11-30: options 1 and 2 above, see "Probe results P4-P6" below.
+
+## Probe results P4-P6: the mocked feed (2026-11-30, build `sam-m365-2026.11.30.2`)
+
+### Method (MOCK FEED, no tenant)
+
+1. **Profile** (`scripts/133-sam-m365-profile.mjs`, driver `scripts/ui/sam-create-m365-profile-ui.mjs`): a Microsoft 365 integration profile "ITAM Demo - Microsoft 365 (mock feed)" created on the workspace form (Direct integration profiles > New > Microsoft 365). Required fields: Display name, Client Id, Tenant name or Id, Client secret; all four get **placeholder values that are not credentials** (client id all zeros, tenant `itam-demo-mock.onmicrosoft.com`). The form's rules create the OAuth app and REST message. Reclaim subscriptions is left **off**. Status stays Draft (no connection can validate).
+2. **Feed** (`scripts/134-sam-m365-mock-feed.server.js`, background script): the only thing mocked is Microsoft Graph. A stand-in object with the method names of `SampO365RestClient` (`getUsersPrincipalNameByPages`, `getUsersLicenses`, `getPurchasedSubsDetails`, `getUserActivity`, ...) returns Graph-shaped JSON (users with `assignedPlans`, per-user `licenseDetails` with `skuPartNumber`, `subscribedSkus`) and attaches report CSVs to the profile as the real client does. The script then calls the same `SampO365Admin` steps as `importSubscriptionForProfile` and `collectO365Usage`, in the same order. One direct write: the profile's mocked connection state (`custom_properties.validate_connection` = success, `mock_feed` = build, `download_activity` on), without which every Microsoft 365 job skips the profile.
+3. **Copilot activity** uses the platform's manual-report path: a CSV attached to the profile named like the admin-centre export, `CopilotActivityUserDetail<M>_<D>_<YYYY> 9_00_00 AM.csv` (the month comes from the digits after `Detail`), columns including `User Principal Name` and `Last Activity Date`. `captureManualReportUsageActivity` writes `samp_sw_usage` and sets the profile's `CopilotSyncDate`; Copilot low-usage candidates are only made while that date is within 7 days.
+4. **Platform jobs from the UI** (Execute Now): reconciliation (RR0001136), then "SAM - Create New Reclamation Candidates for Office 365 Integration".
+
+### What the platform produced
+
+| Output | Result |
+|---|---|
+| `samp_sw_subscription` | 23 active (E5 7, Copilot 10, E7 3, Agent 365 3), every row with software model and user (UPN = `sys_user.email`) |
+| `samp_discovered_user` | 10 (source `microsoft_office_365`) |
+| `samp_purchased_subscription_details` | per SKU purchased / assigned: E5 600/7, Copilot 400/10, E7 50/3, Agent 365 80/3 |
+| `samp_sw_reclamation_rule` | 10 Microsoft rules created by `maybecreateReclamationRules` (Copilot, Microsoft 365, Office 365, Teams, Exchange, SharePoint, OneDrive, Visio, Project, Power BI; 30 days) |
+| Copilot `last_activity` | from the CSV, on all 9 users with a date |
+| Reconciliation | all consumption now **allocated in use** (subscription evidence), e.g. Copilot 10 of 400, E7 3 of 50 |
+| Candidates | **3 Overlapping** (E7 users: reclaim the standalone Copilot, saving 360 each), **3 Consolidate** (E5 + Copilot + Agent 365 users: reclaim E5 676 + Copilot 360 + Agent 365 180, assign **Microsoft 365 Enterprise E7** at 1,191.25, saving 24.75 each), **1 Low Usage** (Copilot unused 64 days, saving 360.99) |
+
+Seen in the Software Asset Workspace: RCC0000058 shows Consolidate Subscriptions, Attention Required, "Subscriptions to reclaim (3)" (capture `m365-consolidate-RCC0000058.png`).
+
+### Findings and traps
+
+- **From SA lowers the E7 saving, on screen.** The Consolidate candidate prices E5 at the average of the model's entitlements (600 Subscription at 720 and 200 From SA at 540 give 676), so moving an E5 + Copilot + Agent 365 user to E7 saves only 24.75 a year here; with no From SA it would be about 72 (720 + 360 + 180 - 1,188). This is the From SA renewal trap of `../tables/SAM_Microsoft_Copilot_E7_Licensing.md` section 1.5, computed by the platform.
+- **Never-used Copilot is not flagged.** A Copilot subscription with no activity row (user never used it) got no Low Usage candidate; one last used 64 days ago did. To show "assigned but never used", give the user an old last activity date, or check the rule's subscription condition (cause `UNVERIFIED`).
+- **Software Managers has no members** on this instance: the candidate form warns "Assignment group has no members". Add members before walking a candidate (Reclaim, approvals).
+- **Do not turn Reclaim subscriptions on** for the mock profile: a reclaim would call Microsoft Graph to remove a licence and fail.
+- **Allocations and subscriptions both exist** for the 10 users (P3 allocations were kept); positions count each user once as allocated in use.
+- **No E7-to-E5 downgrade** candidate: no downgrade configuration exists for E7 (not added in this probe).
 
 ## Draft narrative for the ITAM Demo Builder planner
 
