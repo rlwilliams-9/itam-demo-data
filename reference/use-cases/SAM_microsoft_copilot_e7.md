@@ -152,6 +152,23 @@ Seen in the Software Asset Workspace: RCC0000058 shows Consolidate Subscriptions
 - **Allocations and subscriptions both exist** for the 10 users (P3 allocations were kept); positions count each user once as allocated in use.
 - **No E7-to-E5 downgrade** candidate: no downgrade configuration exists for E7 (not added in this probe).
 
+## Recipe run 2026-11-30 (Demo Builder `sam-m365-copilot-e7` 0.1.0, run 20261130194131-e16f69ea, reconciliation RR0001137)
+
+Defaults (500 people). All 9 recipe checks passed. Feed: 955 active subscriptions (E5 470, Copilot 430, E7 30, Agent 365 25), 110 idle Copilot users, no duplicates. The first attempt hit a builder bug (Run script click waited 30 s for navigation, the engine retried and ran the feed three times in parallel; end state consistent; fixed in builder PR 53) and was resumed.
+
+| Position (User Subscription) | Owned | Consumed | Unlicensed |
+|---|---|---|---|
+| E5 | 800 | 470 | 0 |
+| Copilot | 400 | 407 | 7 |
+| E7 | 50 | 58 | 13 |
+| Agent 365 | 80 | 3 | 0 |
+
+New candidates: 110 Low Usage (Copilot), 35 Overlapping, **0 Consolidate**.
+
+**Trap: suite inference turns E5 + Copilot + Agent 365 into an inferred E7.** For users whose subscriptions are not allocated, reconciliation inferred the E7 suite from their Copilot and Agent 365 subscriptions (`samp_sw_subscription.inferred_suite` = E7 on both, `unlicensed_subscription` true once E7 rights ran out); their E5 subscription kept no suite. They then consume E7 rights (E7 58 consumed against 30 real E7 users) instead of Copilot and Agent 365, and the Office 365 candidate job raises an **Overlapping** candidate to reclaim **E5** (676) rather than a Consolidate-to-E7 candidate. The 10 probe users did not hit this because their subscriptions were allocated (P3): an allocated subscription (`is_allocated` true) was not suite-inferred. The E7 suite rows are all Optional with `inference_mandatory` false. Which inference threshold applies is `UNVERIFIED`.
+
+Consequences for the story: the Copilot true-up shrinks (7 instead of 30) and an E7 shortfall appears (13), because the platform already counts those users as E7. To show Consolidate-to-E7 candidates, allocate the E5, Copilot and Agent 365 entitlements to those users first (as P3 did), or tell the story from the inferred-E7 view.
+
 ## Draft narrative for the ITAM Demo Builder planner
 
 For the ITAM Demo Builder recipe `sam-m365-copilot-e7` (0.1.0, 2026-11-30). Its defaults give the tenant of this story: 500 people (E7 + Copilot 10, E7 20, E5 + Copilot + Agent 365 25, E5 + Copilot 395 with 110 idle, E5 50), so Copilot shows 430 assigned against 400 owned.
