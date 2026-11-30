@@ -7,6 +7,8 @@
 // validate_connection = success, download_activity = 1), which a real tenant's Validate connection would set; it is marked mock_feed.
 // Copilot activity uses the platform's manual-report path: a CSV attachment named like the Microsoft 365 admin centre export
 // (CopilotActivityUserDetail<M>_<D>_<YYYY> <h>_<mm>_<ss> AM.csv), read by captureManualReportUsageActivity.
+// Tenant shape: the settings below (users per licence pattern, idle Copilot users, purchased units); users come from sys_user in a
+// fixed order. A run replaces the mocked tenant: users no longer in it lose their subscriptions (platform deactivate + delete).
 // Profile: script 133 ("ITAM Demo - Microsoft 365 (mock feed)"); the profile is the source tag of every mocked row.
 // Steps (same order as importSubscriptionForProfile and collectO365Usage): mark profile validated (mock) -> deactivate -> createSysChoice
 // -> insertSubscriptions -> maybecreateReclamationRules -> deleteInactiveSubscription -> processPurchasedSubsDetails -> user resolution
@@ -17,44 +19,79 @@
 // the run, so a re-run refreshes activity relative to the new run date (that is what a weekly feed does).
 
 var DRY_RUN = true;
-var BUILD_VERSION = 'sam-m365-2026.11.30.2';
+var BUILD_VERSION = 'sam-m365-2026.11.30.3';
 var PROFILE_NAME = 'ITAM Demo - Microsoft 365 (mock feed)';
+// Mocked tenant shape (settings; the builder sets them). Users per licence pattern, taken in order from active sys_user rows with an email
+// (ordered by last name, first name, sys_id; UPN = email, so each resolves to its user). IDLE_COPILOT of the E5 + Copilot users last used
+// Copilot 35-124 days ago (Low Usage); every other Copilot user used it in the last 14 days.
+var E7_COPILOT = 10;        // E7 plus a standalone Copilot seat: paying twice (Overlapping)
+var E7_ONLY = 20;           // E7 alone
+var E5_COPILOT_AGENT = 25;  // E5 + Copilot + Agent 365: cheaper on E7 (Consolidate)
+var E5_COPILOT = 395;       // E5 + the Copilot add-on
+var E5_ONLY = 50;           // E5 alone
+var IDLE_COPILOT = 110;     // of the E5 + Copilot users: Copilot idle for more than 30 days
+// Purchased units per SKU as Microsoft reports them (subscribedSkus prepaidUnits.enabled); match the entitlements bought.
+var PURCHASED_E5 = 800;
+var PURCHASED_COPILOT = 400;
+var PURCHASED_E7 = 50;
+var PURCHASED_AGENT365 = 80;
 // SKU part numbers as in samp_sw_subscription_product_definition.external_id; skuId GUIDs: real Microsoft ids where known, else mock-stable.
 var SKUS = {
-  SPE_E5: { skuId: '06ebc4ee-1bb5-47dd-8120-11324bc54e06', plan: '6db1f1db-2b46-403f-be40-e39395f08dbb', purchased: 600 },
-  Microsoft_365_Copilot: { skuId: '639dec6b-bb19-468b-871c-c5c441c4b0cb', plan: 'a62f8878-de10-42f3-b68f-6149a25ceb97', purchased: 400 },
-  MICROSOFT_365_E7: { skuId: '7e700000-0000-4000-8000-0000000000e7', plan: '7e700000-0000-4000-8000-0000000001e7', purchased: 50 },
-  AGENT_365: { skuId: 'a3650000-0000-4000-8000-000000000365', plan: 'a3650000-0000-4000-8000-000000001365', purchased: 80 },
+  SPE_E5: { skuId: '06ebc4ee-1bb5-47dd-8120-11324bc54e06', plan: '6db1f1db-2b46-403f-be40-e39395f08dbb', purchased: PURCHASED_E5 },
+  Microsoft_365_Copilot: { skuId: '639dec6b-bb19-468b-871c-c5c441c4b0cb', plan: 'a62f8878-de10-42f3-b68f-6149a25ceb97', purchased: PURCHASED_COPILOT },
+  MICROSOFT_365_E7: { skuId: '7e700000-0000-4000-8000-0000000000e7', plan: '7e700000-0000-4000-8000-0000000001e7', purchased: PURCHASED_E7 },
+  AGENT_365: { skuId: 'a3650000-0000-4000-8000-000000000365', plan: 'a3650000-0000-4000-8000-000000001365', purchased: PURCHASED_AGENT365 },
 };
-// users: email (= UPN, resolves to sys_user), SKUs, days since Copilot use (null = never), days since Exchange/Teams use, days since assigned
-var USERS = [
-  { upn: 'abel.tuter@example.com', skus: ['MICROSOFT_365_E7', 'Microsoft_365_Copilot'], copilot: 3, m365: 1, assigned: 200 },
-  { upn: 'adela.cervantsz@example.com', skus: ['MICROSOFT_365_E7', 'Microsoft_365_Copilot'], copilot: 6, m365: 1, assigned: 200 },
-  { upn: 'aileen.mottern@example.com', skus: ['MICROSOFT_365_E7', 'Microsoft_365_Copilot'], copilot: 2, m365: 2, assigned: 180 },
-  { upn: 'alejandra.prenatt@example.com', skus: ['SPE_E5', 'Microsoft_365_Copilot', 'AGENT_365'], copilot: 1, m365: 1, assigned: 150 },
-  { upn: 'alene.rabeck@example.com', skus: ['SPE_E5', 'Microsoft_365_Copilot', 'AGENT_365'], copilot: 4, m365: 1, assigned: 150 },
-  { upn: 'alfonso.griglen@example.com', skus: ['SPE_E5', 'Microsoft_365_Copilot', 'AGENT_365'], copilot: 9, m365: 3, assigned: 140 },
-  { upn: 'alissa.mountjoy@example.com', skus: ['SPE_E5', 'Microsoft_365_Copilot'], copilot: 2, m365: 1, assigned: 120 },
-  { upn: 'allan.schwantd@example.com', skus: ['SPE_E5', 'Microsoft_365_Copilot'], copilot: 5, m365: 2, assigned: 120 },
-  { upn: 'allie.pumphrey@example.com', skus: ['SPE_E5', 'Microsoft_365_Copilot'], copilot: 64, m365: 1, assigned: 110 },
-  { upn: 'alva.pennigton@example.com', skus: ['SPE_E5', 'Microsoft_365_Copilot'], copilot: null, m365: 2, assigned: 95 },
-];
 var counts = { created: 0, updated: 0, skipped: 0, failed: 0 };
 function log(m) { gs.info('M365MOCK ' + m); }
 function daysAgo(n) { var d = new GlideDateTime(); d.addDaysUTC(-n); return d; }
 function isoDate(n) { return daysAgo(n).getDate().getValue(); } // yyyy-MM-dd
 function isoDT(n) { return daysAgo(n).getValue().replace(' ', 'T') + 'Z'; }
-function userId(i) { var h = ('00000000' + (i + 1)).slice(-8); return h + '-0000-4000-8000-00000000' + ('0000' + (i + 1)).slice(-4); }
-
+// Graph user id: the sys_user sys_id shaped as a GUID, so a re-run with other sizes keeps each user's subscriptions
+function guid(h) { return h.substr(0, 8) + '-' + h.substr(8, 4) + '-' + h.substr(12, 4) + '-' + h.substr(16, 4) + '-' + h.substr(20, 12); }
+function buildUsers() {
+  var patterns = [
+    [E7_COPILOT, ['MICROSOFT_365_E7', 'Microsoft_365_Copilot'], 'e7_copilot'],
+    [E7_ONLY, ['MICROSOFT_365_E7'], 'e7_only'],
+    [E5_COPILOT_AGENT, ['SPE_E5', 'Microsoft_365_Copilot', 'AGENT_365'], 'e5_copilot_agent'],
+    [E5_COPILOT, ['SPE_E5', 'Microsoft_365_Copilot'], 'e5_copilot'],
+    [E5_ONLY, ['SPE_E5'], 'e5_only'],
+  ];
+  var need = 0; patterns.forEach(function (p) { need += p[0]; });
+  var u = new GlideRecord('sys_user');
+  u.addActiveQuery(); u.addQuery('email', 'CONTAINS', '@'); u.addQuery('user_name', 'NOT IN', 'admin,system,guest,maint'); u.addNotNullQuery('last_name'); u.addNotNullQuery('first_name');
+  u.orderBy('last_name'); u.orderBy('first_name'); u.orderBy('sys_id'); u.setLimit(need * 2 + 50); u.query();
+  var out = [], i = 0, pi = 0, left = patterns[0][0], idleLeft = IDLE_COPILOT;
+  while (u.next()) {
+    // people only: the email names the person (skips shared mailboxes such as help.desk@ whose names do not match)
+    if (String(u.email).toLowerCase().indexOf(String(u.last_name).toLowerCase()) === -1) continue;
+    while (left === 0 && pi < patterns.length - 1) { pi++; left = patterns[pi][0]; }
+    if (left === 0) break;
+    var p = patterns[pi], copilot = null;
+    if (p[1].indexOf('Microsoft_365_Copilot') > -1) copilot = 1 + (i % 14);
+    if (p[2] === 'e5_copilot' && idleLeft > 0 && (i % 3 === 0 || idleLeft >= left)) { copilot = 35 + ((i * 7) % 90); idleLeft--; }
+    out.push({ id: guid(u.getUniqueValue()), upn: String(u.email).toLowerCase(), skus: p[1], pattern: p[2], copilot: copilot, m365: 1 + (i % 5), assigned: 60 + ((i * 13) % 300) });
+    left--; i++;
+  }
+  if (out.length < need) log('FAIL only ' + out.length + ' users with an email; the tenant shape needs ' + need);
+  return out;
+}
+var USERS = [];
 (function () {
   log('start ' + BUILD_VERSION + ' DRY_RUN=' + DRY_RUN);
   var profile = new GlideRecord('samp_sw_subscription_profile');
   profile.addQuery('display_name', PROFILE_NAME); profile.addQuery('profile_type', 'microsoft_office_365'); profile.setLimit(1); profile.query();
   if (!profile.next()) { counts.failed++; log('FAIL no profile "' + PROFILE_NAME + '" (run script 133)'); return summary(); }
   if (profile.getValue('reclaim_subscription') === '1' || profile.getValue('reclaim_subscription') === 'true') { counts.failed++; log('FAIL reclaim is on; refusing'); return summary(); }
-  log('profile ' + profile.getUniqueValue() + ' users ' + USERS.length);
+  USERS = buildUsers();
+  var need = E7_COPILOT + E7_ONLY + E5_COPILOT_AGENT + E5_COPILOT + E5_ONLY;
+  if (USERS.length < need) { counts.failed++; return summary(); }
+  var byPattern = {}, idle = 0;
+  USERS.forEach(function (u) { byPattern[u.pattern] = (byPattern[u.pattern] || 0) + 1; if (u.copilot !== null && u.copilot > 30) idle++; });
+  log('profile ' + profile.getUniqueValue() + ' users ' + USERS.length + ' ' + JSON.stringify(byPattern) + ', Copilot idle over 30 days ' + idle);
   if (DRY_RUN) {
-    USERS.forEach(function (u) { log('WOULD feed ' + u.upn + ': ' + u.skus.join(' + ') + ', Copilot last use ' + (u.copilot === null ? 'never' : u.copilot + ' days ago')); });
+    log('WOULD feed first ' + USERS[0].upn + ' (' + USERS[0].pattern + '), last ' + USERS[USERS.length - 1].upn + ' (' + USERS[USERS.length - 1].pattern + ')');
+    for (var sk in SKUS) log('WOULD report ' + sk + ': purchased ' + SKUS[sk].purchased + ', assigned ' + USERS.filter(function (x) { return x.skus.indexOf(sk) > -1; }).length);
     counts.created = USERS.length; return summary();
   }
 
@@ -72,8 +109,8 @@ function userId(i) { var h = ('00000000' + (i + 1)).slice(-8); return h + '-0000
   var stub = {
     nextLinkUsersPrincipalName: null,
     getUsersPrincipalNameByPages: function () {
-      return USERS.map(function (u, i) {
-        return { id: userId(i), userPrincipalName: u.upn, accountEnabled: true,
+      return USERS.map(function (u) {
+        return { id: u.id, userPrincipalName: u.upn, accountEnabled: true,
           assignedPlans: u.skus.map(function (s) { return { assignedDateTime: isoDT(u.assigned), capabilityStatus: 'Enabled', service: 'mock', servicePlanId: SKUS[s].plan }; }) };
       });
     },
@@ -151,13 +188,14 @@ function userId(i) { var h = ('00000000' + (i + 1)).slice(-8); return h + '-0000
   while (subs.next()) { var c = parseInt(subs.getAggregate('COUNT'), 10); total += c; log('subscriptions ' + subs.getValue('subscription_identifier') + ': ' + c); }
   var noModel = new GlideRecord('samp_sw_subscription'); noModel.addQuery('subscription_profile', profile.sys_id); noModel.addNullQuery('software_model'); noModel.query();
   var noUser = new GlideRecord('samp_sw_subscription'); noUser.addQuery('subscription_profile', profile.sys_id); noUser.addNullQuery('user'); noUser.query();
-  log('subscriptions total ' + total + ' (expected ' + USERS.reduce(function (a, u) { return a + u.skus.length; }, 0) + '), without software model ' + noModel.getRowCount() + ', without user ' + noUser.getRowCount());
-  var cop = new GlideRecord('samp_sw_subscription'); cop.addQuery('subscription_profile', profile.sys_id); cop.addQuery('subscription_identifier', 'Microsoft_365_Copilot'); cop.query();
-  while (cop.next()) log('copilot ' + cop.getValue('user_principal_name') + ' last_activity ' + cop.getValue('last_activity'));
+  var expected = USERS.reduce(function (a, u) { return a + u.skus.length; }, 0);
+  log('subscriptions total ' + total + ' (expected ' + expected + '), without software model ' + noModel.getRowCount() + ', without user ' + noUser.getRowCount());
+  var cop = new GlideAggregate('samp_sw_subscription'); cop.addQuery('subscription_profile', profile.sys_id); cop.addQuery('subscription_identifier', 'Microsoft_365_Copilot');
+  cop.addQuery('last_activity', '<', gs.daysAgoStart(30)); cop.addAggregate('COUNT'); cop.query();
+  log('copilot subscriptions idle over 30 days: ' + (cop.next() ? cop.getAggregate('COUNT') : 0));
+  log('verify: ' + (total === expected && noModel.getRowCount() === 0 && noUser.getRowCount() === 0 ? 'PASS' : 'FAIL'));
   var pd = new GlideRecord('samp_purchased_subscription_details'); pd.addQuery('subscription_profile', profile.sys_id); pd.query();
   while (pd.next()) log('purchased ' + pd.getValue('subscription_identifier') + ': ' + pd.getValue('purchased_rights') + ' / assigned ' + pd.getValue('assigned_rights'));
-  var rr = new GlideRecord('samp_m2m_rule_product'); rr.addQuery('product', 'IN', '01431cdec3c03150cf91a8777a0131c4,fd3b1788db00ef4024cd68461b961913'); rr.query();
-  log('reclamation rule links for Copilot / Microsoft 365: ' + rr.getRowCount());
   counts.created = total;
   summary();
 })();
