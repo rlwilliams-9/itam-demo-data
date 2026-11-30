@@ -12,10 +12,24 @@
 //   DRY_RUN=0 ITAM_TARGET_HOST=<host> node scripts/136-sam-m365-consolidate-allocations.mjs
 // Run by the Demo Builder recipe sam-m365-copilot-e7 (repo_script step, after the feed, before reconciliation).
 // Idempotent: an allocation is skipped when the user already holds one on that licence. Verify: every such user holds all three.
-import { spawnSync } from 'node:child_process';
-import { DRY_RUN, counts, query, confirmInstance, printSummary } from './lib/servicenow.mjs';
+import { execFile } from 'node:child_process';
+import { DRY_RUN, counts, query as rawQuery, confirmInstance, printSummary } from './lib/servicenow.mjs';
 
-const BUILD_VERSION = 'sam-m365-2026.11.30.4';
+// The driver runs asynchronously: a spawnSync blocked the event loop for about a minute per allocation, the Demo Builder's session
+// bridge closed the idle keep-alive connection meanwhile, and the next read failed with ECONNRESET (run 20261130204642-421ef6e3).
+const runDriver = (args) => new Promise((resolve) => {
+  execFile(process.execPath, args, { encoding: 'utf8', env: process.env, timeout: 180000 }, (err, stdout, stderr) => resolve({ status: err ? (err.code ?? 1) : 0, stdout, stderr }));
+});
+// Reads retry once on a dropped connection.
+async function query(...a) {
+  try { return await rawQuery(...a); } catch (e) {
+    if (!/fetch failed|ECONNRESET|socket/i.test(String(e?.message) + String(e?.cause?.code))) throw e;
+    await new Promise((r) => setTimeout(r, 2000));
+    return rawQuery(...a);
+  }
+}
+
+const BUILD_VERSION = 'sam-m365-2026.11.30.5';
 const PROFILE_NAME = 'ITAM Demo - Microsoft 365 (mock feed)';
 const ROLES = ['e5', 'copilot', 'agent365'];
 
@@ -38,7 +52,7 @@ for (const u of users) {
     const [has] = await query('alm_entitlement_user', `licensed_by=${lic[r]}^assigned_to=${u.user}`, ['sys_id'], 1);
     if (has) { counts.skipped++; console.log(`SKIP    ${u.user_principal_name} already on ${r}`); continue; }
     if (DRY_RUN) { counts.created++; console.log(`WOULD   allocate ${r} to ${u.user_principal_name}`); continue; }
-    const res = spawnSync(process.execPath, ['scripts/ui/sam-allocate-user-license-ui.mjs', lic[r], u.user, '1'], { encoding: 'utf8', env: process.env, timeout: 180000 });
+    const res = await runDriver(['scripts/ui/sam-allocate-user-license-ui.mjs', lic[r], u.user, '1']);
     const [now] = await query('alm_entitlement_user', `licensed_by=${lic[r]}^assigned_to=${u.user}`, ['sys_id'], 1);
     if (now) { counts.created++; console.log(`ALLOC   ${r} -> ${u.user_principal_name}`); }
     else { counts.failed++; console.log(`FAIL    ${r} -> ${u.user_principal_name}: ${(res.stderr || res.stdout || '').split('\n').find((l) => l.trim()) ?? res.status}`); }
