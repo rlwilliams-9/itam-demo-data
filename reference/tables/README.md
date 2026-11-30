@@ -54,6 +54,7 @@ Naming: flat files here, product prefix first (`HAM_`, `SAM_`, `CMDB_`, `EAM_`, 
 | `SAM_Overlapping_Usage.md` | SAM | Overlapping usage page: `samp_aggregated_saas_spend`, `SAMSaasAggregationUtil`, feature usage feed (2026-11-03, rlwap4 read-only) |
 | `SAM_SaaS_Data_Model.md` | SAM | Integration, subscription, discovered user, usage summary, downgrade, user resolution (carries the subscription part of the former `SAM_Subscriptions_and_Usage.md`) |
 | `SAM_SaaS_Microsoft365_Adobe_and_Integrations.md` | SAM | M365, Adobe, CrowdStrike, SSO, rlwap4 integration state |
+| `SAM_Microsoft_Copilot_E7_Licensing.md` | SAM | Microsoft 365 Copilot, E7, Agent 365 licensing model (2026), Software Assurance and From SA impact, E7 suite definition and SKUs in the content library (2026-11-30) |
 | `SAM_Publisher_Packs_Overview.md` | SAM | What a pack adds, activation, comparison of packs (demonstrable without integration or not) |
 | `SAM_Publisher_Packs_Oracle.md`, `_IBM.md`, `_SAP.md`, `_Microsoft.md`, `_Other.md` | SAM | Per-publisher input data, metrics, result tables, demo levers (Other: VMware, Red Hat, Citrix, engineering, virtualization adapters) |
 
