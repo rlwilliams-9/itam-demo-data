@@ -23,8 +23,14 @@ const state = await page.evaluate(() => ({ name: g_form.getDisplayValue ? g_form
 console.log(`form: product ${state.name}, missing ${JSON.stringify(state.missing)}`);
 if (state.missing.length) throw new Error('mandatory fields still empty; not submitting');
 await page.locator('#sysverb_insert_and_stay, #sysverb_insert').first().click();
-await page.waitForTimeout(6000);
-const id = page.url().match(/sys_id=([0-9a-f]{32})/)?.[1] ?? (await page.evaluate(() => (window.g_form && g_form.getUniqueValue ? g_form.getUniqueValue() : '')).catch(() => ''));
+// Insert can take a minute or more: a model with a suite discovery map makes the form's rules create every suite component and downgrade
+// model first (Microsoft 365 E5: 124 models, 2026-11-30). Wait for the saved record's sys_id in the URL; never read g_form's unique value
+// of the unsaved form (it is not the inserted record's sys_id).
+let id = '';
+for (let i = 0; i < 60 && !id; i++) {
+  await page.waitForTimeout(3000);
+  id = page.url().match(/sys_id=([0-9a-f]{32})/)?.[1] ?? '';
+}
 if (!/^[0-9a-f]{32}$/.test(id)) throw new Error(`submit did not create a record (at ${page.url()})`);
 console.log(`created: ${id}`);
 await page.close(); await browser.close();

@@ -24,7 +24,8 @@ import { createRequire } from 'node:module';
 const { chromium } = createRequire(`${process.env.PLAYWRIGHT_MODULE_DIR ?? process.cwd() + '/node_modules'}/`)('playwright');
 const args = process.argv.slice(2);
 const opt = (n) => { const i = args.indexOf(`--${n}`); return i >= 0 ? args.splice(i, 2)[1] : undefined; };
-const [typeName, startDate, endDate, pack] = [opt('type'), opt('start'), opt('end'), opt('pack')];
+const [typeName, startDate, endDate, pack, period] = [opt('type'), opt('start'), opt('end'), opt('pack'), opt('period')];
+// --period "<Subscription period label>" (e.g. Annually): needed for From SA, where the form leaves Subscription period empty and mandatory.
 const [modelName, metricName, rights, unitCost] = args;
 if (!modelName || !metricName || !rights || !unitCost) throw new Error('usage: "<software model>" "<license metric>" <rights> <unit cost> [--type ..] [--start ..] [--end ..]');
 
@@ -83,6 +84,14 @@ if (typeName) {
   await page.waitForTimeout(2000);
 }
 await pick('License metric', metricName, { exact: true });
+// Subscription period: defaults to Annually for Subscription, but From SA shows it empty and mandatory (verified 2026-11-30, Microsoft 365 E5).
+if (period) {
+  await page.getByRole('combobox', { name: /Subscription period/i }).first().click();
+  const po = page.getByRole('option', { name: period, exact: true }).first();
+  await po.waitFor({ state: 'attached', timeout: 10000 }).catch(() => { throw new Error(`Subscription period "${period}" is not offered`); });
+  await po.dispatchEvent('click');
+  await page.waitForTimeout(1500);
+}
 // dates are now-date-time components: fill() leaves them unregistered ("Start date is required"); real keystrokes plus Enter commit them
 for (const [name, v] of [['start_date', startDate], ['end_date', endDate]]) {
   if (!v) continue;
