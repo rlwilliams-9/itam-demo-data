@@ -29,7 +29,7 @@ async function query(...a) {
   }
 }
 
-const BUILD_VERSION = 'sam-m365-2026.11.30.5';
+const BUILD_VERSION = 'sam-m365-2026.12.01.1';
 const PROFILE_NAME = 'ITAM Demo - Microsoft 365 (mock feed)';
 const ROLES = ['e5', 'copilot', 'agent365'];
 
@@ -53,7 +53,13 @@ for (const u of users) {
     if (has) { counts.skipped++; console.log(`SKIP    ${u.user_principal_name} already on ${r}`); continue; }
     if (DRY_RUN) { counts.created++; console.log(`WOULD   allocate ${r} to ${u.user_principal_name}`); continue; }
     const res = await runDriver(['scripts/ui/sam-allocate-user-license-ui.mjs', lic[r], u.user, '1']);
-    const [now] = await query('alm_entitlement_user', `licensed_by=${lic[r]}^assigned_to=${u.user}`, ['sys_id'], 1);
+    // The save can land minutes after the driver returns on a busy instance (run 20261201004154-bf57a0b5: Jessie Barkle's Copilot
+    // allocation appeared 70 s after the step had already failed it), so read it back for up to 4 minutes before calling it failed.
+    let now;
+    for (let t = 0; t < 24 && !now; t++) {
+      [now] = await query('alm_entitlement_user', `licensed_by=${lic[r]}^assigned_to=${u.user}`, ['sys_id'], 1);
+      if (!now) await new Promise((ok) => setTimeout(ok, 10000));
+    }
     if (now) { counts.created++; console.log(`ALLOC   ${r} -> ${u.user_principal_name}`); }
     else { counts.failed++; console.log(`FAIL    ${r} -> ${u.user_principal_name}: ${(res.stderr || res.stdout || '').split('\n').find((l) => l.trim()) ?? res.status}`); }
   }
