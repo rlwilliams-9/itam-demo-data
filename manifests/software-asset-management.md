@@ -277,3 +277,12 @@ Story and results: `reference/use-cases/SAM_microsoft_copilot_e7.md` (probes P1-
 | `samp_reconciliation_result` | platform-made | RR0001138: Copilot 400 owned / 432 consumed (32 unlicensed, true-up 11,551.56); E5 800/470; E7 50/33; Agent 365 80/8; nothing inferred as E7 |
 | `samp_sw_reclamation_candidate` | platform-made | 5 Consolidate Subscriptions (RCC0000956, 959, 963, 989, 1001; assign E7 1,191.25, saving 24.75 each), Attention Required (Software Managers has no members). 25 run-1 Overlapping "reclaim E5" candidates closed with Close Skipped (state 16) to unblock them. Later the same day the 5 Consolidate candidates were also closed with Close Skipped, which permanently suppresses Consolidate for those users' subscriptions (run 3 `20261201002555-ce7d0421`: 0 new candidates, RR0001139) |
 
+### Recipe run 4 (`sam-m365-copilot-e7` 0.2.2, run 20261201004154-bf57a0b5, 2026-11-30) — MOCK FEED, PASS 10/10
+
+| Table | Count | Named entities / notes |
+|---|---|---|
+| `samp_sw_subscription` | 940 active, platform-written | 10 E5 + Copilot + Agent 365 users, 410 E5 + Copilot |
+| `alm_entitlement_user` | +15 (script 136) | E5, Copilot and Agent 365 for Bette Barcelona, Georgette Bandyk, Jessie Barkle, Reyna Bangle, Socorro Balandran |
+| `samp_reconciliation_result` | platform-made | RR0001140: E5 800/470; Copilot 400/432 (32 unlicensed, true-up 11,551.56); E7 50/33; Agent 365 80/13 |
+| `samp_sw_reclamation_candidate` | platform-made | 5 open Consolidate Subscriptions: RCC0001437, 1517, 1542, 1642, 1667 (assign E7 1,191.25, saving 24.75 each); Attention Required until Software Managers has members |
+
