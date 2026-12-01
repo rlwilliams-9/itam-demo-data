@@ -221,6 +221,8 @@ and the recommendations.
 
 ## Traps known now
 
+- **Costs show 4 decimals** (Total cost 59,562.7397, over-licensed 20,251.3315) on an instance where `glide.currency_price.use_all_fraction_digits` is true. The platform computes them from rights x unit cost x days / 365; show them to the penny by setting the property to false (`../tables/ITAM_Common_Currency_Display.md`, script 137), never by writing rounded costs.
+
 - **"Add-on" means two things.** Microsoft calls Copilot an add-on; SAM's licence type Add-on means cloud rights on a perpetual licence with SA. Record Copilot as type Subscription.
 - **No E7 downgrade in content.** The stock downgrade ladder stops at E5 to E3; an E7-to-E5 rule must be added as SAM admin configuration.
 - **"E7 without M365 Copilot" has no suite children** in content, so it does not produce suite-based candidates.
