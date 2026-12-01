@@ -284,5 +284,5 @@ Story and results: `reference/use-cases/SAM_microsoft_copilot_e7.md` (probes P1-
 | `samp_sw_subscription` | 940 active, platform-written | 10 E5 + Copilot + Agent 365 users, 410 E5 + Copilot |
 | `alm_entitlement_user` | +15 (script 136) | E5, Copilot and Agent 365 for Bette Barcelona, Georgette Bandyk, Jessie Barkle, Reyna Bangle, Socorro Balandran |
 | `samp_reconciliation_result` | platform-made | RR0001140: E5 800/470; Copilot 400/432 (32 unlicensed, true-up 11,551.56); E7 50/33; Agent 365 80/13 |
-| `samp_sw_reclamation_candidate` | platform-made | 5 open Consolidate Subscriptions: RCC0001437, 1517, 1542, 1642, 1667 (assign E7 1,191.25, saving 24.75 each); Attention Required until Software Managers has members |
+| `samp_sw_reclamation_candidate` | platform-made | 5 open Consolidate Subscriptions: RCC0001437, 1517, 1542, 1642, 1667 (assign E7 1,191.25, saving 24.75 each); 2026-12-01: Beth Anglin added to Software Managers (its only member) and set as Assigned to on all 5; the platform moved them to 11 Ready |
 
