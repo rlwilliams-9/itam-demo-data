@@ -68,6 +68,7 @@ rlwap4 restamp (2026-10-29): the older SAM table docs (`SAM_Content_Library`, `S
 | `ITAM_Common_Orders_and_Tasks.md` | Shared | `sn_itam_common_*` orders, lines, tasks and who extends them |
 | `ITAM_Common_Contracts.md` | Shared (HAM, SAM, EAM) | `ast_contract` and its models, state and substate rules, `clm_m2m_contract_asset`, renewal tables, what a contract changes on an asset (verified 2026-10-27, rlwap4) |
 | `ITAM_Common_Rate_Cards_and_Expenses.md` | Shared | `fm_rate_card` family, `fm_contract_rate_card`, `clm_m2m_rate_card_asset`, `fm_expense_line`, TCO fields, how `FMCostProcessor` and the daily job produce lines (verified 2026-10-27, rlwap4) |
+| `ITAM_Common_Currency_Display.md` | Shared (HAM, SAM, EAM) | Why currency fields show 4 decimals and how to make the platform round to the nearest penny (`glide.currency_price.use_all_fraction_digits` = false); display only, never write rounded costs (verified 2026-11-30, REST reads) |
 | `../relationships/CMDB_Asset_Reconciliation_Data_Quality.md` | CMDB / HAM | Asset-to-CI link problems and write rules |
 | `../relationships/job_to_table_map.md` | HAM, SAM, ITAM Common | Which jobs write which tables |
 | `../relationships/Contract_Asset_Cost_Chain.md` | HAM, ITAM Common | How a contract, its coverage, its rate card, expense lines and asset TCO connect; contract state path; build order |

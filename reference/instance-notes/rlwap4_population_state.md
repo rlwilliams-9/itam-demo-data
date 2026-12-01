@@ -156,6 +156,10 @@ Instance release: Australia patch 5a (glide-australia-02-11-2026__patch5aw42-10-
 
 Deleted on 2026-10-27 with the user's confirmation: `TO0010002`-`4` (empty headers, script 15), `TO0010006`-`7` with lines and open tasks and `SHP0001001`-`4` (script 17). The four assets those lines had reserved went back to available on their own.
 
+## Currency display (read 2026-11-30)
+
+- `glide.currency_price.use_all_fraction_digits` = `true` on rlwap4 (record created 2016-04-30 by `admin` with the base image, never updated), so every currency field shows all 4 stored decimals (Microsoft 365 E7 entitlement Total cost `59,562.7397`). rlwap2 has `false`. Fix and trade-offs: `../tables/ITAM_Common_Currency_Display.md`; script `scripts/137-currency-display-two-decimals.mjs`. Not changed yet: needs Rob's OK (instance-wide setting).
+
 ## Method notes
 
 - Large-table counts are slow: the HAM and SAM sweeps took about a minute each, and running several background scripts at once is wasteful. Run one per prefix.
