@@ -14,7 +14,7 @@ Why a separate folder: flows are product behaviour (start condition, steps, outc
 |---|---|---|
 | `HAM_flows.md` | `sn_hamp` | 17 flows, 6 subflows |
 | `SAM_flows.md` | `sn_samp`, `sn_itam_samp`, `sn_sam_playbook` | 4 flows, 10 subflows (reclamation walked on rlwap4) |
-| `SAM_Now_Assist.md` | `sn_now_assist_sam` | 8 SAM skills, 3 agentic workflows, role gates, inputs each needs, state on rlwap4 (2026-10-28) |
+| `SAM_Now_Assist.md` | `sn_now_assist_sam`, `sn_ml_contract` | Every SAM skill and agentic workflow run on rlwap4 (2026-11-30): stage ladder per feature, the code rules behind each refusal (30-day usage, 20% candidates), contract extraction, import normalization (blocked by the Prime tier), what is not showable |
 | `SAM_SGC_connectors.md` | `sn_sccm_integrate`, `sn_tanium_*` | How SCCM and Tanium connectors write installs (RTE), one SCCM device run on rlwap4 (2026-10-28) |
 | `SAM_guided_setups.md` | Adoption Services guided setups for SAM | Where they are, how they behave, every task of the Windows Server, SQL Server, Adobe Cloud and Microsoft 365 setups; read-only UI walk on rlwap4 (2026-10-29) |
 | `SAM_stage_ladders.md` | SAM | Per-workflow steps to reach each stage (reconciliation, reclamation; EOL and playbooks unverified) |

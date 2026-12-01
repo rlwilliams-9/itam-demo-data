@@ -1,163 +1,154 @@
 # Now Assist (ServiceNow Otto) for Software Asset Management
 
-Instance release: Australia patch 5a (glide-australia-02-11-2026__patch5aw42-10-08-2026_10-13-2026_1247) | Plugin versions: sn_now_assist_sam 10.4.0, sn_sam_workspace 11.0.18, sn_samp 1.0.0, sn_itam_samp 4.1.7, sn_aia 8.3.4, sn_itam_aia 4.7.0, now_assist_core 29.5.11, sn_ai_sam_advanced 2.4.3, sn_ai_sam_prime 2.4.2 | Verified: 2026-10-28 (rlwap4; read-only)
-
-> **Possibly stale (checked 2026-11-16):** rlwap4 now reports Australia patch 5b. This doc was verified on patch 5a. Re-verify before relying on it.
+Instance release: Australia patch 5b (glide-australia-02-11-2026__patch5bw48-11-20-2026) | Plugin versions: sn_now_assist_sam 10.4.0, sn_ml_contract 1.0.15 (ServiceNow Otto for Contract Analysis), sn_sam_workspace 11.0.18, sn_sam_saas_int 17.6.0, sn_aia 8.3.4, sn_itam_aia 4.7.0, now_assist_core 29.5.11, sn_ai_sam_advanced 2.4.3, sn_ai_sam_prime 2.4.2 | Verified: 2026-11-30 (every skill and agentic workflow run in the signed-in workspace, results read back on the instance; build `sam-na-2026.11.30.1`, scripts 140 and 141)
 
 ## How to read this
 
-- Sources: the public Australia SAM docs (named in each section) and read-only queries on rlwap4 (`sn_aia_*`, `sn_nowassist_skill_config*`, `sys_one_extend_capability`, `sys_now_assist_deployment`, `sys_scope`), plus the Software Asset Workspace in a signed-in browser. Tool scripts quoted in substance, not copied.
-- Nothing was run: no skill was triggered ("Summarize" etc. not clicked) and no agentic workflow was started. Whether each one answers well on rlwap4's data is `UNVERIFIED` unless stated.
+- Every row marked **RUN** was started in the Software Asset Workspace or the Otto panel on 2026-11-30 and its result read back on the instance (records, states, journals). **NOT RUN** rows say why and give the exact trigger from the code.
 - Docs rename the product "ServiceNow Otto for SAM"; older text says "Now Assist for SAM". Same thing (scope `sn_now_assist_sam`).
-- Companion docs: `reference/flows/HAM_AI_agents.md` (how agents, use cases, triggers and the Otto panel work, and the panel preflight), `reference/flows/SAM_flows.md`, `reference/instance-notes/rlwap4_sam_ui_tour.md` (which screen hosts each AI button).
+- Named records each run produced are in `manifests/software-asset-management.md`, section "Now Assist for SAM runs". Screenshots: `captures/sam-na-*.png` (gitignored).
+- Companion docs: `reference/flows/HAM_AI_agents.md` (agents, use cases, triggers, panel preflight), `reference/flows/SAM_stage_ladders.md`, `reference/instance-notes/rlwap4_sam_ui_tour.md`.
 
-## 1. What exists, by type
+## 1. Summary: what works, what it needs
 
-Two kinds of AI asset: **generative AI skills** (single prompt, run from a button or automatically) and **agentic workflows** (use case + team + agents + tools, run from the Otto panel or a trigger). Plus AI-guided configuration and AI features in other products that touch SAM.
-
-### 1.1 Generative AI skills (8 installed on rlwap4)
-
-Config in `sn_nowassist_skill_config` (state 1), capability in `sys_one_extend_capability`, switch and roles in `sn_nowassist_skill_config_status`. On rlwap4 all 8 capabilities are `active=true` and all 8 status rows are `active=true`, `in_product_active=true`, `in_mobile_active=false`. The config records themselves show `active=false`; this is the template flag, not the switch (see "Where the switch is"). Role gate in the status row:
-
-| Skill | Role gate on rlwap4 | Trigger | Where it appears | Reads (doc: now-assist-sam-skills-inputs) |
-|---|---|---|---|---|
-| Publisher compliance summarization | `sam_user` | User: **Summarize** on Publisher details | Workspace > License usage > publisher | Reconciliation results; `sam_sw_product_lifecycle_report`; dashboards (Discovered inventory, Normalization and content, Health check) |
-| Product compliance summarization | `sam_user` | User: **Summarize** on a product (also fires Recommended actions) | Publisher details > product | Same as above plus Optimization and Savings dashboard; SAP tables (`samp_sap_document_type`, `samp_sap_digital_access_usage`, `samp_sap_sw_client_access`, `samp_sap_system_user`); `samp_sw_subscription`; `samp_purchased_subscription_details`; `cmdb_sam_sw_install` |
-| Recommended actions | `sam_user` | User: Get recommendations icon on the Recommended actions sidebar, or Summarize on a product | Publisher details sidebar | Configuration: `scan_finding` (health check), `samp_install_unlicensed_reason`, discovery models (normalization rate), `samp_normalization_suggestion`. Maintenance: `samp_remediation_option`, `sam_sw_product_lifecycle_report` (end of life, missing EOL dates), `alm_license` (expiring). Optimization: `samp_sw_reclamation_candidate`; Microsoft: `samp_sw_subscription`, `samp_purchased_subscription_details`, `samp_ms_optimization_report`; Adobe: `samp_sw_subscription`; Red Hat: `samp_license_optimization_summary`; SAP: `samp_sap_system_user`, `samp_license_metric_result`, candidates |
-| SaaS user resolution | `sam_integrator` | Auto, when the skill is activated and subscription data arrives | License operations > SaaS license management > User resolution rules (rule Source = AI) | `sys_user` string and email fields |
-| Error log summarization | none set | User: **Troubleshoot** on a failed SaaS integration profile | License operations > User subscription > Direct integration profiles | `sys_outbound_http_log`, `sys_flow_context`, `sys_hub_action_type_definition`, `samp_sw_subscription_profile`, step execution reports |
-| Error resolution recommendation | none set | Auto, after the error summary | Same | Error summary + web search results |
-| Software normalization | none set | Entitlement import (standard Excel) when Publisher/Product do not match the content library | Entitlement import error review | Raw Publisher and Product strings from the Excel file |
-| Product match reviewer | none set | After Software normalization if it finds no match | Same | AI Search results over the content library |
-
-Doc notes: the first three are "available by default in Australia; no extra plugin"; model defaults from Australia Patch 4 (Publisher summary: Google Gemini; Product summary, Recommended actions, Error skills: AWS Claude; SaaS user resolution and Contract extraction: Azure OpenAI). Summaries are not stored: closing or reloading the page loses them. Health-check detail in product summaries covers only Windows Server, SQL Server and Oracle Database. With reconciliation grouping on, summaries exist only for parent products. When `com.snc.samp.manage.published.products` is true the Summarize button is unavailable for the "all products" results (property is `false` on rlwap4).
-
-**Documented skills NOT present on rlwap4 (no config row found):**
-
-| Skill | Doc | Needs | Status on rlwap4 |
+| AI feature | Kind | Result on rlwap4 | Data it needs for a non-empty answer |
 |---|---|---|---|
-| Contract entitlement data extraction | extract-entitlements-from-contracts-now-assist-sam | Button **Import contract document** on a software contract (`ast_contract`, contract model a software license); upload PDF/JPG/PNG up to 4 MB, 25 pages PDF; Document Intelligence; role `sam_user` (creating contracts needs `sam_admin`) | No `sn_nowassist_skill_config` named for it in `sn_now_assist_sam` (8 configs only). Home tile "Contract analysis: 0 entitlements created" still shows. `UNVERIFIED` whether the button is present; doc says Australia Patch 1 / app 7.0.0 and rlwap4 has 10.4.0, so it may live under a different capability or scope |
-| Resolve entitlement import errors | resolve-entitlement-import-error | Same as "Software normalization" + "Product match reviewer" (they are its two skills) | Present as those two |
-| Spend transaction software classification and normalization | spend-detection-ai-enhancements, classify-normalize-software-spend-transactions | Store app Software Asset Management - Spend Detection (`com.sn_sam_spend`), table `sam_spend_transaction`, scheduled job "SAM - Label Spend Transactions" | **Not installed**: `sam_spend_transaction` does not exist on rlwap4 (count query errored) and no scope matched. The "Software spend" tile on the home page is from license metric results, not Spend Detection |
-| Manage contract repository agentic workflow (metadata and obligation extraction) | configure-manage-contract-repository-agentic-workflow | Plugin ServiceNow Otto for Contract Management Pro (`sn_cm_gen_ai`), role `sn_cm_gen_ai.ai_contract_admin`; button "Initiate contract extraction" on contract | **Not installed** (no scope matched `sn_cm_gen_ai`) |
-| ML normalization of discovery models | ml-learning-sam | Plugin Software Asset Management - Machine Learning Normalization (`com.sn_sam_ml_normalization`), property `com.snc.samp.enable.ml_normalization`, job "SAM-Normalize discovery models using machine learning" | **Not installed** (no scope; property not found). Not a Now Assist skill: opt-in ML for version, full version, edition |
+| Publisher compliance summarization | Skill, button **Summarize** on Publisher details | **RUN, works** | A reconciliation result for the publisher |
+| Product compliance summarization | Skill, **Summarize** on a product in Publisher details | **RUN, works** (installs and subscription products) | Product results; lifecycle report and health check add detail |
+| Recommended actions | Skill, fires with product Summarize (or **Get recommendations** in the sidebar) | **RUN, works** | Remediation options, unlicensed reasons, health check findings, lifecycle report, expiring entitlements, candidates, inactive subscriptions |
+| Evaluate software removal candidate | Agentic workflow, Otto panel | **RUN, works** after a usage refresh (section 3.1) | Ready low-usage candidates, usage newer than 30 days (installs) or activity newer than 7 days (subscriptions), candidates at most 20% of installs or subscriptions |
+| Create software reclamation rule | Agentic workflow, Otto panel | **RUN, works** | A product with spend and usage but no rule (platform suggestion) |
+| Help manage software requests | Agentic workflow, Otto panel | **RUN, works** (device allocation path) | Approved RITM, quantity 1, assigned to the runner (`procurement_user`), catalog item model = a software model with free user or device rights |
+| Contract entitlement data extraction | Skill (scope `sn_ml_contract`), button **Import contract document** on a software contract | **RUN, works**, entitlement created | Contract with model Software License; a PDF, JPG or PNG |
+| Software normalization (+ Product match reviewer) | Skills on entitlement import errors | **Skill RUN, works; automatic trigger does not fire on this instance** (section 3.7) | Excel import rows whose publisher or product text does not match the content library |
+| SaaS user resolution | Skill, automatic | **NOT RUN** (section 3.8) | 10% or more of a SaaS profile type's active subscriptions with no user, after that profile's Download subscriptions job |
+| Error log summarization, Error resolution recommendation | Skills, **Troubleshoot** on a failed direct integration profile | **NOT RUN** (section 3.9) | A failed direct integration run with HTTP and flow logs |
 
-Where the switch is: docs (configure-now-assist-sam) say that from Zurich Patch 4 SAM skills are active by default and that a deactivated skill is reactivated in All > AI Admin Hub > Skills > Technology > SAM > Activate skill (General details, Display toggle, role, Review and activate). The Display toggle maps to `sn_nowassist_skill_config_status.in_product_active`; roles to `in_product_roles` (`sam_user` etc.). Active in the status table on rlwap4 is therefore the effective state. The skill needs an LLM provider (Now LLM, Azure OpenAI, Google Gemini or Anthropic Claude on AWS) allowed in AI Control Tower and chosen in AI Admin Hub; which provider rlwap4 has selected was not read (`UNVERIFIED`).
+Gen AI usage is logged per call in `sys_gen_ai_usage_log`. Summaries are not stored: a reload clears them (verified).
 
-### 1.2 Agentic workflows (3 use cases, 4 agents in `sn_now_assist_sam` + 1 shared)
+## 2. Prerequisites (verified 2026-11-30)
 
-All three use cases: scope `sn_now_assist_sam`, `execution_mode` copilot, strategy ReActive Planner, `sys_policy` read (protected: copy to customise), each has a **use case config override with `active=true`** (created 2025-10-09, admin). Doc quirk: "Help manage software request" in docs; the record is named **Help manage software requests**.
+| Item | State on rlwap4 |
+|---|---|
+| Otto panel deployment "ServiceNow Otto panel - Platform (default)" active | Active (see `HAM_AI_agents.md`, "Enabling the panel") |
+| 8 skills in `sn_now_assist_sam`, switch rows in `sn_nowassist_skill_config_status` | All 8 `active=true`, `in_product_active=true`. Role gates: Publisher/Product summarization and Recommended actions `sam_user`; SaaS user resolution `sam_integrator`; the rest none |
+| Contract entitlement data extraction | Present, in scope **`sn_ml_contract`** ("ServiceNow Otto for Contract Analysis" 1.0.15), not in `sn_now_assist_sam`; status active. UI action **Import contract document** on `ast_contract`. (The 2026-10-28 version of this doc said it was missing: it was looked for in the wrong scope.) |
+| 3 SAM use cases (agentic workflows) | Present and usable from the panel; the trigger "Help manage software requests trigger" is inactive and was not needed |
+| `com.snc.procurement` | Active |
+| AI Search (`glide.ais.enabled`) | true |
+| `sn_ai_sam_advanced`, `sn_ai_sam_prime` | Both active. Both are empty tier marker apps (no metadata of their own); code checks them with `GlidePluginManager.isActive`. Having Prime changes behaviour (section 3.7) |
+| People | Beth Anglin: `sam_admin`, `sam_user`, `now_assist_panel_user`, `procurement_user`, `itil`. Admin works for skills and the reclamation workflows; the software request workflow must run as the RITM's assignee with `procurement_user` |
 
-| Use case | Team (agents) | Starts from | Trigger | Roles |
-|---|---|---|---|---|
-| Help manage software requests (`4a132c7b9f331210bcfb60bbca0a1c50`) | Software entitlement allocation AI agent; Microsoft license assignment AI agent; Purchase order creation AI agent (the shared `sn_itam_aia` agent, run with `software_model=true`) | Otto panel on an approved software RITM, or trigger | "Help manage software requests trigger" on `sc_req_item`, **inactive**, runs as `assigned_to`, strategy `once`, objective "Help me resolve ${number}" | Fulfiller needs `procurement_user` (the tool enforces it) plus `now_assist_panel_user`; `itil` too if Otto for ITSM is installed |
-| Create software reclamation rule Agentic workflow (`30b91ea4ed4da210f8777554554d240f`) | Software reclamation rule creation AI agent | Otto panel, started from Activity center "Reclamation rules > suggestions", a product's Removal candidates tab "Create reclamation rule", or Administration > Reclamation Rules > Create reclamation rule | None | `sam_admin` |
-| Evaluate software removal candidate Agentic workflow (`d74fe79aff4da210ecaeffffffffffd8`) | Software removal candidate evaluation AI agent | Otto panel, started from License usage > Removal candidates (or Publisher details > Removal candidates, or a product's software model results) > **Evaluate removal candidates** | None | `sam_user`/`sam_admin` (UNVERIFIED which; doc says Otto panel access) |
+## 3. Stage ladders, one per feature
 
-The docs say to activate the workflow, all its agents and (to run automatically) the trigger, and that the Create-rule agent is "on by default". On rlwap4 the use cases and agents exist; no `active`/state field is exposed by `sn_aia_usecase` or `sn_aia_agent` over the Table API (`sn_aia_version` returned 403), so "activated" is `UNVERIFIED` apart from the override rows. Seven use cases in total are visible on rlwap4 (HAM, EAM, SAM); `HAM_AI_agents.md` lists them.
+### 3.1 Evaluate software removal candidate (RUN)
 
-**No run has ever happened for any SAM use case:** `sn_aia_execution_plan` filtered to the three SAM use cases returns 0 (16 plans exist overall, all HAM).
+Agent: Software removal candidate evaluation AI agent. Tools: Get products for removal candidate, Find removal candidates analysis, Find activity job status of the product, Reclaim removal candidates. Code: `sn_now_assist_sam.SAMAutoReclaimAgentUtil`.
 
-#### Agents and tools (`sn_aia_agent_tool_m2m`, all active)
+**Start:** Software asset overview > Activity center > AI activity log > Removal candidates > the **"N suggestions"** chip. The panel opens with the objective "Show me the removal candidate suggestions" (also reachable from Publisher details > Removal candidates > Evaluate removal candidates).
 
-| Agent | Tools (type) | What each does (from the tool script or description) |
+| Step | What happens | Rule in the code |
 |---|---|---|
-| Software entitlement allocation | License allocation (script); Get devices for a user topic (topic) | Validates the RITM then allocates rights. See "Data it needs" below. Returns `isAssignmentRequest` for Microsoft 365 items so the use case hands to the Microsoft agent; asks the user to pick a device when several |
-| Microsoft license assignment | Microsoft License Assignment (script); AssignLicenseToUser (script); ReviewExistingEntraIDGroups (script) | Checks M365 admin center licence availability, group licences first (asks which Entra ID group when several), then individual, else reserves an existing entitlement through a reservation order and a catalog task, else a catalog task to create the entitlement |
-| Purchase order creation (shared, scope `sn_itam_aia`) | See `HAM_AI_agents.md`; with `software_model` set it also asks for a metric group and license metric | Creates a PO line for the software model; asks sequentially for stockroom, vendor, metric group, license metric when more than one |
-| Software reclamation rule creation | Get products for reclamation rule (topic); Get reclamation rule suggestions (script, `SAMReclamationRuleSuggestionAgentUtil.getReclamationRuleSuggestionsForProduct`: has_process, utilization_percent, spend_value, spend_percentile); Create reclamation rule (script); Update existing reclamation rules with VIP condition (script) | Lists products that need a rule, fetches the suggestion, shows the proposed rule name and assignment group, creates the rule on the user's confirmation only if none exists. Ends without action when there is no product, no suggestion, a rule already exists, or the user declines |
-| Software removal candidate evaluation | Get products for removal candidate (topic); Find removal candidates analysis (script, `SAMAutoReclaimAgentUtil.getReclaimEntityAnalysisData`); Find activity job status of the product (script); Reclaim removal candidates (script) | Checks the product's job status and usage within a period, counts eligible candidates (notification enabled, excluding VIP users), reports findings, reclaims on confirmation. Candidates in state **Ready** can be reclaimed; the candidate's Activity tab gets work notes |
+| 1 | Panel lists products, highest potential savings first | Products = rows of `samp_reclaim_entity_analysis` (job "SAM - Collect Reclamation Entity Data", daily 22:30, class `SamReclamationEntityDataUtil`); a product has a row only while it has a Ready low-usage candidate. Needs `sam_user` |
+| 2 | User picks a product; agent analyses | Installed software: `last_usage_pulled_on` (newest `samp_sw_usage.last_used_time` for the product) must be after 30 days ago, else **"I'm unable to continue - no usage data was found for <product>"**. Subscriptions: `last_subscription_activity_on` after 7 days ago, else **"...haven't found any recent activity for your <product> subscriptions"** |
+| 3 | Agent checks the share of candidates | candidates / installs (or subscriptions) must be **20% or less**, else **"The number of removal candidates for <product> represents 35% of its total installations, which is unusually high. Therefore, I am unable to proceed."** |
+| 4 | Agent counts eligible candidates and asks | Eligible: state 11 Ready, justification `low_usage`, user set and not VIP, rule set and `include_no_activity` false, assignment group set, `notify_user` true, `days_before_reclamation` > 0. Prompt: "I've identified N removal candidate for <product> - with user notifications enabled, and non VIP users. Would you like to reclaim them now?" Yes/No |
+| 5 | Yes: "Reclamation workflow has been initiated for N removal candidate for <product>." | Async job sets the eligible candidates to state **12 Awaiting User**, `source` = `automatic_reclamation_ai_agent`, comment "State has been updated to Awaiting User by the Software removal candidate evaluation AI agent". The candidate's **Software Reclamation Flow** starts as with the Reclaim button: comments "Starting reclamation", "Starting user group approval wait timer", "Adding user approval manually", and an approval is requested from the candidate's user. From here follow `SAM_stage_ladders.md` (reclamation ladder) |
 
-## 2. Data it needs for a non-empty answer
+Results 2026-11-30: Photoshop refused (usage 34 days old); Visio passed after script 140 (1 of 5 installs = 20%) and moved its one Ready candidate to Awaiting User; Acrobat refused at 35% (14 of 40).
 
-Derived from the tool scripts (Help manage software requests, Create reclamation rule, Evaluate removal candidate) and the skill-input doc. Current state is from rlwap4 (2026-10-28 counts and workspace screens).
+**Trap: usage ages out.** Demo usage was fed once (script 38, 2026-10-28), so after 30 days every installed product fails step 2. Run `scripts/140-sam-now-assist-usage-refresh.server.js` shortly before a demo: it reports the in-use devices (no open candidate) as used 3 days ago through `SAMPSoftwareUsageDataSourceIntegration` and reruns the entity data job. Stale devices keep their candidates.
 
-### 2.1 Help manage software requests (allocation path)
+**Trap: the 20% rule.** A product where many installs are candidates (Acrobat, Photoshop on rlwap4) is refused. Pick or build a product with at most 1 candidate per 5 installs.
 
-The "License allocation" tool, step by step:
-1. `com.snc.procurement` must be active (`UNVERIFIED` on rlwap4; an `sc_req_item` list and 13 requests exist).
-2. RITM found by number; **`assigned_to` equals the running user** ("not yet assigned to you" otherwise); user holds `procurement_user`; `request.approval` = approved; **`cat_item.model` class is `cmdb_software_product_model`** (the catalog item must point to a software model); not already `sourced`; **quantity 1 only** (more returns an error).
-3. Availability: sums `allocations_available` on `alm_license` for that model, `install_status` 1 (In use), `product_type` not maintenance/software_assurance/add_on/from_sa, and **`license_metric.entitlement_type` user or workstation**. User-based rights allocate to the requester; device-based rights need a device.
-4. Device path: if only device rights exist it takes the device from the catalog variable `device_name`, or the requester's single `cmdb_ci_computer` with `assigned_to` = requester, `install_status` 1 and `operational_status` 1; several devices makes it ask; none ends with "no devices associated".
-5. If nothing is available: "Insufficient licenses available", use case moves to the purchase order flow (needs a stockroom, a vendor, a metric group; same `procurement_user` and service-location rules as HAM sourcing).
-6. M365 items: needs the SaaS License Management app, an active Microsoft 365 integration (credentials; avoided in this repo) and the item flagged as an assignment request.
+**Trap: subscriptions need activity in the last 7 days**, not 30. The Okta demo products (Slack, Asana, DocuSign, Smartsheet) carry activity dates from 2026-10/11 and are refused. `Find activity job status` reads the last run of "SAM - Refresh <profile> Activity" in `sam_saas_job_log`.
 
-State on rlwap4: the SAM licenses built by scripts 32 and 45 use metric "Per Device", whose `entitlement_type` was not read (`UNVERIFIED` that it is `workstation`). There is no software catalog item or software RITM seeded yet (not checked in detail). The trigger is inactive; the HAM experience (trigger fired but produced no plan; panel needs the exact workflow description) suggests starting from the Otto panel or AI Agent Studio test (`HAM_AI_agents.md`).
+**Panel quirk:** after each choice the panel briefly shows "Error - Failed to send message. Click here to try again." The message is delivered and the agent carries on; do not click retry.
 
-Result written by the platform: licence allocations (`alm_entitlement_user` or `_asset` rows via `AllocateLicenseAgentUtil.autoAllocateRights`), update of the request and its task; counted on the home page "AI activity log" tile (link "Licenses allocated" opens procurement request items).
+### 3.2 Create software reclamation rule (RUN)
 
-### 2.2 Create software reclamation rule
+Agent: Software reclamation rule creation AI agent. Tools: Get products for reclamation rule, Get reclamation rule suggestions (`SAMReclamationRuleSuggestionAgentUtil`), Create reclamation rule, Update existing reclamation rules with VIP condition. Role `sam_admin`.
 
-Needs a product that has usage and spend data but no reclamation rule: `samp_sw_usage`, `samp_license_metric_result` / `samp_product_result` (spend, utilisation), and **no `samp_sw_reclamation_rule` covering the product**. Suggestions come from the platform (Activity center tile "Reclamation rules: N suggestions"; the suggestion job "SAM - Generate Reclamation Rule Suggestions" is daily). Runs as `sam_admin`. Beth Anglin holds `sam_admin` (and `now_assist_panel_user`).
-
-State on rlwap4: `samp_sw_usage` 86, `samp_license_metric_result` 69, `samp_product_result` 59, `samp_sw_reclamation_rule` 1 (covers Acrobat, Photoshop, Visio, Project). The workspace home reads **"Reclamation rules: 0 rules created, 2 suggestions"** (it read 3 suggestions earlier in the same session, so the number moves as the suggestion job and rules change). So the workflow has candidates to offer (Office is the likely product with no rule; `UNVERIFIED`). To get the "no product available" ending instead, cover every suggested product with a rule.
-
-### 2.3 Evaluate software removal candidate
-
-Needs removal candidates (`samp_sw_reclamation_candidate`) for a product with a rule, usage data in the period, notification enabled, and users who are not VIPs; candidates must be **Ready** (state 11) to be reclaimed; the agent also checks the product's activity-job status. State on rlwap4: 21 candidates, of which RCC0000003-8 and platform-created ones are Ready (workspace alert "6 removal candidates identified", tile "Removal candidates: 0 removals initiated, 4 suggestions"). RCC0000001 (Closed Canceled) and RCC0000002 (Awaiting Revocation) are past Ready. Reclaiming through the agent should drive the same state ladder as `SAM_stage_ladders.md` (UNVERIFIED that the agent's "Reclaim removal candidates" tool takes the same route as the Reclaim button).
-
-### 2.4 Summaries and recommended actions
-
-Need a reconciliation result with product results for the publisher (Publisher details lists Product Results, Software Model Results, Removal candidates, Entitlements, Remediation options, Product install analysis). On rlwap4: reconciliation RR0001015 completed 2026-10-28 09:35; Microsoft shows 50% compliant (Office, Windows Server not compliant; Project, Visio compliant), Adobe Systems 50% (1/2); remediation options 142; install unlicensed reasons 97; `samp_install_consumption_nodes` 287; lifecycle reports 5; health check data present (`scan_finding` 77,176; "92 issues found", health check passed 93.94%). So publisher and product summaries and recommended actions have inputs. Gaps that make parts of a summary empty: no subscriptions (`samp_sw_subscription` 0, `samp_purchased_subscription_details` 0), no Microsoft optimization report rows (`samp_ms_optimization_report` 0), no Red Hat optimization (0), no SAP data (0), no normalization suggestions (`samp_normalization_suggestion` 0). Product summaries mention health check only for Windows Server, SQL Server, Oracle; Windows Server exists on rlwap4 (script 41-44), SQL Server and Oracle do not.
-
-### 2.5 Other skills
-
-| Skill | Needs | State |
+| Step | User action | Result |
 |---|---|---|
-| SaaS user resolution | Subscription data from a SaaS integration (credentials), role `sam_integrator` | Not reachable: `samp_sw_subscription` 0, `samp_sw_subscription_profile` 0, `samp_user_resolution_rule` 0. Home tile shows "SaaS user resolution: Review needed" text, unrelated to any rule (UNVERIFIED) |
-| Error log and error resolution | A failed direct integration profile and its HTTP log | No profiles |
-| Software normalization / Product match reviewer | A failed entitlement import row with unmatched publisher or product text, from the Excel import path | `samp_entitlement_import` 0, `samp_bulk_import` 0; needs AI Search activated |
-| Contract extraction | A software contract and a document upload | `ast_contract` 119 rows; skill not found (above) |
+| 1 | Activity center > Reclamation rules > **"N suggestions"** chip (objective "Show me the reclamation rule suggestions") | Products that need a rule, highest spend first (from `samp_reclaim_rule_suggestion`) |
+| 2 | Pick a product | Analysis text (utilisation and spend, e.g. "is getting a lot of use, with utilization at 100%, but the total spend is relatively low at $3,645.00") and a proposed rule: name = product, assignment group Software, notify users Yes, create candidates Yes, based on Last Used Date, last used before One Month Ago, install condition `assigned_to.vip=false` ("based on your identified VIP users"). Buttons: Yes, the details look good / I'd like to make changes / No, end the conversation |
+| 3 (optional) | **I'd like to make changes**, then type the change in plain words ("Change Create reclamation candidates to No and Last used before to Three Months Ago") | The proposal is redrawn with the changes |
+| 4 | **Yes, the details look good** | Rule created (`samp_sw_reclamation_rule`, `source` = `reclamation_rule_creation_ai_agent`, work note "Reclamation rule has been created automatically by the Software reclamation rule creation AI agent for product <product>"), link in the panel |
+| 5 | Panel offers: "There are N other reclamation rules that don't have the VIP exclusion condition. Would you like to update them as well?" Answer yes | Each other rule gets `install_condition` `assigned_to.vip=false` and a work note "...updated automatically ... for excluding VIP users from the reclamation process" |
 
-## 3. Plugins, roles, switches and prerequisites
+Trap: with "create candidates" Yes, the next identify job makes candidates for every install of the product older than the threshold. On rlwap4 that would have hit the Windows Server demo servers, so the run set it to No.
 
-| Item | Needed by | rlwap4 |
+### 3.3 Help manage software requests (RUN, device path)
+
+Agents: Software entitlement allocation AI agent (tool License allocation, class `AllocateLicenseAgentUtil`), Microsoft license assignment AI agent, Purchase order creation AI agent (shared with HAM).
+
+| Rung | User action | Result |
 |---|---|---|
-| `sn_now_assist_sam` (Otto for SAM) with dependencies `com.snc.samp`, `sn_sam_workspace`, Now Assist for Platform (`sn_genai_platform`), `sn_aia`, `sn_itam_aia` | everything | Present: 10.4.0, 11.0.18, `sn_aia` 8.3.4, `sn_itam_aia` 4.7.0, `now_assist_core` 29.5.11. `sn_genai_platform` scope not found by name (UNVERIFIED; core is `now_assist_core`) |
-| `sn_ai_sam_advanced` 2.4.3 and `sn_ai_sam_prime` 2.4.2 ("Software Asset Management AI Advanced / Prime") | Appear to be the AI tier packs (docs: Foundation / Advanced / Prime). Contents not read | Present |
-| `com.snc.procurement` | Help manage software requests | UNVERIFIED |
-| SaaS License Management `sn_sam_saas_int` 17.6.0 + M365 integration | Microsoft agent, SaaS skills | App present, no integration configured |
-| Otto panel deployment "ServiceNow Otto panel - Platform (default)" | Starting any agentic workflow | `active=true` (since 2026-10-27, see `HAM_AI_agents.md`). Other active deployments: Developer panel, AIA Assistant, UI Builder, AI Agent Background, AI Agent A2A. Voice and Virtual Agent deployments inactive |
-| AI Search activated (All > AI Search > AI Search Status > Request AI Search; up to 24 h) | Agents that search records, Product match reviewer, AI-guided configuration | UNVERIFIED |
-| LLM provider allowed (AI Control Tower) and chosen (AI Admin Hub) | all skills and agents | Runs worked for HAM on 2026-10-27, so a provider is active |
-| Roles | `sam_user` (summaries, recommended actions, contract extraction); `sam_integrator` (SaaS skills); `sam_admin` (reclamation-rule workflow, content service setup); `procurement_user` (request workflow); `now_assist_panel_user` (open the panel; contained in `sam_user`). Docs: `sam_user` contains `sn_nowassist_admin.user` for read-only AI Admin Hub | Beth Anglin: `sam_admin`, `sam_user` (inherited), `now_assist_panel_user`, plus HAM roles incl. `procurement_user`. `SAM PA Jobs Scheduler`: `sam_admin`. `admin` has no SAM role (see `rlwap4_roles.md`) |
-| Property `com.snc.samp.manage.published.products` | Summarize button on "all products" results | `false` |
-| Domain separation | Supported; no work needed | n/a |
+| 0 | A software catalog item whose `model` is a software model with free rights (script 141 makes "Microsoft Visio" on the demo Visio model, copying the stock software item's catalog, category and flow "Software Procurement Flow") | Item orderable on the Service Portal |
+| 1 | Requester orders 1 on the portal (impersonate the requester), Order Now > Checkout | REQ approved automatically (rule "Catalog Request Default Approval", total $1,000 or less, no approval record); RITM stage Fulfillment; flows "Software Procurement Flow" and "Source Request" WAITING; comment "Software procurement flow -> Waiting for item to be sourced." |
+| 2 | Assign the RITM to the fulfiller (Requested Items list, Assigned to cell; the field is on no form view) | `assigned_to` = Beth Anglin |
+| 3 | As the fulfiller, open the RITM, open the Otto panel and send the workflow description with the number: "Analyze the software request for the given request item number RITM…. Fulfill the request by either allocating the available entitlements, if sufficient rights exist, or generating a purchase order with the necessary line items for the requested software model" | Panel: Using "Help manage software requests"; agent states the quantity and "6 device allocation type are available"; asks "Please select one of the devices associated with your request item" listing the requester's In use, Operational computers |
+| 4 | Pick the device | "The requested quantity of 1 license has been fully allocated. Allocation details include 1 allocation for the device. The task has been updated successfully." Records: `alm_entitlement_asset` (device allocation on the Per Device licence), RITM `sourced` true, work note "Software assigned: Microsoft Visio - Per Device" by the fulfiller, flow moves on ("Source item task completed", "Starting configure item task", a configure `sc_task` opens), RITM stage configuration |
 
-## 4. AI-guided configuration (admin, not demo data)
+Rules from the code: the runner needs `procurement_user`; user rights are used first, device rights next; device must belong to the requester, `install_status` 1, `operational_status` 1; quantity above 1 is refused; if no rights remain the use case moves to the purchase order agent (not run here; the PO agent is the HAM one, see `HAM_AI_agents.md`). Microsoft 365 items go to the Microsoft license assignment agent, which needs a real M365 integration (not run).
 
-Docs configure-sam-using-ai, configure-sam-team-using-ai, configure-content-service-otto: in the Configuration Console (Admin > Admin Home > Manage your products > Software Asset Management > Configure) the **Configure with AI** button opens the Otto panel with a guided flow for three items marked "Otto automation available": Content service setup (opt in, choose shared data types; roles `sam_admin` + `sn_ia_config.ia_user`), Groups, Users (assign users to groups/roles, create groups, org chart, import users by file or LDAP; role `admin`). Needs the Otto panel on, AI Search active, `sn_now_assist_sam`. `UNVERIFIED` on rlwap4 (not opened; the Content Service data on rlwap4 is already downloaded by scheduled jobs, so the opt-in has effectively happened). `sn_ia_now_assist` ("ServiceNow Otto for Setup Core" 4.0.10) is installed and is likely the backing scope.
+### 3.4 Publisher and product summaries, recommended actions (RUN)
 
-Other mentions: Now Mobile app for SAM (assigned hardware and software, not AI; doc now-moile-app-for-sam); Virtual Agent for software requests (separate from these agents); the workspace Activity center shows an "AI activity log" card summarising agent outcomes (see tour doc).
-
-## 5. Where the AI surfaces appear in the workspace
-
-| Place | AI element | Kind |
+| Step | Action | Result |
 |---|---|---|
-| Software asset overview > Activity center | AI activity log: Reclamation rules (rules created / suggestions), Removal candidates (removals initiated / suggestions), SaaS user resolution, Software request ("Moved to AI specialist"), Contract analysis (entitlements created), Entitlement creation ("Moved to AI specialist") | Counters from the agents and skills |
-| License usage > publisher > Publisher details | **Summarize** (publisher), **Summarize** per product, Recommended actions sidebar | Skills |
-| License usage > Removal candidates, Publisher details > Removal candidates | **Evaluate removal candidates** / **Create reclamation rule** | Workflows (open the Otto panel) |
-| License operations > Administration > Reclamation Rules | **Create reclamation rule** | Workflow |
-| License operations > Contracts > Software contracts | **Import contract document** | Skill (not found on rlwap4) |
-| License operations > User subscription > Direct integration profiles | **Troubleshoot** | Error skills |
-| License operations > SaaS license management > User resolution rules | Rules with Source = AI | SaaS user resolution skill |
-| Header sparkle icon | Otto panel (shows earlier conversations; on 2026-10-28 it listed a hardware repair chat) | Entry for workflows |
+| 1 | License usage > publisher card (or `/now/softwareasset/publisheroverviewresults/<latest samp_publisher_result>`) > **Summarize** | "Publisher compliance summary": Software deployment (installs, top products, normalization rate, EOL counts), License compliance (total spend, top spend products, true-up, compliance %, unlicensed subscriptions, remediation options), Optimization (over-licensed, potential savings, true-up offset), Issues (health check, installs requiring action). Took about 40 seconds |
+| 2 | Pick a product in the left tree > **Summarize** | "Product compliance summary" with the same sections for that product; for a subscription product it counts subscriptions, assigned rights, unlicensed and inactive subscriptions and optimizations |
+| 3 | Same click | The **Recommended actions** sidebar fills on its own: cards by area (Configuration: health check issues, installs requiring action; Maintenance: end of life, expiring entitlements, remediation options such as Purchase Rights / Remove Allocations; Optimization: removal candidates, inactive subscriptions), each with a "Go to …" link |
 
-## 6. What to know before building demo data
+Accuracy notes seen: the Windows Server product summary said "2 out of 2 software models are compliant" while the product reads Not compliant (product result vs model results; see `SAM_Windows_Server_Licensing.md`). The Copilot summary said 110 optimizations while Recommended actions said 111 active removal candidates.
 
-1. **Nothing here needs its own data**; the agents act on records the normal flow creates (see "Real flow only" in CLAUDE.md). The demo needs the underlying SAM state: installs, models, entitlements, usage, reclamation rule and candidates, a reconciliation result. Most of that already exists (manifest `manifests/software-asset-management.md`).
-2. **A software request seed is the missing piece for the request workflow:** a software catalog item whose `model` is a `cmdb_software_product_model`, a requester with one In use / Operational computer assigned, an approved request of quantity 1, assigned to a user holding `procurement_user` (Beth), and unused rights on a licence for the same model with a user or workstation metric. Start it from the Otto panel (workflow description phrase) or AI Agent Studio > Testing, as HAM did; the trigger is off and did not produce plans for HAM.
-3. **Quantity 1 only** for the allocation tool; change in the request breaks the demo.
-4. **Reclamation workflows work today** on the existing rule, usage and candidates; keep a product with no rule to show "Create reclamation rule", keep Ready candidates to show "Evaluate". Counters on the home page change as these run.
-5. **Skills are on but unproven here.** The first Summarize click on rlwap4 will be the first SAM generative AI call; it records usage (`sys_one_extend_usage` already has 20 rows overall from HAM runs) but stores no summary. Recommended-actions content depends on remediation options, unlicensed reasons, health check findings and lifecycle reports, which exist.
-6. **Cannot be shown without credentials or add-ons:** SaaS user resolution, error skills, M365 assignment, Spend Detection skills, Contract Management Pro extraction, ML normalization.
+### 3.5 Contract entitlement data extraction (RUN)
+
+| Step | Action | Result |
+|---|---|---|
+| 1 | Open a software contract (contract model Software License) in the workspace > **Import contract document** | Contract analysis record (`IMP…`), three steps: Upload files, Extract entitlements, Review entitlements |
+| 2 | **+ Add file** (the record's attachment input, not the Otto panel's), Upload, publisher optional > **Next** | "Processing complete. All your file(s) have been processed successfully." plus a notification |
+| 3 | **Next** | Document Intelligence screen: the document left, "Extracted data" right (Agreement type, an Entitlements table with per-column review markers). Fields missing from the document read "Missing in the document". **Submit** > Confirm and submit |
+| 4 | **Next** (Review entitlements) | One `samp_entitlement_import` row per extracted line (`data_source` AI, linked to the contract analysis), status Needs review, error "Invalid/missing required fields" when the product could not be matched (product text kept in `excel_row.product_description`) |
+| 5 | Open the row, set **Software model** (fills Publisher and Product) and **License type** > **Mark as reviewed**, then **Submit** on the analysis | "Successfully created software entitlement(s)." A new `alm_license` (rights, metric, cost from the document) covered by the contract; the PDF is attached to the contract |
+
+Fixture: `scripts/ui/fixtures/ITD Software Order - Adobe Photoshop.pdf` (fictional one-line order: Adobe Photoshop 2025, Per Device, 2 at $263). Extracted correctly: product description, Per Device, 2, $263, $526, agreement type. Not mapped: software model, publisher part number, licence type.
+
+### 3.6 Normalization of entitlement import errors
+
+The Excel route: Create entitlement > **Import multiple entitlements from an Excel file** > Next > **Download template** (sheet "Page 1": publisher part number, publisher, product, version, edition, …, agreement type, licence type, purchased rights, unit cost, metric group, licence metric, dates, contract number) > attach the filled file > **Import**. Result: Entitlement import (`samp_bulk_import`, `EIMP…`) "Imported with errors", Errors tab lists `samp_entitlement_import` rows.
+
+### 3.7 Software normalization: skill works, automatic trigger blocked by the Prime tier
+
+- The skill is started by the business rule **"Resolve Ent Import Errors"** (`samp_bulk_import`, before update, when status changes to imported_with_errors or partially_completed, `processed_by_ai` false, import type standard). Its condition is: Zurich without `sn_ai_sam_ops`, **or `sn_ai_sam_advanced` active and `sn_ai_sam_prime` not active**. rlwap4 has both Advanced and Prime, so the rule does not fire and the import ends with "Import errors with AI suggestion 0".
+- Probe (2026-11-30): calling the same method the rule calls, `SAMNormalizationSkillProcessor().resolveImportErrors(<import>, false)`, on a row with publisher "Adobe Sys. Inc" and product "Photo-shop CC" (fixture `scripts/ui/fixtures/ITD Entitlement Import - unnormalized names.xlsx`) produced `predicted_manufacturer` Adobe Systems, `predicted_product` Photoshop, `updated_by_ai` true, software model filled, the import's `import_errors_with_ai_suggestion` 1 and status completed_errors. The error form shows "AI has pre-populated recommendations for a few fields. Review the suggested values and proceed with entitlement import." with an AI badge, and an **Import** button. One gen AI call logged ("Software normalization"); Product match reviewer was not needed (it runs only when normalization finds no content match).
+- With Prime the processor's other branch auto-creates entitlements (`ai_automation_type` autonomous) and the home tile reads "Entitlement creation: Moved to AI specialist"; what starts that branch on a Prime instance was not found (`UNVERIFIED`). For a demo on a Prime instance, either show the contract extraction path (3.5) or run the probe call before the demo and present the suggestion.
+
+### 3.8 SaaS user resolution (NOT RUN)
+
+Code `SAMPGenerateUserResolutionRule.prepareRuleCreation` (called after a profile's Download subscriptions job): if the skill is active and at least **10%** of the profile type's active subscriptions have an empty user, it starts "SAM - Generate user resolution rule : <profile type>" (log table `samp_user_resolution_rule_log`), samples UPNs, asks the LLM which `sys_user` string or email fields match, and writes a rule with Source "Now Assist" (AI badge); an inactive one shows "Review needed" on the home tile. On rlwap4 the only direct profile is the mocked Microsoft 365 profile (draft, no download job; the mock feed resolves every user, 0 of 956 unresolved) and one Manual rule exists. Showing it needs subscriptions whose UPNs do not match users (a real tenant, or a mock feed with unmatched UPNs, which would break the Copilot/E7 demo's per-user data).
+
+### 3.9 Error log summarization and resolution (NOT RUN)
+
+Started by **Troubleshoot** on a direct integration profile whose run failed; reads `sys_outbound_http_log`, `sys_flow_context`, action type definitions and the profile, then a second skill adds resolution steps with web search. No separate UI action record exists (the button is part of the profile page). rlwap4 has no failed direct integration run; the mocked M365 profile was not touched to avoid breaking the Copilot/E7 build. To show it: a throwaway direct profile with placeholder credentials, run it, then Troubleshoot.
+
+## 4. AI activity log tile (home page)
+
+Counters: Reclamation rules (rules created / suggestions), Removal candidates (removals initiated / suggestions), SaaS user resolution, Software request, Contract analysis (entitlements created), Entitlement creation. The card shows "Last refreshed" (daily, 00:01 on rlwap4), so counts from a run appear the next day. Agent outcomes are logged through `sn_itam_aia.ITAMAIALogUtil`. `UNVERIFIED` which counters the 2026-11-30 runs move (read after the next refresh).
+
+## 5. What to know before building demo data
+
+1. **Real flow:** agents act on records the normal flow creates; nothing here needs its own data except a software catalog item (script 141) and fresh usage (script 140).
+2. **Run script 140 within 30 days of the demo** (and before 22:30 the same day, or call the entity data job as it does).
+3. **Keep a product with at most 20% candidates and one Ready candidate** for Evaluate; keep a product with spend and no rule for Create rule (Windows Server now has a rule, so the suggestion list on rlwap4 will be empty until another product qualifies).
+4. **Software request demo:** order quantity 1 as the requester, assign to Beth, start from the RITM's panel with the description phrase. A requester with two computers gets the device question (good for a demo); one computer is used automatically.
+5. **Contract extraction:** keep the PDF short and tabular; plan to set the software model and licence type in review.
+6. **Not showable on rlwap4 without more setup:** SaaS user resolution, error skills, Microsoft licence assignment, automatic import normalization (Prime tier).
 
 ## Open questions
 
-- Which skill/agent config rows does a user actually see in AI Admin Hub (all show active in the status table; the config rows show `active=false`)? Confirm in the UI.
-- Does a Contract entitlement extraction skill exist under another scope on rlwap4, and is "Import contract document" on the software contract form?
-- Is the `Per Device` license metric's `entitlement_type` `workstation` (needed by the allocation tool)?
-- Is `com.snc.procurement` active, and is AI Search activated?
-- Which LLM provider is selected for the SAM skills?
-- What do `sn_ai_sam_advanced` and `sn_ai_sam_prime` add (entitlement tiers, extra skills)?
-- Does the Otto panel router pick the SAM workflows from natural phrases (HAM needed the workflow description verbatim)?
+- What starts the Prime-tier import branch (autonomous entitlement creation) on an instance with `sn_ai_sam_prime`?
+- Which AI activity log counters move after the 2026-11-30 runs (read after the nightly refresh)?
+- Does the Evaluate agent accept a subscription product once its activity is under 7 days old (no SaaS activity job run since 2026-11-06)?
+- Purchase order branch of Help manage software requests when no rights remain (not run; same agent as HAM).
