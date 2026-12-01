@@ -1,4 +1,4 @@
-Instance release: Australia patch 5b | Plugin versions: sn_samp 1.0.0, sn_itam_samp 4.1.x, sn_sam_saas_int 17.6.0, sn_sam_workspace 11.0.x | Verified: 2026-11-30 (recipe run 2 Consolidate candidates build `sam-m365-2026.11.30.5`; probes P1-P3 build `sam-m365-2026.11.30.1`; mocked feed P4-P6 build `sam-m365-2026.11.30.2`; all passed on the target instance)
+Instance release: Australia patch 5b | Plugin versions: sn_samp 1.0.0, sn_itam_samp 4.1.x, sn_sam_saas_int 17.6.0, sn_sam_workspace 11.0.x | Verified: 2026-11-30 (recipe run 4 PASS 10/10, run 20261201004154-bf57a0b5; recipe run 2 Consolidate candidates build `sam-m365-2026.11.30.5`; probes P1-P3 build `sam-m365-2026.11.30.1`; mocked feed P4-P6 build `sam-m365-2026.11.30.2`; all passed on the target instance)
 
 # SAM use case: Microsoft 365 Copilot seat sprawl and the E7 decision at the EA anniversary
 
@@ -189,6 +189,12 @@ On a clean instance (no earlier run) this trap does not arise.
 **Trap: Close Skipped means "never recommend this again" for the same justification.** Read in `sn_sam_saas_int.SampO365Admin` (`subsInAnyRCHeader`, `subsInM2MReclaimForAnyRc`, `validatesimilarRCIfContainsSubscription`). The job skips a subscription when it sits in (a) any **active** candidate, of any justification, or (b) a candidate in **state 16 Closed Skipped** of the **same** justification, permanently. Other closed states (15 Closed Complete, 17 Closed Canceled) do not block. So closing the 25 Overlapping candidates unblocked the Consolidate candidates (different justification). Closing the 5 Consolidate candidates RCC0000956, 959, 963, 989 and 1001 with Close Skipped (2026-11-30, before recipe run 3) blocked Consolidate for those 15 subscriptions for good. Run 3 (`20261201002555-ce7d0421`, 0.2.1) then made no candidate at all and failed its `consolidate` check (9/10). The feed keeps the same subscription records per user and SKU, so re-feeding does not clear it. To show Consolidate again, use other users (subscriptions that never had a Closed Skipped Consolidate candidate) or a fresh instance. Never use Close Skipped to "reset" a candidate you want back.
 
 Seen in the workspace: RCC0000956, Consolidate Subscriptions, "Subscriptions to reclaim (3)", "Subscriptions to assign (1)", banner "Assignment group has no members" (capture `m365-consolidate-RCC0000956.png`). Every candidate stays Attention Required until Software Managers has members.
+
+## Recipe run 4 (2026-11-30, `sam-m365-copilot-e7` 0.2.2, run 20261201004154-bf57a0b5, reconciliation RR0001140): PASS 10/10
+
+Settings: `e5_copilot_agent_users` 10, `e5_copilot_users` 410 (total still 500). The feed fills its groups in order, so the 5 users after the run-2 group (Bette Barcelona, Georgette Bandyk, Jessie Barkle, Reyna Bangle, Socorro Balandran) gained an Agent 365 subscription; the run-2 group stays blocked by its Closed Skipped Consolidate candidates. Script 136 allocated the 15 new rights. Result: **5 Consolidate Subscriptions candidates** (RCC0001437, 1517, 1542, 1642, 1667; assign E7, saving 24.75 each) and 2 Low Usage. Position: E5 800 / 470; Copilot 400 / 432 (32 unlicensed, true-up 11,551.56); E7 50 / 33; Agent 365 80 / 13. 940 active subscriptions; nothing inferred as E7.
+
+**Trap: the allocation can save minutes after the form returns.** On a busy instance, 3 attempts of the allocate step each failed one allocation that then appeared 1-5 minutes later (Jessie Barkle's Copilot 70 s after the last attempt). Script 136 now reads each allocation back for up to 4 minutes (build `sam-m365-2026.12.01.1`); the run was resumed and completed.
 
 ## Draft narrative for the ITAM Demo Builder planner
 
