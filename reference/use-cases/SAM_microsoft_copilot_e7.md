@@ -1,4 +1,4 @@
-Instance release: Australia patch 5b | Plugin versions: sn_samp 1.0.0, sn_itam_samp 4.1.x, sn_sam_saas_int 17.6.0, sn_sam_workspace 11.0.x | Verified: 2026-11-30 (probes P1-P3 build `sam-m365-2026.11.30.1`; mocked feed P4-P6 build `sam-m365-2026.11.30.2`; all passed on the target instance)
+Instance release: Australia patch 5b | Plugin versions: sn_samp 1.0.0, sn_itam_samp 4.1.x, sn_sam_saas_int 17.6.0, sn_sam_workspace 11.0.x | Verified: 2026-11-30 (recipe run 2 Consolidate candidates build `sam-m365-2026.11.30.5`; probes P1-P3 build `sam-m365-2026.11.30.1`; mocked feed P4-P6 build `sam-m365-2026.11.30.2`; all passed on the target instance)
 
 # SAM use case: Microsoft 365 Copilot seat sprawl and the E7 decision at the EA anniversary
 
@@ -169,6 +169,23 @@ New candidates: 110 Low Usage (Copilot), 35 Overlapping, **0 Consolidate**.
 
 Consequences for the story: the Copilot true-up shrinks (7 instead of 30) and an E7 shortfall appears (13), because the platform already counts those users as E7. To show Consolidate-to-E7 candidates, allocate the E5, Copilot and Agent 365 entitlements to those users first (as P3 did), or tell the story from the inferred-E7 view.
 
+## Recipe run 2 (2026-11-30, `sam-m365-copilot-e7` 0.2.x, build `sam-m365-2026.11.30.5`, reconciliation RR0001138)
+
+0.2 adds script 136, which allocates E5, Copilot and Agent 365 to every user that the mocked tenant gives all three (5 by default), before reconciliation. The run itself was stopped by the builder: the `no_inferred_e7` check ran after every step and fired on stale inference flags from the previous reconciliation (fixed in 0.2.1: end-of-run check). The candidate job was then run by hand (Execute Now).
+
+| Position (User Subscription) | Owned | Consumed | Unlicensed |
+|---|---|---|---|
+| E5 | 800 | 470 | 0 |
+| Copilot | 400 | 432 | 32 (true-up 11,551.56) |
+| E7 | 50 | 33 | 0 |
+| Agent 365 | 80 | 8 | 0 |
+
+No subscription is inferred as E7 any more. (E7 and Agent 365 include 3 probe allocations each from script 132.)
+
+**Trap: an open candidate blocks a new one.** The first Execute Now made **0** Consolidate candidates: each of the 5 users still had an open Overlapping "reclaim E5" candidate from run 1, and the job skips a subscription that is in any open candidate. The 25 run-1 "reclaim E5" Overlapping candidates were closed with **Close Skipped** on the candidate form (`#recc_close_skipped`, `scripts/ui/ham-flow-ui.mjs act`; state 16, inactive; the driver printed an error after each click, but every candidate closed). The next Execute Now made **5 Consolidate Subscriptions candidates** (RCC0000956, 959, 963, 989, 1001: Latisha Bahls, Leif Bachta, Lucius Bagnoli, Melvin Auteri, Neil Backus), each reclaiming E5 676 + Copilot 360 + Agent 365 180 and assigning E7 at 1,191.25 (saving 24.75), plus 7 Low Usage candidates for the users whose Overlapping candidates were closed. While the job runs it creates and then deletes candidates (syslog "invalid record reference ... could have been deleted"; numbers jump), so wait until the count stops changing before you read it.
+
+On a clean instance (no earlier run) this trap does not arise. When you re-run the story on an instance that already has candidates, close the stale ones first (Close Skipped) and then run the candidate job. Seen in the workspace: RCC0000956, Consolidate Subscriptions, "Subscriptions to reclaim (3)", "Subscriptions to assign (1)", banner "Assignment group has no members" (capture `m365-consolidate-RCC0000956.png`). Every candidate stays Attention Required until Software Managers has members.
+
 ## Draft narrative for the ITAM Demo Builder planner
 
 For the ITAM Demo Builder recipe `sam-m365-copilot-e7` (0.1.0, 2026-11-30). Its defaults give the tenant of this story: 500 people (E7 + Copilot 10, E7 20, E5 + Copilot + Agent 365 25, E5 + Copilot 395 with 110 idle, E5 50), so Copilot shows 430 assigned against 400 owned.
@@ -199,6 +216,7 @@ and the recommendations.
 - **"E7 without M365 Copilot" has no suite children** in content, so it does not produce suite-based candidates.
 - **Consumption needs subscription rows.** Entitlements alone give no Microsoft 365 seat position (P3 may soften this); inserting `samp_sw_subscription` rows by REST would bypass the integration and is not allowed.
 - **Consumption billing is out of scope.** Copilot Studio credits, Foundry and Cowork usage are cloud spend, not seats; say so in the demo rather than staging them as entitlements.
+- **Open candidates block new ones.** The Office 365 candidate job skips any subscription that is already in an open candidate. A re-run on an instance with stale candidates gives no Consolidate; close the stale ones first (Close Skipped).
 - **Prices move.** List prices changed on 2026-07-01 and CSP promotions end 2026-12-31; keep unit costs as recipe settings.
 
 ## Related

@@ -268,3 +268,12 @@ Story and results: `reference/use-cases/SAM_microsoft_copilot_e7.md` (probes P1-
 | `samp_sw_reclamation_rule` | 10, platform-written | Microsoft 365 product rules, 30 days |
 | `samp_sw_reclamation_candidate` | 7, platform-made | RCC0000055-57 Overlapping (Abel Tuter, Adela Cervantsz, Aileen Mottern), RCC0000058-60 Consolidate to E7 (Alejandra Prenatt, Alene Rabeck, Alfonso Griglen), RCC0000063 Low Usage Copilot (Allie Pumphrey); all Attention Required |
 | `samp_reconciliation_result` | platform-made | RR0001136 (consumption allocated in use) |
+
+### Recipe run 2 (`sam-m365-copilot-e7` 0.2.x, build `sam-m365-2026.11.30.5`, 2026-11-30) — MOCK FEED
+
+| Table | Count | Named entities / notes |
+|---|---|---|
+| `alm_entitlement_user` | +15 (script 136) | E5, Copilot and Agent 365 for Latisha Bahls, Leif Bachta, Lucius Bagnoli, Melvin Auteri, Neil Backus |
+| `samp_reconciliation_result` | platform-made | RR0001138: Copilot 400 owned / 432 consumed (32 unlicensed, true-up 11,551.56); E5 800/470; E7 50/33; Agent 365 80/8; nothing inferred as E7 |
+| `samp_sw_reclamation_candidate` | platform-made | 5 Consolidate Subscriptions (RCC0000956, 959, 963, 989, 1001; assign E7 1,191.25, saving 24.75 each), Attention Required (Software Managers has no members). 25 run-1 Overlapping "reclaim E5" candidates closed with Close Skipped (state 16) to unblock them |
+
