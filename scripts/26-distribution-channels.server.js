@@ -20,6 +20,9 @@
 // The table has no free-text field for the source tag, so rows are found through the base and channel stockroom pair
 // (reference/instance-notes/source_tag_convention.md). ES5 only: no const, arrow functions or template literals.
 //
+// Instances with fewer stockrooms than the nine demo ones (a new Brazil patch 2 instance has four): a planned row that names an
+// absent stockroom is skipped and reported, and the verify counts only the rows that can exist. Seen on that instance 2026-12-02.
+//
 // DRY_RUN defaults to true: it only reads and logs the plan. Set it to false to write (only on the target instance, rlwap4,
 // and only when the user has said so). Re-running is safe: a row that already matches is skipped, a differing rank is updated.
 
@@ -58,12 +61,15 @@ function stockroomId(name) {
 }
 
 (function () {
+  var absent = 0;
   log('start build=' + BUILD_VERSION + ' DRY_RUN=' + DRY_RUN + ' host=' + gs.getProperty('instance_name'));
   PLAN.forEach(function (p) {
     var label = p[0] + ' <- ' + p[1] + ' rank ' + p[2];
     var base = stockroomId(p[0]);
     var chan = stockroomId(p[1]);
-    if (!base || !chan) { counts.failed++; log('FAIL stockroom not found: ' + label); return; }
+    // A stockroom the plan names but this instance does not have (the plan lists the nine demo stockrooms of rlwap4) is not an
+    // error: nothing can be linked to it. Reported and counted as skipped; a row that fails to write is still a FAIL.
+    if (!base || !chan) { counts.skipped++; absent++; log('skip (stockroom not on this instance) ' + label); return; }
     var gr = new GlideRecord(TABLE);
     gr.addQuery('base_stockroom', base);
     gr.addQuery('channel_stockroom', chan);
@@ -91,6 +97,7 @@ function stockroomId(name) {
   // expected, so the result is reported as the number of rows still to create.
   var ok = 0, missing = [];
   PLAN.forEach(function (p) {
+    if (!stockroomId(p[0]) || !stockroomId(p[1])) return; // named stockroom not on this instance, reported above
     var gr = new GlideRecord(TABLE);
     gr.addQuery('base_stockroom', stockroomId(p[0]));
     gr.addQuery('channel_stockroom', stockroomId(p[1]));
@@ -101,7 +108,7 @@ function stockroomId(name) {
     if (gr.next()) { ok++; } else { missing.push(p[0] + ' <- ' + p[1]); }
   });
   var total = new GlideAggregate(TABLE); total.addAggregate('COUNT'); total.query(); total.next();
-  log('verify: planned=' + PLAN.length + ' present=' + ok + ' missing=' + missing.length + ' tableRows=' + total.getAggregate('COUNT') +
+  log('verify: planned=' + (PLAN.length - absent) + ' (of ' + PLAN.length + ', ' + absent + ' name a stockroom not on this instance) present=' + ok + ' missing=' + missing.length + ' tableRows=' + total.getAggregate('COUNT') +
     (missing.length ? ' missing: ' + missing.join('; ') : ''));
   log('summary: created=' + counts.created + ' updated=' + counts.updated + ' skipped=' + counts.skipped + ' failed=' + counts.failed +
     (DRY_RUN ? ' (dry run, nothing written)' : ''));
