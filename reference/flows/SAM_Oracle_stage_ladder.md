@@ -700,8 +700,6 @@ What is still needed to reach the BYOL result (`UNVERIFIED` which applies):
 
 Probe records (kept, no delete): `ITD-AZ-ORA01` (cloud host), `ORCLAZ1` (instance), `ITD-AZ-EASTUS` (datacenter), `ITD-AZ-SUB-PROD` (subscription; object_id is a fictional probe GUID), install `e5659b05…`, and the four relations. Deleting them needs the user's confirmation.
 
-The previous reading (cloud BYOL not started, blocked by a missing cloud-hosted Oracle install) is superseded by this build.
-
 What the platform holds (read before the build):
 - `cmdb_sam_sw_install.cloud_license_type`: choices **BYOL** and **License Included** (the same choices on `samp_ms_infra_lic_report`).
 - `cloud_license_type_source`: `cloud_insights`, `third_party_integration`, `sn_discovery`, `defaulted_in_recon`, `manual_tags`.

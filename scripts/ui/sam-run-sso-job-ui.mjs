@@ -13,7 +13,7 @@ import { DRY_RUN, query, confirmInstance } from '../lib/servicenow.mjs';
 const { chromium } = createRequire(`${process.env.PLAYWRIGHT_MODULE_DIR ?? process.cwd() + '/node_modules'}/`)('playwright');
 const jobName = process.argv[2] ?? 'SAM - SSO Okta update connected applications';
 const timeout = Number(process.argv[3] ?? 300) * 1000;
-const base = process.env.SN_INSTANCE_URL ?? 'https://rlwap4.service-now.com';
+const base = (process.env.SN_INSTANCE_URL || (() => { throw new Error('Set SN_INSTANCE_URL'); })());
 
 await confirmInstance();
 const [job] = await query('sam_sso_sysauto_script', `name=${jobName}`, ['sys_id', 'name', 'active'], 2);

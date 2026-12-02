@@ -10,7 +10,7 @@ import { createRequire } from 'node:module';
 import { query } from '../lib/servicenow.mjs';
 const { chromium } = createRequire(`${process.env.PLAYWRIGHT_MODULE_DIR ?? process.cwd() + '/node_modules'}/`)('playwright');
 const timeout = Number(process.argv[2] ?? 600) * 1000;
-const base = process.env.SN_INSTANCE_URL ?? 'https://rlwap4.service-now.com';
+const base = (process.env.SN_INSTANCE_URL || (() => { throw new Error('Set SN_INSTANCE_URL'); })());
 
 const known = new Set((await query('samp_reconciliation_result', 'ORDERBYDESCsys_created_on', ['sys_id'], 20)).map((r) => r.sys_id));
 

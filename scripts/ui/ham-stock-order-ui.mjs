@@ -4,7 +4,7 @@
 // After Order Now it prints `request: <sc_request sys_id>`, read from the checkout page URL.
 // DRY_RUN defaults to on: the form is opened and the variables are set and read back, then it stops before Order Now.
 // Set DRY_RUN=0 (and say so to the user first) to click Order Now. Nothing here writes a stage or a computed field: the request,
-// item, approval and flow are created by the platform. Only the target instance may be used (ITAM_TARGET_HOST, default rlwap4).
+// item, approval and flow are created by the platform. Only the target instance may be used (ITAM_TARGET_HOST, required).
 // Environment: SN_INSTANCE_URL, PW_CDP (default http://localhost:9222), PLAYWRIGHT_MODULE_DIR (node_modules holding playwright).
 
 import { createRequire } from 'node:module';
@@ -12,7 +12,7 @@ import { createRequire } from 'node:module';
 const BASE = (process.env.SN_INSTANCE_URL ?? '').replace(/\/+$/, '');
 const CDP = process.env.PW_CDP ?? 'http://localhost:9222';
 const DRY_RUN = process.env.DRY_RUN !== '0';
-const TARGET = process.env.ITAM_TARGET_HOST ?? 'rlwap4.service-now.com';
+const TARGET = (process.env.ITAM_TARGET_HOST || (() => { throw new Error('Set ITAM_TARGET_HOST'); })());
 const { chromium } = createRequire(`${process.env.PLAYWRIGHT_MODULE_DIR ?? process.cwd() + '/node_modules'}/`)('playwright');
 
 const [cmd, itemId, ...pairs] = process.argv.slice(2);

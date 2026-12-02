@@ -4,7 +4,7 @@ Instance release: Australia patch 5a (glide-australia-02-11-2026__patch5aw42-10-
 
 > **Possibly stale (checked 2026-11-16):** rlwap4 now reports Australia patch 5b. This doc was verified on patch 5a. Re-verify before relying on it.
 
-Sources: public Australia docs (software-asset-management folder) plus read-only reads on rlwap4 (instance `zboot`, confirmed before use): `GlideRecord`/`GlideAggregate` through a background-script read, results read from `syslog`; no record was written or created. `UNVERIFIED` marks anything not read on the instance. Per-pack detail: `SAM_Publisher_Packs_Oracle.md`, `_IBM.md`, `_SAP.md`, `_Microsoft.md`, `_Other.md` (VMware, Red Hat, Citrix, engineering, virtualization). Windows Server specifics stay in `SAM_Windows_Server_Licensing.md`.
+Sources: public Australia docs (software-asset-management folder) plus read-only reads on rlwap4 (instance `zboot`, confirmed before use): `GlideRecord`/`GlideAggregate` through a background-script read, results read from `syslog`; no record was written or created. `UNVERIFIED` marks anything not read on the instance. Per-pack detail: `SAM_Publisher_Packs_Oracle.md`, `SAM_Publisher_Packs_IBM.md`, `SAM_Publisher_Packs_SAP.md`, `SAM_Publisher_Packs_Microsoft.md`, `SAM_Publisher_Packs_Other.md` (VMware, Red Hat, Citrix, engineering, virtualization). Windows Server specifics stay in `SAM_Windows_Server_Licensing.md`.
 
 ## 1. What a publisher pack is
 

@@ -173,5 +173,5 @@ Note: a normalized `ThinkServer TD230 / 1029-1AU` model (`4daaeb3f3763100044e0bf
 
 ## 8. Related
 
-- `docs/research/rlwap2_Table_Schema_Reference.md`: `alm_hardware` and related tables
-- `docs/research/CMDB_Asset_Reconciliation_Data_Quality.md`: CI↔asset reconciliation gotchas
+- `HAM_alm_hardware_Table_Reference.md` and `rlwap2_Table_Schema_Reference.md`: `alm_hardware` and related tables
+- `../relationships/CMDB_Asset_Reconciliation_Data_Quality.md`: CI↔asset reconciliation gotchas

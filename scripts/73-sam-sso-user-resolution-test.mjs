@@ -18,7 +18,7 @@ const TAG = `itam-demo-data ${BUILD_VERSION}`;
 const RULE_NAME = 'ITAM Demo - Okta UPN to email';
 const UPN = 'rob.williams@servicenow.com';
 const JOB_ID = 'd20e4e4d370f3e10c9064e1384924b6f';
-const base = process.env.SN_INSTANCE_URL ?? 'https://rlwap4.service-now.com';
+const base = (process.env.SN_INSTANCE_URL || (() => { throw new Error('Set SN_INSTANCE_URL'); })());
 const CLEANUP = process.env.CLEANUP === '1';
 const NORULE = process.env.NORULE === '1'; // phase 2: rule inactive, link cleared, run again
 const refId = (v) => (v && typeof v === 'object' ? v.value : v) || '';

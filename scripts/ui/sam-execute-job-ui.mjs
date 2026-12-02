@@ -5,13 +5,13 @@
 // The page is checked to be on the target instance before the click (safety check, same host as SN_INSTANCE_URL).
 //
 // Environment: PW_CDP (default http://localhost:9222), PLAYWRIGHT_MODULE_DIR (folder holding the playwright package),
-//              SN_INSTANCE_URL (default https://rlwap4.service-now.com). DRY_RUN is on by default (DRY_RUN=1): it only prints the target.
+//              SN_INSTANCE_URL (required). DRY_RUN is on by default (DRY_RUN=1): it only prints the target.
 // Usage: DRY_RUN=0 PLAYWRIGHT_MODULE_DIR=... node scripts/ui/sam-execute-job-ui.mjs <sysauto_script sys_id> [expected job name]
 
 import { createRequire } from 'node:module';
 
 const DRY_RUN = process.env.DRY_RUN !== '0';
-const base = (process.env.SN_INSTANCE_URL ?? 'https://rlwap4.service-now.com').replace(/\/+$/, '');
+const base = ((process.env.SN_INSTANCE_URL || (() => { throw new Error('Set SN_INSTANCE_URL'); })())).replace(/\/+$/, '');
 const [sysId, expectedName] = process.argv.slice(2);
 if (!/^[0-9a-f]{32}$/.test(sysId ?? '')) throw new Error('usage: node scripts/ui/sam-execute-job-ui.mjs <sys_id of sysauto_script> [expected name]');
 

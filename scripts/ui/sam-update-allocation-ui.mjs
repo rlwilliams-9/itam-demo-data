@@ -10,7 +10,7 @@ import { createRequire } from 'node:module';
 const { chromium } = createRequire(`${process.env.PLAYWRIGHT_MODULE_DIR ?? process.cwd() + '/node_modules'}/`)('playwright');
 const [sysId, qty] = process.argv.slice(2);
 if (!sysId || !qty) throw new Error('usage: <alm_entitlement_asset sys_id> <new quantity>');
-const base = process.env.SN_INSTANCE_URL ?? 'https://rlwap4.service-now.com';
+const base = (process.env.SN_INSTANCE_URL || (() => { throw new Error('Set SN_INSTANCE_URL'); })());
 const target = encodeURIComponent(`alm_entitlement_asset.do?sys_id=${sysId}`);
 
 const browser = await chromium.connectOverCDP(process.env.PW_CDP ?? 'http://localhost:9222');

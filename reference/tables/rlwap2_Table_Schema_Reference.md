@@ -1,12 +1,12 @@
 # rlwap2 (Australia Patch 2 DemoHub) — Table Schema Reference
 
+Instance release: Australia patch 5 (glide-australia-02-11-2026__patch5w42-10-09-2026_10-13-2026_1247) | Plugin versions: see `reference/instance-notes/rlwap2_plugin_inventory.md` | Verified: 2026-10-22 (partial; see status). SAM section (sec. 3) table existence checked on rlwap4 (patch 5a) 2026-10-29, see status
+
 **Instance:** `rlwap2.service-now.com`
 **Domains covered:** Configuration Management Database (CMDB), Hardware Asset Management (HAM), Software Asset Management (SAM), Cloud Cost Management (CCM)
 **Generated:** May 2026 (based on rlwap2 schema dump)
 
 > This is a structural and field-level reference for the four Asset & CMDB domains on this instance. Table inventory was enumerated from `sys_db_object`; field-level detail is provided for the most important tables in each domain. Subclass counts in CMDB are large — only direct `cmdb_ci` subclasses and the most material category prefixes (Cloud, Kubernetes, AWS, Azure, GCP, etc.) are listed here. For any class not listed, query `sys_db_object` directly.
-
-Instance release: Australia patch 5 (glide-australia-02-11-2026__patch5w42-10-09-2026_10-13-2026_1247) | Plugin versions: see `reference/instance-notes/rlwap2_plugin_inventory.md` | Verified: 2026-10-22 (partial; see status). SAM section (sec. 3) table existence checked on rlwap4 (patch 5a) 2026-10-29, see status
 
 > **Possibly stale (checked 2026-11-16):** rlwap4 now reports Australia patch 5b. This doc was verified on patch 5a. Re-verify before relying on it.
 

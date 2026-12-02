@@ -15,7 +15,7 @@ const ai = args.indexOf('--action');
 const action = ai >= 0 ? args.splice(ai, 2)[1] : null;
 const [number, ...names] = args;
 if (!number || !names.length) throw new Error('usage: sam-eol-close-task-ui.mjs <request number> <task_name> ...');
-const base = process.env.SN_INSTANCE_URL ?? 'https://rlwap4.service-now.com';
+const base = (process.env.SN_INSTANCE_URL || (() => { throw new Error('Set SN_INSTANCE_URL'); })());
 
 const browser = await chromium.connectOverCDP(process.env.PW_CDP ?? 'http://localhost:9223');
 const page = browser.contexts()[0].pages().find((p) => p.url().includes(new URL(base).host)) ?? browser.contexts()[0].pages()[0];

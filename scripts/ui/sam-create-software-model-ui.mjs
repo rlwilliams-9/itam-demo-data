@@ -15,7 +15,7 @@ const extras = argv.filter((a) => /^[a-z_]+=/.test(a)).map((a) => [a.slice(0, a.
 const [manufacturer, product, discoveryMap] = argv.filter((a) => !/^[a-z_]+=/.test(a));
 if (!manufacturer || !product) throw new Error('usage: <manufacturer sys_id> <samp_sw_product sys_id> [discovery map sys_id]');
 const browser = await chromium.connectOverCDP(process.env.PW_CDP ?? 'http://localhost:9222');
-const base = process.env.SN_INSTANCE_URL ?? 'https://rlwap4.service-now.com';
+const base = (process.env.SN_INSTANCE_URL || (() => { throw new Error('Set SN_INSTANCE_URL'); })());
 const page = await browser.contexts()[0].newPage();
 await page.goto(`${base}/cmdb_software_product_model.do?sys_id=-1`, { waitUntil: 'domcontentloaded' });
 await page.waitForSelector('#sys_original\\.cmdb_software_product_model\\.sys_id, form', { timeout: 20000 });

@@ -11,7 +11,7 @@
 import { createRequire } from 'node:module';
 const [name, model, units] = process.argv.slice(2);
 if (!name || !model || !units) throw new Error('usage: <record name> <software model sys_id> <units consumed>');
-const base = process.env.SN_INSTANCE_URL ?? 'https://rlwap4.service-now.com';
+const base = (process.env.SN_INSTANCE_URL || (() => { throw new Error('Set SN_INSTANCE_URL'); })());
 if ((process.env.DRY_RUN ?? '1') !== '0') {
   console.log(`DRY_RUN: would open ${base}/samp_sw_resource_value.do?sys_id=-1, set name "${name}", software_model ${model}, units_consumed ${units}, Submit. created 1 / updated 0 / skipped 0`);
   process.exit(0);

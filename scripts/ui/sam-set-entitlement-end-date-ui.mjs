@@ -14,7 +14,7 @@ const [sysId, offset] = process.argv.slice(2);
 if (!sysId || offset === undefined) throw new Error('usage: <alm_license sys_id> <days from today>');
 const d = new Date(); d.setUTCDate(d.getUTCDate() + Number(offset));
 const newDate = d.toISOString().slice(0, 10);
-const base = process.env.SN_INSTANCE_URL ?? 'https://rlwap4.service-now.com';
+const base = (process.env.SN_INSTANCE_URL || (() => { throw new Error('Set SN_INSTANCE_URL'); })());
 
 const browser = await chromium.connectOverCDP(process.env.PW_CDP ?? 'http://localhost:9222');
 const page = browser.contexts()[0].pages().find((p) => p.url().includes(new URL(base).host)) ?? browser.contexts()[0].pages()[0];

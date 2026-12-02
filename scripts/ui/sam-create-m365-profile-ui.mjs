@@ -13,7 +13,7 @@ const { chromium } = createRequire(`${process.env.PLAYWRIGHT_MODULE_DIR ?? proce
 const [name, clientId, tenant, secret] = process.argv.slice(2);
 if (!name || !clientId || !tenant || !secret) throw new Error('usage: "<display name>" <client id> <tenant> <secret> (placeholders only)');
 const browser = await chromium.connectOverCDP(process.env.PW_CDP ?? 'http://localhost:9222');
-const base = process.env.SN_INSTANCE_URL ?? 'https://rlwap4.service-now.com';
+const base = (process.env.SN_INSTANCE_URL || (() => { throw new Error('Set SN_INSTANCE_URL'); })());
 const page = browser.contexts()[0].pages().find((p) => p.url().includes(new URL(base).host)) ?? browser.contexts()[0].pages()[0];
 await page.goto(`${base}/now/softwareasset/record/samp_sw_subscription_profile/-1/params/query/profile_type%3Dmicrosoft_office_365`, { waitUntil: 'domcontentloaded' });
 await page.waitForTimeout(12000);

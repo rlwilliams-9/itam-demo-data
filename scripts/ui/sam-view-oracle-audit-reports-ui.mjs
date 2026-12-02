@@ -8,7 +8,14 @@ import { createRequire } from 'node:module';
 import { mkdirSync } from 'node:fs';
 import { resolve } from 'node:path';
 
-const base = process.env.SN_INSTANCE_URL ?? 'https://rlwap4.service-now.com';
+// Guard: the report sys_ids below are the deleted reports. Re-running script 111 creates new sys_ids, so update the list, then
+// pass --force to run.
+if (!process.argv.includes('--force')) {
+  console.error('STALE: the audit reports this viewer opens were deleted on 2026-11-12. Recreate them (scripts/111), update the sys_ids in this file, then re-run with --force.');
+  process.exit(2);
+}
+
+const base = (process.env.SN_INSTANCE_URL || (() => { throw new Error('Set SN_INSTANCE_URL'); })());
 const { chromium } = createRequire(`${process.env.PLAYWRIGHT_MODULE_DIR ?? process.cwd() + '/node_modules'}/`)('playwright');
 const captures = resolve(process.cwd(), 'captures');
 mkdirSync(captures, { recursive: true });

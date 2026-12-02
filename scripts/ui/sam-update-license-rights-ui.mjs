@@ -10,7 +10,7 @@
 import { createRequire } from 'node:module';
 const [license, rights] = process.argv.slice(2);
 if (!license || !rights) throw new Error('usage: <alm_license sys_id> <purchased rights>');
-const base = process.env.SN_INSTANCE_URL ?? 'https://rlwap4.service-now.com';
+const base = (process.env.SN_INSTANCE_URL || (() => { throw new Error('Set SN_INSTANCE_URL'); })());
 if ((process.env.DRY_RUN ?? '1') !== '0') {
   console.log(`DRY_RUN: would open ${base}/alm_license.do?sys_id=${license}, set purchased_rights to ${rights}, Save. created 0 / updated 1 / skipped 0`);
   process.exit(0);

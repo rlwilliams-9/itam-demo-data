@@ -196,6 +196,6 @@ Fields on rlwap4 not in the lists above: `samp_licenses_required_by.required_by_
 
 `cmdb_sam_sw_install.license_metric_result`, `.product_result`, `.software_model_result`; `samp_sw_subscription.license_metric_result`, `.product_result`, `.software_model_result` (all read-only on installs).
 
-Reconciliation also gates other jobs (Windows SQL, Microsoft infra, BYOL, Stamp Cloud Installs skip while it runs). The "weekly job, inferred" statement in the first version of this reference is superseded by "Running reconciliation" above (job verified, Monday 09:00 UTC).
+Reconciliation also gates other jobs (Windows SQL, Microsoft infra, BYOL, Stamp Cloud Installs skip while it runs).
 
 Open item carried over: the link from `samp_product_result` to `samp_software_model_result` is shown in the chain diagram above as product result to model result; the dictionary edge was not separately confirmed (UNVERIFIED).

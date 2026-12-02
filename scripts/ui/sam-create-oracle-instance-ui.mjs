@@ -12,7 +12,7 @@
 import { createRequire } from 'node:module';
 const [name, sid, edition, version, cdb, port, tag] = process.argv.slice(2);
 if (!name || !sid || !edition || !version || !cdb || !port || !tag) throw new Error('usage: <name> <sid> <edition> <version> <YES|NO> <port> "<tag>"');
-const base = process.env.SN_INSTANCE_URL ?? 'https://rlwap4.service-now.com';
+const base = (process.env.SN_INSTANCE_URL || (() => { throw new Error('Set SN_INSTANCE_URL'); })());
 if ((process.env.DRY_RUN ?? '1') !== '0') {
   console.log(`DRY_RUN: would open a new cmdb_ci_db_ora_instance (view Default view) and set name=${name}, sid=${sid}, edition=${edition}, version=${version}, cdb_yn=${cdb}, tcp_port=${port}, Save; then open the saved record (view cmdb_browse) and set comments=${tag}, Save. created 1 / updated 1 / skipped 0`);
   process.exit(0);

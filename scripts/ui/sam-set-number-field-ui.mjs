@@ -10,7 +10,7 @@
 import { createRequire } from 'node:module';
 const [table, sysId, field, value] = process.argv.slice(2);
 if (!table || !sysId || !field || value === undefined) throw new Error('usage: <table> <sys_id> <field> <value>');
-const base = process.env.SN_INSTANCE_URL ?? 'https://rlwap4.service-now.com';
+const base = (process.env.SN_INSTANCE_URL || (() => { throw new Error('Set SN_INSTANCE_URL'); })());
 if ((process.env.DRY_RUN ?? '1') !== '0') {
   console.log(`DRY_RUN: would open ${base}/${table}.do?sys_id=${sysId}, type ${field} = ${value}, Save, read back. created 0 / updated 1 / skipped 0`);
   process.exit(0);

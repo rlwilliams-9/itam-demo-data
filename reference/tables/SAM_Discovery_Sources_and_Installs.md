@@ -122,18 +122,7 @@ Unique raw (publisher, product, version) record that installs point to. Own fiel
 
 Own fields: `class_name`, `publisher`, `product` (all strings, non-mandatory). Each row names a CMDB class whose records become installs. Rows seen: Oracle Database Server (`cmdb_ci_db_ora_instance`, `cmdb_ci_cloud_database`), MySQL Server (`cmdb_ci_db_mysql_instance`), GlassFish (`cmdb_ci_appl_glassfish`), WebLogic (`cmdb_ci_app_server_weblogic`), Microsoft SQL Server (`cmdb_ci_db_mssql_instance`), Exchange Server (`cmdb_ci_exchange_mailbox`).
 
-### How the first version said these tables are populated
-
-| Table | Filled by scheduled job | Build script must create |
-|---|---|---|
-| `cmdb_sam_sw_install` | SAM - Software Asset Connections (daily) creates installs only from classes in `cmdb_sam_sw_name_mapping`; Citrix install job; discovery. Deduplicate job and retired-server/excluded-CI jobs delete or flag. | Yes, for demo installs on package-style software. Set `installed_on` and a discovery model. |
-| `cmdb_sam_sw_discovery_model` | Normalization jobs update `norm_*`, `status`, `install_count`. Monthly job **deletes** models with no install (unless manually normalized). | Yes, create with the install; do not leave a model without installs. |
-| `cmdb_sam_sw_name_mapping` | Content/seed data. | No. |
-
-
 See also: `SAM_Content_Library.md` (matching), `SAM_Entitlement_Allocations.md`, `SAM_Reconciliation_Position_Chain.md`.
-
-Superseded by the sections above: installs are written server-side as raw values (REST drops the fields, ACL), and `norm_*`, `software_model` and the flags come from the platform. Job names in the table above were not re-read on rlwap4.
 
 ### Differences found on rlwap4 (2026-10-29)
 

@@ -27,7 +27,7 @@ const SOURCE = 'source:itam-demo-data';
 const DRY_RUN = process.env.DRY_RUN !== '0';
 const [requestedFor, requestedForName, asset, assetName, method = 'drop_off', daysAhead = '3'] = process.argv.slice(2);
 if (!requestedFor || !requestedForName || !asset || !assetName) throw new Error('usage: <requested_for sys_id> "<name>" <asset sys_id> "<asset display name>" [method] [days_ahead]');
-const base = process.env.SN_INSTANCE_URL ?? 'https://rlwap4.service-now.com';
+const base = (process.env.SN_INSTANCE_URL || (() => { throw new Error('Set SN_INSTANCE_URL'); })());
 const d = new Date(); d.setDate(d.getDate() + Number(daysAhead));
 const reclaimDate = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 // Order matters: later fields depend on earlier ones. [field, value, display value]
