@@ -189,6 +189,7 @@ Fixes for base data (rows without the source tag), rules in `reference/tables/CM
 | `144-sam-software-request-check.mjs` | Build | Existing software check for software catalog requests: script include `ITAMSoftwareRequestCheck`, variable set "Software entitlement check" (4 variables, 3 catalog client scripts), async business rule writing the result to the RITM work notes, set linked to Microsoft Visio. Idempotent; re-run updates the scripts in place. See `reference/flows/SAM_software_request_check.md`. |
 | `144-sam-software-request-check.server.js` | Build | Background-script half of 144: binds the onChange client script to `sw_requested_for` (`cat_variable`, which a REST write drops). |
 | `145-sam-software-check-personas.mjs` | Build | The requesters for the four answers of the check, built through the UI drivers: Visio 2016 Standard model + Per Device entitlement allocated to Angelique Schermerhorn's laptop (version), Lucidchart model + User Subscription allocated to Angelo Ferentz (similar); checks Avery Parbol (same) and Aileen Mottern (none). Needs the signed-in browser. |
+| `146-sam-software-cat-items.mjs` | Build | Four software catalog items on demo SAM models (Adobe Acrobat, Microsoft Project, Adobe Photoshop, Lucidchart), copying the stock Acrobat item's catalog, category and Software Procurement Flow; price from the entitlement's cost per right. Tag in `meta`. Script 144 imports the list and attaches the check. |
 
 ## Shared helpers (`scripts/lib/`)
 

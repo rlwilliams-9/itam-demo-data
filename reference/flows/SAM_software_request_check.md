@@ -1,4 +1,4 @@
-Instance release: Australia patch 5b (glide-australia-02-11-2026__patch5bw46-11-07-2026, last read 2026-11-16; `glide.buildname` is not readable over REST) | Plugin versions: sn_itam_samp 4.1.5, sn_samp 1.0.0 (plugin inventory) | Verified: 2026-12-02 (rlwap4)
+Instance release: Australia patch 5b (glide-australia-02-11-2026__patch5bw46-11-07-2026, last read 2026-11-16; `glide.buildname` is not readable over REST) | Plugin versions: sn_itam_samp 4.1.5, sn_samp 1.0.0 (plugin inventory) | Verified: 2026-12-02 (rlwap4; five items since build sam-2026.12.02.4)
 
 # SAM: existing software check on a software catalog request
 
@@ -33,9 +33,33 @@ The highest tier found wins (`same` > `version` > `similar`). Category comes fro
 | `sw_requested_for` (Requested For, default current user), `sw_check_detail` (read-only), `sw_justification`, `sw_check_result` (hidden) | `item_option_new` | The check's inputs and outputs; they show on the RITM's variables |
 | onLoad, onChange of `sw_requested_for`, onSubmit | `catalog_script_client` (applies to the set, UI type All) | Run the check, show or hide the justification, block `same` |
 | "ITAM software request check note" (async, insert) | `sys_script` on `sc_req_item` | Re-runs the check on the server and writes the tier, message, the form's tier if different, and the justification to the RITM **work notes** |
-| link to Microsoft Visio | `io_set_item` | Item from script 141 (`pc_software_cat_item`, model = demo Visio, Software Procurement Flow) |
+| links to five items | `io_set_item` | Microsoft Visio (script 141) and Adobe Acrobat, Microsoft Project, Adobe Photoshop, Lucidchart (script 146); all `pc_software_cat_item` on demo SAM models, Software Procurement Flow |
 
 The request then follows the item's own flow (Microsoft Visio: Software Procurement Flow; fulfilment can use the Now Assist "Help manage software requests" workflow, `SAM_Now_Assist.md` 3.3).
+
+## Items with the check (2026-12-02)
+
+| Item | Model (demo, has a SAM product) | Main category | Price | Free rights |
+|---|---|---|---|---|
+| Microsoft Visio (script 141) | Microsoft Visio | Diagramming | $250 | 10 |
+| Adobe Acrobat (script 146) | Adobe Systems Acrobat | Document Creation | $239 | 38 |
+| Microsoft Project (script 146) | Microsoft Project | Project Management | $155 | 10 |
+| Adobe Photoshop (script 146) | Adobe Systems Photoshop | Photo Editing | $263 | 27 |
+| Lucidchart (script 146) | Lucid Software Lucidchart | Diagramming | $120 | 0 (a request goes to purchase) |
+
+The stock software items are left without the check (user decision 2026-12-02): Access, Acrobat, Adobe Acrobat Pro and QuickTime Pro have stock models with **no SAM product**, so only "same model" could match; Snagit, VMware Fusion, Visio Pro for Office 365, Project Pro for Office 365, OmniGraffle Professional and Adobe Creative Cloud have no model at all. To add the check to another item: give it a demo software model with a product, add its name to script 146 (or 141's pattern) and re-run 144.
+
+Answers each item can show today (server run over the 20 users with an `ITD` computer, 2026-12-02):
+
+| Item | same | version | similar | none |
+|---|---|---|---|---|
+| Microsoft Visio | 9 | Angelique Schermerhorn (Visio 2016 Standard) | Angelo Ferentz before his own Visio request (now same, see trap 9) | 11 |
+| Lucidchart | 2 (Adela Cervantsz, Angelo Ferentz) | none | 7, every Visio holder (e.g. Alissa Mountjoy) | 11 |
+| Microsoft Project | 4 | none | none | 16 |
+| Adobe Acrobat | 9 (e.g. Alissa Mountjoy) | none | none (no one holds another Document Creation product) | 11 |
+| Adobe Photoshop | none | none | none | 20 |
+
+Walked on the portal (no order unless stated): Lucidchart as Alissa Mountjoy = **similar** (her Visio Professional 2021 install); Adobe Acrobat as Alissa Mountjoy = **same** (Acrobat user allocation and install), Order Now blocked, no request. A version or similar requester for Acrobat, Project or Photoshop needs another model of the product or another product in its category, allocated through the UI as in script 145 (not built).
 
 ## Stage ladder (one request)
 
@@ -68,3 +92,5 @@ Drivers: `scripts/ui/ham-impersonate-ui.mjs start|end`, `scripts/ui/sp-catalog-o
 6. **The category is broad for some products.** "Document Creation" holds both Microsoft Word and Adobe Acrobat, so a Word user requesting Acrobat gets `similar`. Suites are not expanded: a Microsoft 365 suite allocation does not count as holding its components (`inferred_suite` is not read). Both are `UNVERIFIED` against what a customer would want; adjust in the script include.
 7. **Service Portal messages fade.** `addErrorMessage` / `addInfoMessage` banners do not stay on screen; the field messages under "Existing software check" do (added in build `sam-2026.12.02.3`).
 8. **Classic catalog view vs portal.** Employees without roles are sent to `/sp`; `g_form.getUniqueValue()` there returns the catalog item's sys_id, which the check uses. The classic catalog view was not walked (`UNVERIFIED`).
+9. **The requester's own open request counts.** After Angelo Ferentz ordered Visio (`RITM0010020`, open in fulfilment), the check for him on Visio is `same` ("open request RITM0010020"), no longer `similar`. Close or cancel demo requests to reset a requester.
+10. **The pc_software_cat_item price is not taken from the model.** Script 146 sets it from the entitlement's cost per right so every order is $1,000 or less and the platform approves it at once.
