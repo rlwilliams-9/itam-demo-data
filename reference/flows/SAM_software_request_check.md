@@ -55,11 +55,22 @@ Answers each item can show today (server run over the 20 users with an `ITD` com
 |---|---|---|---|---|
 | Microsoft Visio | 9 | Angelique Schermerhorn (Visio 2016 Standard) | Angelo Ferentz before his own Visio request (now same, see trap 9) | 11 |
 | Lucidchart | 2 (Adela Cervantsz, Angelo Ferentz) | none | 7, every Visio holder (e.g. Alissa Mountjoy) | 11 |
-| Microsoft Project | 4 | none | none | 16 |
-| Adobe Acrobat | 9 (e.g. Alissa Mountjoy) | none | none (no one holds another Document Creation product) | 11 |
-| Adobe Photoshop | none | none | none | 20 |
+| Microsoft Project | 4 (e.g. Allan Schwantd) | Armando Papik (Project 2016 Standard, script 147) | Athena Fontanilla (Smartsheet) | 14 |
+| Adobe Acrobat | 9 (e.g. Alissa Mountjoy) | Antony Thierauf (Acrobat 2017 Standard) | Armando Kolm (Microsoft Word) | 9 |
+| Adobe Photoshop | none: no one holds Photoshop itself (not built) | Audra Cantu (Photoshop CS6) | Barbara Hindley (Adobe Lightroom) | 18 |
 
-Walked on the portal (no order unless stated): Lucidchart as Alissa Mountjoy = **similar** (her Visio Professional 2021 install); Adobe Acrobat as Alissa Mountjoy = **same** (Acrobat user allocation and install), Order Now blocked, no request. A version or similar requester for Acrobat, Project or Photoshop needs another model of the product or another product in its category, allocated through the UI as in script 145 (not built).
+Walked on the portal (no order unless stated): Lucidchart as Alissa Mountjoy = **similar** (her Visio Professional 2021 install); Adobe Acrobat as Alissa Mountjoy = **same** (Acrobat user allocation and install), Order Now blocked, no request. Script 147 added the version and similar requesters for Acrobat, Project and Photoshop (table below); the server run gave each the intended answer, and on the portal Photoshop as Audra Cantu = **version** and Microsoft Project as Athena Fontanilla = **similar** (no order placed).
+
+| Item | Tier | Requester | Holds (through the UI, script 147) |
+|---|---|---|---|
+| Adobe Acrobat | version | Antony Thierauf | Adobe Systems Acrobat 2017 Standard (new model: edition is Standard, version is 2017), Per Device, on ITD-LT-000022 |
+| Adobe Acrobat | similar | Armando Kolm | Microsoft Word (existing platform model, Document Creation), Per Device, on ITD-LT-000023 |
+| Microsoft Project | version | Armando Papik | Microsoft Project 2016 Standard (new model), Per Device, on ITD-LT-000024 |
+| Microsoft Project | similar | Athena Fontanilla | Smartsheet (existing platform model, Project Management), 1 of 25 rights of the existing tagged User Subscription |
+| Adobe Photoshop | version | Audra Cantu | Adobe Systems Photoshop CS6 (new model: version is CS6), Per Device, on ITD-LT-000027 |
+| Adobe Photoshop | similar | Barbara Hindley | Adobe Systems Lightroom (new model, Photo Editing), User Subscription |
+
+These six held nothing in Document Creation, Project Management, Photo Editing or Diagramming when picked; check that again before reusing them for another item.
 
 ## Stage ladder (one request)
 

@@ -190,6 +190,7 @@ Fixes for base data (rows without the source tag), rules in `reference/tables/CM
 | `144-sam-software-request-check.server.js` | Build | Background-script half of 144: binds the onChange client script to `sw_requested_for` (`cat_variable`, which a REST write drops). |
 | `145-sam-software-check-personas.mjs` | Build | The requesters for the four answers of the check, built through the UI drivers: Visio 2016 Standard model + Per Device entitlement allocated to Angelique Schermerhorn's laptop (version), Lucidchart model + User Subscription allocated to Angelo Ferentz (similar); checks Avery Parbol (same) and Aileen Mottern (none). Needs the signed-in browser. |
 | `146-sam-software-cat-items.mjs` | Build | Four software catalog items on demo SAM models (Adobe Acrobat, Microsoft Project, Adobe Photoshop, Lucidchart), copying the stock Acrobat item's catalog, category and Software Procurement Flow; price from the entitlement's cost per right. Tag in `meta`. Script 144 imports the list and attaches the check. |
+| `147-sam-software-check-personas-more.mjs` | Build | Version and similar requesters for Adobe Acrobat, Microsoft Project and Adobe Photoshop (six users), built through the UI drivers: three earlier-version models (Acrobat 2017 Standard, Project 2016 Standard, Photoshop CS6) and Lightroom, their entitlements, and allocations; Microsoft Word and Smartsheet use the existing platform models. Needs the signed-in browser. |
 
 ## Shared helpers (`scripts/lib/`)
 
