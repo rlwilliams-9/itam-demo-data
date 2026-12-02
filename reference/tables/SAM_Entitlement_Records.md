@@ -18,7 +18,7 @@ Business rules active on `alm_license` (read from `sys_script`, order in bracket
 | Set yearly cost | `license_yearly_cost` |
 | Create License Cost Record [after] / Delete License Cost Record | creates/removes `samp_override_license_cost` for software model + metric (cost 0) |
 | Create Metric Attributes / Remove metric attributes | `samp_sw_metric_attribute` rows for the model/metric (e.g. `max_install_per_right`) |
-| Populate downgrade rights [after, 120] | copies content downgrade rights to `samp_downgrade_model` (0 rows on rlwap4) |
+| Populate downgrade rights [after, 120] | copies content downgrade rights to `samp_downgrade_model` (0 rows on the target instance) |
 | Validate maintenance fields, Set Maintenance Flag on Insert, Update Maint Flag on Related License | `maintenance` (Active maintenance) follows start/end date and linked maintenance entitlements |
 | Update install status | `install_status` follows dates for subscriptions (docs); the first state is Build until published, then In use (1) |
 | Verify pack columns for Microsoft & SAP | `purchased_rights` = `rights_per_license_pack` x `number_of_packs` for Per Core |
@@ -34,7 +34,7 @@ Verified on our 5 licenses plus the Windows Server rows: REST insert sets `insta
 | `software_model` * | the matching key to installs (via the model on the discovery model) |
 | `license_metric` * (+ `metric_group`) | decides how installs/users/devices become rights (see `SAM_License_Metric_Consumption.md`) |
 | `purchased_rights` * | rights owned (x pack math for Microsoft Per Core) |
-| `product_type` * (label License type) | `full` here; choices from docs: Perpetual, Perpetual + Software Assurance, Software Assurance, Subscription, Step-up, Subscription Step-up, Add-on, From SA, Maintenance, Perpetual + Maintenance, Upgrade. Choice values on rlwap4 beyond `full` not read (UNVERIFIED) |
+| `product_type` * (label License type) | `full` here; choices from docs: Perpetual, Perpetual + Software Assurance, Software Assurance, Subscription, Step-up, Subscription Step-up, Add-on, From SA, Maintenance, Perpetual + Maintenance, Upgrade. Choice values on the target instance beyond `full` not read (UNVERIFIED) |
 | `unit_cost` / `cost` | feeds `avg_price`, `total_spend`, true-up and over-licence dollars |
 | `install_status` | only In use (1) counts |
 | `start_date`/`end_date` | required for Subscription/SA/maintenance types; end of a SA entitlement clears maintenance and retires it; subscription state follows dates |
@@ -51,7 +51,7 @@ Agreement types per pack (docs): Common/Custom Generic or ELA; Microsoft Generic
 
 ## Allocation tables (corrected and extended)
 
-Naming trap stays: `alm_entitlement` = allocation row, `alm_license` = entitlement. On rlwap4 now 8,538 rows (user 1,790, asset 6,748): 8,536 are 2012 sample data against the 77 sample `SW0000nn` licenses; the 2 new ones are `alm_entitlement_asset` rows created by `admin` on 2026-10-28 16:16 allocating 32 rights each of Windows Server Datacenter to `ITD-WSV-ESX01` and `ITD-WSV-ESX02` (the Windows Server cluster build). `alm_licenses_assigned` 0, `alm_entitlement_group` 0, `samp_upgraded_entitlement` 0, `samp_sw_license_key` 0.
+Naming trap stays: `alm_entitlement` = allocation row, `alm_license` = entitlement. On the target instance now 8,538 rows (user 1,790, asset 6,748): 8,536 are 2012 sample data against the 77 sample `SW0000nn` licenses; the 2 new ones are `alm_entitlement_asset` rows created by `admin` on 2026-10-28 16:16 allocating 32 rights each of Windows Server Datacenter to `ITD-WSV-ESX01` and `ITD-WSV-ESX02` (the Windows Server cluster build). `alm_licenses_assigned` 0, `alm_entitlement_group` 0, `samp_upgraded_entitlement` 0, `samp_sw_license_key` 0.
 
 Business rules on `alm_entitlement`: Mandate allocated_to or assigned_to, Quantity not negative, Ensure entitlements do not exceed rights, Prevent duplicate allocations, Verify Entitlement (Allocated/Assigned), Set Is allocated, Calc Entitlement Allocations Available (updates the license). On `alm_entitlement_asset`: "No allocation for per proc on VM", "Validate MS Per Core & Per Core w/ CAL". On `alm_entitlement_user`: "Abort delete if group is filled".
 
@@ -61,7 +61,7 @@ Business rules on `alm_entitlement`: Mandate allocated_to or assigned_to, Quanti
 | `samp_m2m_entitlements`, `samp_m2m_related_entitlement` (`related_entitlement`, `rights`) | relate source/target or related entitlements (suites, copied allocations) | `samp_m2m_entitlements.job_result` -> `samp_job_log`; 0 rows |
 | `samp_sw_ent_consumption_rule` | `software_entitlement`, `consumption_rule`, `license_pool` | links consumption rules to an entitlement (Entitlement Consumption Rules related list) |
 | `samp_consumption_rule` | `display_name`, company, department, cost_center, region, country, `*_children` flags | restricts which entities consume an entitlement; evaluated on `installed_on` (device metrics) or `assigned_to` (user metrics) of the install |
-| `samp_override_license_cost` | `software_model`, `license_metric(_name)`, `license_cost`, `maintenance_cost`, `license_maintenance_cost`, `lower_limit`/`upper_limit` (Oracle Employee price tiers), `active` | cost basis for true-up; 7 rows, all 0 on rlwap4, so true-up uses `unit_cost` average (accurate-trueup-cost doc: "if no license cost is specified the average entitlement cost is used") |
+| `samp_override_license_cost` | `software_model`, `license_metric(_name)`, `license_cost`, `maintenance_cost`, `license_maintenance_cost`, `lower_limit`/`upper_limit` (Oracle Employee price tiers), `active` | cost basis for true-up; 7 rows, all 0 on the target instance, so true-up uses `unit_cost` average (accurate-trueup-cost doc: "if no license cost is specified the average entitlement cost is used") |
 | `samp_default_entitlement_cost` | `product`, `edition`, `license_metric`, `software_assurance`, `cost` | content default price (UNVERIFIED use) |
 | `samp_unreconciled_entitlement` | `entitlement`, `model`, `license_metric`, `rights`, `cost` | entitlements reconciliation could not match (0 rows) |
 
@@ -84,7 +84,7 @@ Allocation behaviour verified/documented:
 
 ## Downgrade rights
 
-Content-driven. Weekly job "Download software content: Downgrade Rights" fills `samp_dmap_downgrade_model`; job "SAM- Create downgrades/upgrades for a software entitlement" propagates to `samp_sw_downgrade_model` (model-level, parent_model/model, `active`, `content_active`, `source`) and `samp_downgrade_model` (entitlement-level, `license`, `model`, `order`, dates). Cannot be deleted, only deactivated; duplicates blocked; not supported for User Subscription, SAP Engine/Named User, SaaS Consumption, and Floating/Token/Network metrics. On rlwap4 `samp_downgrade_model` has 0 rows but the Windows Server Datacenter metric result carries `downgrade_rights` listing three Windows Server models (the position row too), so reconciliation reads model-level `samp_sw_downgrade_model`/content directly (UNVERIFIED which table).
+Content-driven. Weekly job "Download software content: Downgrade Rights" fills `samp_dmap_downgrade_model`; job "SAM- Create downgrades/upgrades for a software entitlement" propagates to `samp_sw_downgrade_model` (model-level, parent_model/model, `active`, `content_active`, `source`) and `samp_downgrade_model` (entitlement-level, `license`, `model`, `order`, dates). Cannot be deleted, only deactivated; duplicates blocked; not supported for User Subscription, SAP Engine/Named User, SaaS Consumption, and Floating/Token/Network metrics. On the target instance `samp_downgrade_model` has 0 rows but the Windows Server Datacenter metric result carries `downgrade_rights` listing three Windows Server models (the position row too), so reconciliation reads model-level `samp_sw_downgrade_model`/content directly (UNVERIFIED which table).
 
 ## Demo-data levers
 
@@ -122,7 +122,7 @@ Traps:
 
 ## UNVERIFIED
 
-Choice list of `product_type`/`license_duration` on patch 5a (RESOLVED 2026-11-05, `sys_choice` read: `product_type` = full, subscription, upgrade, perpetual_maintenance, perpetual_software_assurance, maintenance, software_assurance, step_up, subscription_step_up, add_on, from_sa; `license_duration` = 1 Perpetual, 2 Subscription, 3 Contractual); full effect of `reserve_entitlement`/`pre_allocated`; copy-allocations action table (RESOLVED 2026-11-05 in the workspace: the **Copy allocations** button on a license's User Allocations tab opens `/now/softwareasset/copyallocations/samp_m2m_entitlements/<target license sys_id>/params/extra-params/alm_entitlement_user`, a form on table `samp_m2m_entitlements` (label Entitlement Allocation; fields `source_entitlement` mandatory reference to `alm_license`, `target_entitlement` = the open license, `job_result` reference to `samp_job_log`), with tabs Details (Source entitlement picker) and Source allocations; the table has 0 rows on rlwap4, so the copy runs as a job logged in `samp_job_log`; submitting was not tried; device licenses presumably pass `alm_entitlement_asset` in the same route, UNVERIFIED); whether PPN-based create works for demo models without content (content library is loaded: 4.9M product definitions on rlwap4).
+Choice list of `product_type`/`license_duration` on patch 5a (RESOLVED 2026-11-05, `sys_choice` read: `product_type` = full, subscription, upgrade, perpetual_maintenance, perpetual_software_assurance, maintenance, software_assurance, step_up, subscription_step_up, add_on, from_sa; `license_duration` = 1 Perpetual, 2 Subscription, 3 Contractual); full effect of `reserve_entitlement`/`pre_allocated`; copy-allocations action table (RESOLVED 2026-11-05 in the workspace: the **Copy allocations** button on a license's User Allocations tab opens `/now/softwareasset/copyallocations/samp_m2m_entitlements/<target license sys_id>/params/extra-params/alm_entitlement_user`, a form on table `samp_m2m_entitlements` (label Entitlement Allocation; fields `source_entitlement` mandatory reference to `alm_license`, `target_entitlement` = the open license, `job_result` reference to `samp_job_log`), with tabs Details (Source entitlement picker) and Source allocations; the table has 0 rows on the target instance, so the copy runs as a job logged in `samp_job_log`; submitting was not tried; device licenses presumably pass `alm_entitlement_asset` in the same route, UNVERIFIED); whether PPN-based create works for demo models without content (content library is loaded: 4.9M product definitions on the target instance).
 
 ## Entitlement probe results (script 54, rlwap4, 2026-10-28)
 
@@ -134,7 +134,7 @@ Product (software model) and publisher; license type; metric; rights; unit cost;
 
 ### Rules that decide what can be built (rule "Validate maintenance fields", read from `sys_script`)
 
-| License type (`product_type`) | Publisher | Start date | End date | Result on rlwap4 |
+| License type (`product_type`) | Publisher | Start date | End date | Result on the target instance |
 |---|---|---|---|---|
 | `full` Perpetual | any | no | no | OK; `license_duration` 1; maintenance false |
 | `perpetual_software_assurance`, `software_assurance`, `step_up`, `subscription_step_up`, `add_on`, `from_sa` | Microsoft ONLY | required (SA/step-up also need end) | required for SA/step-up | Perpetual + SA built on a Microsoft model: OK, `maintenance` true. On a non-Microsoft model the write is aborted and REST returns HTTP 403 (not a useful error) |

@@ -4,7 +4,7 @@ Instance release: Australia patch 5 (glide-australia-02-11-2026__patch5w42-10-09
 
 > **Release not re-checked (2026-11-16):** this doc is stamped against rlwap2, a reference-only instance. Its current release was not read. Treat as possibly stale.
 
-Source: `sys_db_object` and `sys_dictionary` on rlwap2 (read-only, 2026-10-22). Row counts are reused from `reference/instance-notes/rlwap2_population_state.md` (2026-10-21). Only key fields are listed. Mandatory means `sys_dictionary.mandatory` is true; UI policies and business rules may add more. The dictionary query for child classes returned 200 rows (the cap), so a child-class field list may be incomplete.
+Source: `sys_db_object` and `sys_dictionary` on the reference instance (read-only, 2026-10-22). Row counts are reused from `reference/instance-notes/rlwap2_population_state.md` (2026-10-21). Only key fields are listed. Mandatory means `sys_dictionary.mandatory` is true; UI policies and business rules may add more. The dictionary query for child classes returned 200 rows (the cap), so a child-class field list may be incomplete.
 
 ## Class hierarchy (verified from `sys_db_object.super_class`)
 
@@ -64,7 +64,7 @@ Parent: `cmdb`. Root of every CI (~700 subclasses per the schema overview). Veri
 | `discovery_source` | string | | No | |
 | `first_discovered` / `last_discovered` | glide_date_time | | No | |
 
-How populated: Discovery, Service Graph connectors and IRE for real CIs (UNVERIFIED which feed populates rlwap2). Demo scripts should insert through the IRE or a class-specific table and look up by a natural key such as `serial_number` or `name` plus class.
+How populated: Discovery, Service Graph connectors and IRE for real CIs (UNVERIFIED which feed populates the reference instance). Demo scripts should insert through the IRE or a class-specific table and look up by a natural key such as `serial_number` or `name` plus class.
 
 ## `cmdb_ci_hardware` and `cmdb_ci_computer`
 
@@ -136,11 +136,11 @@ Parent: `cmdb_ci_vm_object` (itself under `cmdb_ci`). Key fields:
 
 How populated: cloud and virtualization discovery. A 12,892-row table on a lab instance is almost certainly bulk demo or cloud-connector data; source UNVERIFIED.
 
-## Identification and reconciliation settings on rlwap4
+## Identification and reconciliation settings on the target instance
 
 Verified on rlwap4, 2026-10-26 (`sys_properties`, `sys_db_object`, read-only). The rest of this doc was read on rlwap2.
 
-| Property | Value on rlwap4 |
+| Property | Value on the target instance |
 |---|---|
 | `glide.identification_engine.dynamic_ire_enabled` | `true` |
 | `glide.identification_engine.dynamic_ire.auto_compare` | `false` |
@@ -187,10 +187,10 @@ CI classes with a populated `asset` on rlwap4, 2026-11-17:
 | `cmdb_ci_peripheral` | 2 | `cmdb_ci` | no |
 
 - The hardware rows add up to 1,001, and a `GlideAggregate` on `cmdb_ci_hardware` with `assetISNOTEMPTY` also returned 1,001, so querying `cmdb_ci_hardware` caught every child class here (no traversal gap of the kind described in `reference/relationships/CMDB_Asset_Reconciliation_Data_Quality.md`). `cmdb_ci_hardware` has 290 extensions on rlwap4.
-- Other AI classes (no asset rows on rlwap4): `cmdb_ci_aws_bedrock_ai_agent`, `cmdb_ci_azure_ai_agent` (both under `cmdb_ci_function_ai`), `cmdb_ci_azure_ai_foundry`, `cmdb_ci_azure_ai_project` (under `cmdb_ci_vm_object`), `cmdb_ci_appl_ai_application` (under `cmdb_ci_appl`). None is hardware.
-- **OT classes are hardware:** `cmdb_ci_ot` extends `cmdb_ci_hardware`; `cmdb_ci_ot_field_device`, `cmdb_ci_ot_control`, `cmdb_ci_ot_supervisory` extend `cmdb_ci_ot`; `cmdb_ci_ot_control_module` extends `cmdb_ci_ot_control`. The exception is `cmdb_ci_ot_system_service` (OT System Service), a service class under `cmdb_ci_service_calculated`. rlwap4 has no OT CIs with an asset; on rlwap2 OT Field Device and OT Control Module CIs share generic names (seen in an earlier read-only audit; class chain not re-read there).
+- Other AI classes (no asset rows on the target instance): `cmdb_ci_aws_bedrock_ai_agent`, `cmdb_ci_azure_ai_agent` (both under `cmdb_ci_function_ai`), `cmdb_ci_azure_ai_foundry`, `cmdb_ci_azure_ai_project` (under `cmdb_ci_vm_object`), `cmdb_ci_appl_ai_application` (under `cmdb_ci_appl`). None is hardware.
+- **OT classes are hardware:** `cmdb_ci_ot` extends `cmdb_ci_hardware`; `cmdb_ci_ot_field_device`, `cmdb_ci_ot_control`, `cmdb_ci_ot_supervisory` extend `cmdb_ci_ot`; `cmdb_ci_ot_control_module` extends `cmdb_ci_ot_control`. The exception is `cmdb_ci_ot_system_service` (OT System Service), a service class under `cmdb_ci_service_calculated`. The target instance has no OT CIs with an asset; on the reference instance OT Field Device and OT Control Module CIs share generic names (seen in an earlier read-only audit; class chain not re-read there).
 - `cmdb_ci_rack` and `cmdb_ci_peripheral` sit directly under `cmdb_ci`, so a hardware-only rule leaves them out although they can carry a hardware-like asset.
-- Used by `scripts/69-unique-ci-names.server.js` (unique names for duplicate-named hardware CIs). Before this rule the script grouped `cmdb_ci` by asset alone and its only duplicate group on rlwap4 was "Explain SLA" (`cmdb_ci_function_ai`, 2 CIs). With the rule its dry run on 2026-11-17 saw 902 in-scope hardware CIs (non-`ITD-` names) and 0 duplicate groups.
+- Used by `scripts/69-unique-ci-names.server.js` (unique names for duplicate-named hardware CIs). Before this rule the script grouped `cmdb_ci` by asset alone and its only duplicate group on the target instance was "Explain SLA" (`cmdb_ci_function_ai`, 2 CIs). With the rule its dry run on 2026-11-17 saw 902 in-scope hardware CIs (non-`ITD-` names) and 0 duplicate groups.
 
 ## See also
 - CMDB_Models.md (`model_id`), CMDB_Relationships.md (`asset` link, `cmdb_rel_ci`), CMDB_Reference_Data.md (company, location, department, cost center, user).

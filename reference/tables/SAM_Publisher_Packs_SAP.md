@@ -4,7 +4,7 @@ Instance release: Australia patch 5a (glide-australia-02-11-2026__patch5aw42-10-
 
 > **Possibly stale (checked 2026-11-16):** rlwap4 now reports Australia patch 5b. This doc was verified on patch 5a. Re-verify before relying on it.
 
-Read-only on rlwap4 plus the public Australia docs. Overview: `SAM_Publisher_Packs_Overview.md`. `UNVERIFIED` = not read or not run.
+Read-only on the target instance plus the public Australia docs. Overview: `SAM_Publisher_Packs_Overview.md`. `UNVERIFIED` = not read or not run.
 
 ## 1. What the pack adds
 
@@ -19,7 +19,7 @@ Supports NetWeaver 7.4 / SAP_BASIS 740 and later (ECC and S/4HANA). Metric group
 
 Optimization (all on demand, jobs active): role-based (map roles to a named user type; `samp_named_user_type_has_role`, `samp_sap_role`), transaction-based (reclamation rules on t-codes; `samp_named_user_type_has_transactions` "SAP User Active Transactions", `samp_sap_transactions`), USMM-based (`samp_sap_usmm_rule`). Publisher optimizations page (`pub-opt-sap`): Inactive users, users without named user assignment, locked licensed users, licensed non-dialog users, unused engines (source `samp_license_metric_result`), users for role-based optimization.
 
-## 2. Tables (all in scope `sn_samp_sap` unless noted; counts on rlwap4)
+## 2. Tables (all in scope `sn_samp_sap` unless noted; counts on the target instance)
 
 | Table | Label | Rows | Notes |
 |---|---|---|---|
@@ -37,7 +37,7 @@ Optimization (all on demand, jobs active): role-based (map roles to a named user
 | `samp_sap_document_type`, `samp_sap_cloud_use_type` | content | 9, 4 | |
 | `samp_named_user_type`, `samp_price_list`, `samp_custom_named_user_type`, `samp_custom_price_list`, `imp_samp_sap_custom_nut` | named user types and price lists | 185 / 8 / ? | Custom types: form or spreadsheet import (the import-set table needs scope Software Asset Management Professional for SAP) |
 
-Weekly pull (`/NOW/SAMP_ENGINES_PROG` scheduled in the SAP central system every Thursday; ServiceNow jobs "SAM - Request SAP Data" and "SAM - Import SAP Data"), data lands in staging tables then final tables through transform maps. Needs SAP-side ABAP transports, WSDL service, users/roles/authorizations, OData services, an OAuth system user: **external**, do not run the jobs. Docs say "Demo data is available for the SAP publisher pack"; no SAP data rows exist on rlwap4 and how that demo data is loaded is `UNVERIFIED`. 46 SAP sample software models exist (base data), no SAP entitlement.
+Weekly pull (`/NOW/SAMP_ENGINES_PROG` scheduled in the SAP central system every Thursday; ServiceNow jobs "SAM - Request SAP Data" and "SAM - Import SAP Data"), data lands in staging tables then final tables through transform maps. Needs SAP-side ABAP transports, WSDL service, users/roles/authorizations, OData services, an OAuth system user: **external**, do not run the jobs. Docs say "Demo data is available for the SAP publisher pack"; no SAP data rows exist on the target instance and how that demo data is loaded is `UNVERIFIED`. 46 SAP sample software models exist (base data), no SAP entitlement.
 
 ## 3. The user-input path that needs no SAP system (documented self-declaration)
 

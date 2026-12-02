@@ -11,8 +11,8 @@ Purpose: show how close this repo is to covering every SAM capability, workflow 
 - Each of the 473 pages was assigned to a topic cluster by file name, then scored by checking that the page's title terms appear in the repo doc(s) that cover the cluster. **Documented** = all title terms found in the cluster's docs; **Partial** = some found, or only a mention exists; **Gap** = none found or no covering doc.
 - This is a title-term check, not a read of each page against each doc. Treat Documented as 'a covering doc exists and mentions it', not 'a build recipe exists'. Spot-check before relying on a row.
 - Publisher-pack pages (IBM, Oracle, SAP, Citrix, VMware, Red Hat, Engineering) are capped at Partial: one pack doc covers many pages, with no step-by-step recipes or stage ladders.
-- **Built** = demo data for the cluster exists on rlwap4 per `manifests/software-asset-management.md`: `Y` built, `-` not built, `n/a` not data. It is a cluster-level judgment, not per page.
-- Pages that only exist for Config Console or Product Hub are reference-only: rlwap4 (patch 5a) has neither.
+- **Built** = demo data for the cluster exists on the target instance per `manifests/software-asset-management.md`: `Y` built, `-` not built, `n/a` not data. It is a cluster-level judgment, not per page.
+- Pages that only exist for Config Console or Product Hub are reference-only: the target instance (patch 5a) has neither.
 
 ## Totals
 

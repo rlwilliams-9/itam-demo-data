@@ -4,7 +4,7 @@ Instance release: Australia patch 5a (glide-australia-02-11-2026__patch5aw42-10-
 
 # SAM License Metrics and Metric Groups
 
-Instance rlwap4 (re-read 2026-10-29; first written from rlwap2 on 2026-10-22), read-only. Row counts are rlwap4 and drift as other builds run. Content-style lookup tables; a build references them, it does not create them.
+Instance the target instance (re-read 2026-10-29; first written from the reference instance on 2026-10-22), read-only. Row counts are the target instance and drift as other builds run. Content-style lookup tables; a build references them, it does not create them.
 
 ## Tables
 
@@ -27,11 +27,11 @@ No mandatory fields on either (verified on rlwap4 2026-10-29); the child `samp_s
 | `description` | translated_text | | |
 | `script` | script | | Calculation hook (not read). |
 
-Sample (first 25 of 169 on rlwap2): Per Named User (`per named user`, user, rank 4000/4010), Per Named Device (`per named device`, workstation, 4020/4030), Per Core (4050), Per Processor (Oracle), Server (Per Server) (Microsoft), Per Core (with CAL), PVU Sub-capacity, Named User (SAP), Authorized User Value Unit (IBM), Resource Consumption, Sensor Subscription.
+Sample (first 25 of 169 on the reference instance): Per Named User (`per named user`, user, rank 4000/4010), Per Named Device (`per named device`, workstation, 4020/4030), Per Core (4050), Per Processor (Oracle), Server (Per Server) (Microsoft), Per Core (with CAL), PVU Sub-capacity, Named User (SAP), Authorized User Value Unit (IBM), Resource Consumption, Sensor Subscription.
 
 ## samp_sw_metric_group
 
-One own field: `name`. Rows on rlwap4: Common, Microsoft, Oracle, IBM, SAP, Adobe, Citrix, VMware, Red Hat, CrowdStrike, Consumption, Subscription, Custom.
+One own field: `name`. Rows on the target instance: Common, Microsoft, Oracle, IBM, SAP, Adobe, Citrix, VMware, Red Hat, CrowdStrike, Consumption, Subscription, Custom.
 
 ## Where metrics are used
 
@@ -45,7 +45,7 @@ Metrics and groups arrive with content (SAM content download; SAP license metric
 
 ## Restamp notes (rlwap4, 2026-10-29)
 
-- 172 metrics, 13 groups. The group "Concurrent Licenses" listed for rlwap2 is not on rlwap4.
-- `entitlement_type` values on rlwap4: `other` 126, `workstation` 30, `user` 16.
-- "Per Core" appears four times on rlwap4, not twice: values `per core`, `per core for redhat`, `per core for microsoft` and one with an empty value. Match on `value`, and note the workspace license form offers only `Per Core` and `Per Core (with CAL)` for a Windows Server model (see `../../manifests/software-asset-management.md`).
+- 172 metrics, 13 groups. The group "Concurrent Licenses" listed for the reference instance is not on rlwap4.
+- `entitlement_type` values on the target instance: `other` 126, `workstation` 30, `user` 16.
+- "Per Core" appears four times on the target instance, not twice: values `per core`, `per core for redhat`, `per core for microsoft` and one with an empty value. Match on `value`, and note the workspace license form offers only `Per Core` and `Per Core (with CAL)` for a Windows Server model (see `../../manifests/software-asset-management.md`).
 - Own fields re-read and unchanged: `name`, `value`, `metric_group`, `entitlement_type`, `rank_allocated`, `rank_unallocated`, `description`, `script`.

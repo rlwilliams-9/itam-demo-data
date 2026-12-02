@@ -8,7 +8,7 @@ Companion to `SAM_SaaS_Data_Model.md` (tables and fields). This file is the per-
 
 > **Where Microsoft 365 is covered.** Microsoft's licensing model (Copilot, E7, Agent 365, SA): `SAM_Microsoft_Copilot_E7_Licensing.md`. How the M365 feed fills the tables and makes recommendations: `SAM_M365_Feed_and_Recommendations.md`. Profile, Graph permissions, job order and license types: `SAM_SaaS_Microsoft365_Adobe_and_Integrations.md`. Table fields: `SAM_SaaS_Data_Model.md`. The demo story and its build: `../use-cases/SAM_microsoft_copilot_e7.md`.
 
-## State on rlwap4 (read 2026-10-28)
+## State on the target instance (read 2026-10-28)
 
 > **Changed since this read** (from `../../manifests/software-asset-management.md` and `SAM_SaaS_Data_Model.md`): two integration profiles now exist, the Okta SSO profile "Okta - ITAM Demo" (2026-10-29) and the Microsoft 365 profile "ITAM Demo - Microsoft 365 (mock feed)" (2026-11-30, placeholder connection, fed by a stand-in for Microsoft Graph, script 134). The Okta Spoke is installed (4.8.3, read 2026-11-05). Subscription, discovered-user and SSO rows now exist from those builds. The table below is the state before them.
 
@@ -20,7 +20,7 @@ Companion to `SAM_SaaS_Data_Model.md` (tables and fields). This file is the per-
 | Store apps present | `sn_sam_saas_int` 17.6.0, `sn_sam_saas` 12.0.12, `sn_samp_adobe`, `sn_now_assist_sam` 10.4.0, `sn_ai_sam_advanced`, `sn_ai_sam_prime`, `sn_sam_workday`, `sn_sam_sf_crm_intg`, `sn_ai_msft_integ`, `sn_ex_online_spke`, `sn_msteams_ahv2`, `sn_azure_openai`. Plugins `com.sn_samp_adobe`, `com.snc.samp.microsoft` active. |
 | Store apps absent | Microsoft Entra ID Spoke, Okta Spoke (needed for SSO tiles and for M365 license auto-removal), any Anglepoint app, Cloud Cost Management (`sn_clin_billing` not checked). |
 | Role `sam_integrator` | no user holds it directly (needed for AI user resolution and troubleshooting skills; `sam_admin` contains it per `rlwap4_sam_baseline.md`). |
-| SaaS scheduled jobs | `SAM - Import M365 User Subscriptions` (weekly), `SAM - Collect Microsoft 365 Usage` (daily), `SAM - Create New Reclamation Candidates for Office 365 Integration` (weekly), `SAM - Microsoft 365 Daily Job` (daily, `sysauto_pa`), `SAM - Import Adobe User Subscriptions` (weekly), `SAM - Optimize Adobe Subscriptions` (monthly), `SAM - Collect Microsoft Purchased Subscription Details` (on demand), `SAM - SSO User Resolution` (weekly), `SAM - Subscription Maintenance` (daily, Global; creates the replacement entitlement when a reserve entitlement passes its end date), `SAM Saas Integration Data Collection` (PA, monthly), content downloads (Subscription Integrations, Subscription Product Definition, SaaS Event Mapping). All active. Import and usage jobs log `completed` in `samp_job_log` while doing nothing because no profile exists. The "failing" status noted in the 2026-10-27 baseline refers to jobs with credentials; on rlwap4 they are harmless no-ops (not executed by this pass). |
+| SaaS scheduled jobs | `SAM - Import M365 User Subscriptions` (weekly), `SAM - Collect Microsoft 365 Usage` (daily), `SAM - Create New Reclamation Candidates for Office 365 Integration` (weekly), `SAM - Microsoft 365 Daily Job` (daily, `sysauto_pa`), `SAM - Import Adobe User Subscriptions` (weekly), `SAM - Optimize Adobe Subscriptions` (monthly), `SAM - Collect Microsoft Purchased Subscription Details` (on demand), `SAM - SSO User Resolution` (weekly), `SAM - Subscription Maintenance` (daily, Global; creates the replacement entitlement when a reserve entitlement passes its end date), `SAM Saas Integration Data Collection` (PA, monthly), content downloads (Subscription Integrations, Subscription Product Definition, SaaS Event Mapping). All active. Import and usage jobs log `completed` in `samp_job_log` while doing nothing because no profile exists. The "failing" status noted in the 2026-10-27 baseline refers to jobs with credentials; on the target instance they are harmless no-ops (not executed by this pass). |
 
 ## Microsoft 365
 
@@ -40,7 +40,7 @@ Companion to `SAM_SaaS_Data_Model.md` (tables and fields). This file is the per-
 
 ## CrowdStrike
 
-Consumption integration, not per user. `crowdstrike_subscription` (1 product definition, `download_consumption`). The `CrowdStrike product workload mapping` form (license metric `Reserved Hourly Average Sensor` or `Sensor Subscription`, both present on rlwap4, metric group CrowdStrike) maps a workload type (`containers`, `servers_without_containers`, `chrome_os`, ...) to a software model; the usage breakdown shows on License usage > Publishers > CrowdStrike. Output goes to `sam_saas_consumption_summary`. The workload-mapping table name was not located (UNVERIFIED); no profile exists.
+Consumption integration, not per user. `crowdstrike_subscription` (1 product definition, `download_consumption`). The `CrowdStrike product workload mapping` form (license metric `Reserved Hourly Average Sensor` or `Sensor Subscription`, both present on the target instance, metric group CrowdStrike) maps a workload type (`containers`, `servers_without_containers`, `chrome_os`, ...) to a software model; the usage breakdown shows on License usage > Publishers > CrowdStrike. Output goes to `sam_saas_consumption_summary`. The workload-mapping table name was not located (UNVERIFIED); no profile exists.
 
 ## SSO (Entra ID, Okta)
 
@@ -55,7 +55,7 @@ See section 7 of `SAM_SaaS_Data_Model.md`. Console route: Configuration Console 
 | Downgrade and storage usage | Section 2 of data model; `software-storage-usage` fields (`saas_sw_storage_usage`). |
 | Managed IT resource types | Subscription unit ratio: Server 1:1, End-user device 1:4, SaaS subscription user 1:15, plus PaaS and IaaS storage (ratios beyond these not read). This is the SAM Enterprise **licensing** of the product, not customer data. `sam-subscription` explains the same. |
 | Cloud cost simulator, Azure BYOL realized savings | Need Cloud Insights (`sn_clin_billing`), HAM, Cloud Migration Assessment, Cloud Cost Management store apps; role `sam_manager` for the simulator. Not installed or not verified on rlwap4; out of scope for SaaS data. |
-| Contract Management Pro integration | Needs `sn_cm_obligation` and `sn_cm_gen_ai`; rlwap4 has contract-management tables in other agents' clusters (`sn_cm_obligation_*` tables were reported invalid in a count on 2026-10-28, so the plugin is probably absent; UNVERIFIED). |
+| Contract Management Pro integration | Needs `sn_cm_obligation` and `sn_cm_gen_ai`; the target instance has contract-management tables in other agents' clusters (`sn_cm_obligation_*` tables were reported invalid in a count on 2026-10-28, so the plugin is probably absent; UNVERIFIED). |
 | Anglepoint docs | They describe the IBM Authorized SAM Provider integration (IBM License Compliance app plus Anglepoint IBM Licensing app), not SaaS. Belongs to the IBM cluster. |
 | Visual Studio licences, product install condition | On-prem Microsoft licensing; not SaaS. `create-product-install-condition` applies at product level during reconciliation. |
 

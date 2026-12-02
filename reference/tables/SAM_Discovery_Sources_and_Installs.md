@@ -4,17 +4,17 @@ Instance release: Australia patch 5a (glide-australia-02-11-2026__patch5aw42-10-
 
 # SAM discovery sources, install records, de-duplication and exclusion
 
-Sources: c_SAMDiscovery, c_DiscoveryModels, sam-software-discovery, third-party-discovery-sam, configure-third-party-discovery, sam-file-based-discovery, sccm-*, configure-sccm-sam, sam-agentclientcollector, deduplicat*, delete-disco-entries-sam, exclude-software-assets-cis, view-install-usage, swmodel-swinstall-rel, software-installation-fields; rlwap4 reads 2026-10-28. Field lists for `cmdb_sam_sw_install` and the discovery model are in the last section of this page (merged from the former `SAM_Installs_and_Discovery.md` on 2026-10-29); how installs were written on rlwap4 is in `rlwap4_sam_baseline.md`.
+Sources: c_SAMDiscovery, c_DiscoveryModels, sam-software-discovery, third-party-discovery-sam, configure-third-party-discovery, sam-file-based-discovery, sccm-*, configure-sccm-sam, sam-agentclientcollector, deduplicat*, delete-disco-entries-sam, exclude-software-assets-cis, view-install-usage, swmodel-swinstall-rel, software-installation-fields; the target instance reads 2026-10-28. Field lists for `cmdb_sam_sw_install` and the discovery model are in the last section of this page (merged from the former `SAM_Installs_and_Discovery.md` on 2026-10-29); how installs were written on the target instance is in `rlwap4_sam_baseline.md`.
 
 ## Where installs come from
 
 | Source | Mechanism | Notes |
 |---|---|---|
 | ServiceNow Discovery (patterns) | Patterns write to `cmdb_sam_sw_install`; business rule gets or creates the discovery model | Base patterns for Citrix XenApp/XenDesktop, VMware vCenter, SQL Server, Exchange, Oracle DB |
-| Microsoft SCCM | Legacy plugins 2012 v2 / 2016 (deprecated; use SG Connector for SCCM) | Usage plugins import monthly into `samp_sw_usage` via scheduled imports (SAMP Usage Import etc.); only products with a reclamation rule, and `Reclamation type` must match the import. CSD (`sn_csd`, active on rlwap4) does uninstall |
-| Third-party via IRE | **Tested 2026-10-28 (script 47): `cmdb_sam_sw_install` cannot be sent as an IRE item** (error `IDENTIFICATION_RULE_MISSING`, "Non-CMDB CI class is not allowed as top level item"; relations to it also rejected, and relation type `Installed on::Installs` does not exist in `cmdb_rel_type`). The CI item was abandoned with it; nothing was written. How a payload carries installs is UNVERIFIED (candidate: software CI class `cmdb_ci_spkg` / `cmdb_software_instance`, then the migration action). Documented shape: CI payload with software installs sent to the IRE REST API (include `sys_class_name` so CI is not reclassified); property `com.snc.samp.ire.datasource.integration` must be true (false on rlwap4); role `sam_developer` | Same publisher+display name+version from several sources overwrites; differing values create another row. Domain of caller is stamped |
+| Microsoft SCCM | Legacy plugins 2012 v2 / 2016 (deprecated; use SG Connector for SCCM) | Usage plugins import monthly into `samp_sw_usage` via scheduled imports (SAMP Usage Import etc.); only products with a reclamation rule, and `Reclamation type` must match the import. CSD (`sn_csd`, active on the target instance) does uninstall |
+| Third-party via IRE | **Tested 2026-10-28 (script 47): `cmdb_sam_sw_install` cannot be sent as an IRE item** (error `IDENTIFICATION_RULE_MISSING`, "Non-CMDB CI class is not allowed as top level item"; relations to it also rejected, and relation type `Installed on::Installs` does not exist in `cmdb_rel_type`). The CI item was abandoned with it; nothing was written. How a payload carries installs is UNVERIFIED (candidate: software CI class `cmdb_ci_spkg` / `cmdb_software_instance`, then the migration action). Documented shape: CI payload with software installs sent to the IRE REST API (include `sys_class_name` so CI is not reclassified); property `com.snc.samp.ire.datasource.integration` must be true (false on the target instance); role `sam_developer` | Same publisher+display name+version from several sources overwrites; differing values create another row. Domain of caller is stamped |
 | Agent Client Collector | Agent inventory and usage on endpoints | Store app, UNVERIFIED on rlwap4 |
-| File Signature Normalization | `com.snc.file_signature_normalization`: file sets matched to content in CDS, unmatched go to `cmdb_unidentified_file_set` (sam_admin can add a custom file rule). Discovery models from this path are NOT auto-normalized and are skipped by scheduled normalization; duplicates arrive inactive | Role `file_normalization_admin`; tables `samp_file_set` not found by that name on rlwap4 |
+| File Signature Normalization | `com.snc.file_signature_normalization`: file sets matched to content in CDS, unmatched go to `cmdb_unidentified_file_set` (sam_admin can add a custom file rule). Discovery models from this path are NOT auto-normalized and are skipped by scheduled normalization; duplicates arrive inactive | Role `file_normalization_admin`; tables `samp_file_set` not found by that name on the target instance |
 | "SAM - Software Asset Connections" job | Creates installs from CIs whose class is in `cmdb_sam_sw_name_mapping` (7 rows: Oracle DB, MySQL, MSSQL, WebLogic, GlassFish, Exchange) | Daily |
 | Migration | `cmdb_software_instance` -> `cmdb_sam_sw_install` script after install | Classic Administration action |
 | Builder stand-in | Background script as system writing raw values (REST insert is blanked by ACLs) | `rlwap4_sam_baseline.md` |
@@ -33,7 +33,7 @@ Primary key (built by a before-insert business rule): publisher + display name +
 ## Removing and excluding installs
 
 - Uninstalled software is not removed automatically: delete rows with the Table API (role `sam_developer`), per CI or publisher.
-- **Exclude devices:** add boolean field (e.g. `u_exclude_from_sam`) to `cmdb_ci_hardware`, name it in property `com.snc.samp.exclude_device_flag` (empty on rlwap4), job "SAM - Adjust Installs for excluded CIs" excludes or restores their installs. Clear the property to bring everything back.
+- **Exclude devices:** add boolean field (e.g. `u_exclude_from_sam`) to `cmdb_ci_hardware`, name it in property `com.snc.samp.exclude_device_flag` (empty on the target instance), job "SAM - Adjust Installs for excluded CIs" excludes or restores their installs. Clear the property to bring everything back.
 - Retired-server cleanup runs as a job (see `rlwap2_job_summaries.md` (SAM section)).
 
 ## Reconciliation view of installs (view-install-usage)
@@ -42,7 +42,7 @@ Workspace License operations > Products with installs > product > License usage 
 
 ## samp_m2m_candidate_install (label Software Installations): CORRECTION
 
-Docs call it a migration target. On rlwap4 it holds 21 rows, one per removal candidate install: `reclamation_candidate` (ref `samp_sw_reclamation_candidate`, mandatory, read-only), `software_install` (ref `cmdb_sam_sw_install`), `installed_on` (ref `cmdb_ci`), `product` (`samp_sw_product`), `publisher` (`core_company`), `software_model`, read-only `display_name`. Platform-written by the reclamation jobs ("SAM - Updating Existing Reclamation Candidates" re-attaches matching installs). Do not seed.
+Docs call it a migration target. On the target instance it holds 21 rows, one per removal candidate install: `reclamation_candidate` (ref `samp_sw_reclamation_candidate`, mandatory, read-only), `software_install` (ref `cmdb_sam_sw_install`), `installed_on` (ref `cmdb_ci`), `product` (`samp_sw_product`), `publisher` (`core_company`), `software_model`, read-only `display_name`. Platform-written by the reclamation jobs ("SAM - Updating Existing Reclamation Candidates" re-attaches matching installs). Do not seed.
 
 ## Install ACL and input boundary (recap)
 
@@ -57,7 +57,7 @@ Docs call it a migration target. On rlwap4 it holds 21 rows, one per removal can
 
 ## Field reference (from the former SAM_Installs_and_Discovery.md)
 
-First written from rlwap2 on 2026-10-22 as own fields from `sys_dictionary`; compared with the rlwap4 dictionary on 2026-10-29. Where this section and the sections above differ, the sections above (read on rlwap4) win; in particular, install fields are written as raw values only, never `norm_*`, `software_model` or result fields.
+First written from the reference instance on 2026-10-22 as own fields from `sys_dictionary`; compared with the target instance's dictionary on 2026-10-29. Where this section and the sections above differ, the sections above (read on rlwap4) win; in particular, install fields are written as raw values only, never `norm_*`, `software_model` or result fields.
 
 ### Tables
 
@@ -112,7 +112,7 @@ Unique raw (publisher, product, version) record that installs point to. Own fiel
 | `normalization_rule` / `rule_table` | document_id / short_table_name | | Rule that matched (read-only). |
 | `suggested_normalization_rule` / `suggested_rule_table` | document_id / short_table_name | | Suggestions. |
 | `automatched`, `approved`, `reported`, `low_confidence` | boolean | | |
-| `ml_norm_status`, `ml_model_version`, `ml_prediction_values` | string / simple_name_values | | ML normalization output on rlwap2. **Not in the rlwap4 dictionary (checked 2026-10-29).** |
+| `ml_norm_status`, `ml_model_version`, `ml_prediction_values` | string / simple_name_values | | ML normalization output on rlwap2. **Not in the target instance's dictionary (checked 2026-10-29).** |
 | `install_count` | integer | | Read-only; refreshed by normalization job. |
 | `exclude_from_content_service` | boolean | | Keeps a row out of Premium Content Upload. |
 | `product_hash`, `version_hash` | string | | Read-only hashes. |
@@ -126,6 +126,6 @@ See also: `SAM_Content_Library.md` (matching), `SAM_Entitlement_Allocations.md`,
 
 ### Differences found on rlwap4 (2026-10-29)
 
-- Not in the rlwap4 dictionary: `cmdb_sam_sw_discovery_model.ml_norm_status`, `ml_model_version`, `ml_prediction_values` (listed on rlwap2; the row is marked in the discovery-model field table above).
-- Install fields on rlwap4 not listed in the install table: `install_location`, `uninstall_string`, `normalized_display_name`, `lifecycle`, `revision`, `foreground`, `background`, `inference_calculated`, `cloud_license_type_source`, `sccm_timestamp`, `sccm_group_id`, `created_by_application_pattern`. Discovery-model fields not listed: `discovery_source`, `revision`, `normalize_date`, `primary_key`.
+- Not in the target instance's dictionary: `cmdb_sam_sw_discovery_model.ml_norm_status`, `ml_model_version`, `ml_prediction_values` (listed on the reference instance; the row is marked in the discovery-model field table above).
+- Install fields on the target instance not listed in the install table: `install_location`, `uninstall_string`, `normalized_display_name`, `lifecycle`, `revision`, `foreground`, `background`, `inference_calculated`, `cloud_license_type_source`, `sccm_timestamp`, `sccm_group_id`, `created_by_application_pattern`. Discovery-model fields not listed: `discovery_source`, `revision`, `normalize_date`, `primary_key`.
 - No field is mandatory at dictionary level on any of the three tables (confirmed on rlwap4).

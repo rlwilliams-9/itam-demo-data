@@ -92,7 +92,7 @@ After the insert, the rules on `fm_expense_line` run: category from the source (
 | `cmdb_model` | `cmn_asset_tco_benchmark_cost`, `cmn_asset_tco_benchmark_threshold` | price | Set on the demo hardware models by script 06 |
 | `cmdb_model` | `cmn_average_assets_tco` | currency, R | Set by a monthly job (`Update Average Assets TCO for Models`) |
 
-The roll-up runs only for hardware and enterprise (EAM) class assets, as a delayed job (10 seconds) per inserted or changed line. Observed: all 30 covered demo assets matched their line sums within a minute of 321 lines being created. On rlwap4 48 of 942 `alm_hardware` rows have a non-zero TCO (which 48 is UNVERIFIED; the 30 contract-covered demo assets are among them).
+The roll-up runs only for hardware and enterprise (EAM) class assets, as a delayed job (10 seconds) per inserted or changed line. Observed: all 30 covered demo assets matched their line sums within a minute of 321 lines being created. On the target instance 48 of 942 `alm_hardware` rows have a non-zero TCO (which 48 is UNVERIFIED; the 30 contract-covered demo assets are among them).
 
 ## Demo data
 

@@ -10,8 +10,8 @@ Purpose: for each licence calculation, which server CI fields it reads, how it u
 
 Every statement carries one of three levels:
 
-- **CODE**: read in the script include source on rlwap4 on 2026-11-03.
-- **DOC**: taken from the platform's own metric descriptions or an earlier doc in this repo. The class that does the work is protected (REST returns an empty script body), so the formula is not confirmed in code. Protected on rlwap4: `SamLicensingValidator`, `SamServerLicenseCalculator`, `PerProcessorLicenseCalculator`, `PerCoreLicenseCalculator`, `SamOracleLicenseCalculator`, `SamRedHatPerCoreLicenseCalculator`, `SamPerSocketPairForRedHatCloudLicenseCalculator`, `SamIBMCalLicenseCalculator`, `SamIBMCoreLicenseCalculator` and the other `sn_itam_samp` / `sn_samp_ibm_lic` calculators (about 40 classes).
+- **CODE**: read in the script include source on the target instance on 2026-11-03.
+- **DOC**: taken from the platform's own metric descriptions or an earlier doc in this repo. The class that does the work is protected (REST returns an empty script body), so the formula is not confirmed in code. Protected on the target instance: `SamLicensingValidator`, `SamServerLicenseCalculator`, `PerProcessorLicenseCalculator`, `PerCoreLicenseCalculator`, `SamOracleLicenseCalculator`, `SamRedHatPerCoreLicenseCalculator`, `SamPerSocketPairForRedHatCloudLicenseCalculator`, `SamIBMCalLicenseCalculator`, `SamIBMCoreLicenseCalculator` and the other `sn_itam_samp` / `sn_samp_ibm_lic` calculators (about 40 classes).
 - **INSTANCE**: read from rlwap4 data.
 
 Anything else is `UNVERIFIED`.
@@ -53,7 +53,7 @@ Anything else is `UNVERIFIED`.
 CODE, `ProcessorNormalizationUtil` and `IBMPVUMapping`:
 
 1. The CI's `cpu_type` is read first, then `cpu_name` if `cpu_type` is empty. If both are empty no processor name is found and no factor applies.
-2. `samp_processor_map` (71 rows on rlwap4, content) rows match the text with regular-expression conditions; the first specific match wins (for example any text containing "xeon" gives `XEON`; "AMD EPYC 9xx4" gives `EPYC`; `Apple M` rows exist). Otherwise the filter rows strip noise words such as `(r)`, `(tm)`, `intel`, `cpu`, `@` and clock speeds.
+2. `samp_processor_map` (71 rows on the target instance, content) rows match the text with regular-expression conditions; the first specific match wins (for example any text containing "xeon" gives `XEON`; "AMD EPYC 9xx4" gives `EPYC`; `Apple M` rows exist). Otherwise the filter rows strip noise words such as `(r)`, `(tm)`, `intel`, `cpu`, `@` and clock speeds.
 3. A `samp_processor_definition` row is found or created per processor name + `cpu_core_count` (+ `cpu_speed` for UltraSPARC T1; + `purchase_date` for Itanium 93XX). The CI's `processor_name` reference is set to it.
 4. `samp_processor_factor_map` conditions (processor name, `cpu_core_number`, speed, purchased date) choose `oracle_core_factor` and `microsoft_core_factor` for the definition (`core_factor_mapping`).
 
@@ -88,7 +88,7 @@ CODE, `SAMPHealthScanUtil` and `SAMPOracleHealthScanUtil`. These do not change a
 | Oracle: hosts, VMs and Solaris servers | `cpu_count`, `cpu_core_count`, `processor_name` present and not 0 |
 | Oracle Standard Edition on a host whose model has no sockets | `model_id.socket_count` empty or 0 |
 
-## 6. State on rlwap4 against these requirements (INSTANCE, 2026-11-03)
+## 6. State on the target instance against these requirements (INSTANCE, 2026-11-03)
 
 | CI group | CPU fields, `cpu_name`, `processor_name`, RAM | `environment` | `assigned_to` | Model `socket_count` | Gap |
 |---|---|---|---|---|---|

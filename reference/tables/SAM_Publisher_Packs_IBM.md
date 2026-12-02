@@ -4,24 +4,24 @@ Instance release: Australia patch 5a (glide-australia-02-11-2026__patch5aw42-10-
 
 > **Possibly stale (checked 2026-11-16):** rlwap4 now reports Australia patch 5b. This doc was verified on patch 5a. Re-verify before relying on it.
 
-Read-only on rlwap4 plus the public Australia docs. Overview: `SAM_Publisher_Packs_Overview.md`. Red Hat is in the same plugin: see `SAM_Publisher_Packs_Other.md`. `UNVERIFIED` = not read or not run.
+Read-only on the target instance plus the public Australia docs. Overview: `SAM_Publisher_Packs_Overview.md`. Red Hat is in the same plugin: see `SAM_Publisher_Packs_Other.md`. `UNVERIFIED` = not read or not run.
 
 ## 1. What the pack adds
 
-Metric group IBM (rlwap4): Authorized User, Authorized User Value Unit, Employee User Value Unit, External User Value Unit, Per Device, Per Named User, Per Processor, Per User, Processor Value Unit (PVU), Resource Value Unit (RVU); the IBM License Compliance app adds Events Per Second, Flows Per Minute, Order Lines, RVU Decimal Petabyte Managed (volume/tier metrics, `samp_license_metric_config`). VPC is documented; its group membership on rlwap4 is `UNVERIFIED`.
+Metric group IBM (rlwap4): Authorized User, Authorized User Value Unit, Employee User Value Unit, External User Value Unit, Per Device, Per Named User, Per Processor, Per User, Processor Value Unit (PVU), Resource Value Unit (RVU); the IBM License Compliance app adds Events Per Second, Flows Per Minute, Order Lines, RVU Decimal Petabyte Managed (volume/tier metrics, `samp_license_metric_config`). VPC is documented; its group membership on the target instance is `UNVERIFIED`.
 
 Two integration routes feed PVU/RVU/VPC (docs: they are supported **only** with one of these):
 
 | Route | Plugin/app | Property | Data source |
 |---|---|---|---|
-| ILMT or BigFix Inventory, API v1 (deprecated by IBM, still supported) or v2 (needed for VPC) | `sn_samp_ibm` / `sn_samp_ibm_lic` | `sn_samp_ibm_lic.ilmt_api_version` (V1 on rlwap4) | Connection to the ILMT server, scheduled import |
-| Authorized SAM Provider under IBM's CVA program (Anglepoint Elevate, Deloitte, EY, KPMG) | IBM License Compliance app (+ Anglepoint IBM Licensing app); Discovery, File-based Discovery, Discovery and Service Mapping Patterns | `com.snc.samp.ibm.use_samp_ibm_licensing` true (false on rlwap4) | ASP software discovery catalog + ServiceNow Discovery on VMware, Nutanix, LPAR, public cloud |
+| ILMT or BigFix Inventory, API v1 (deprecated by IBM, still supported) or v2 (needed for VPC) | `sn_samp_ibm` / `sn_samp_ibm_lic` | `sn_samp_ibm_lic.ilmt_api_version` (V1 on the target instance) | Connection to the ILMT server, scheduled import |
+| Authorized SAM Provider under IBM's CVA program (Anglepoint Elevate, Deloitte, EY, KPMG) | IBM License Compliance app (+ Anglepoint IBM Licensing app); Discovery, File-based Discovery, Discovery and Service Mapping Patterns | `com.snc.samp.ibm.use_samp_ibm_licensing` true (false on the target instance) | ASP software discovery catalog + ServiceNow Discovery on VMware, Nutanix, LPAR, public cloud |
 
 All other IBM metrics (Authorized User, UVU, Per Device/User/Named User, Per Processor) reconcile from any discovery source. When both routes could supply installs, the job **SAM - Deduplicate Install Table** keeps the ILMT/BigFix installs by default; the property above flips the preference to ASP.
 
 ## 2. Licensing rules (docs)
 
-- **PVU:** PVU per core depends on processor technology (`ibm_pvu_map`, 50 rows on rlwap4, content job "IBM PVU Map"; `ilmt_discovered_computer.server_pvu_per_core`). Full capacity vs sub-capacity is a per-device `usage_type` (`samp_ilmt_sw_install.usage_type`, `ilmt_v2_product_usage.usage_type`, both with write ACLs; for ASP, "IBM ASP Integration > Device settings").
+- **PVU:** PVU per core depends on processor technology (`ibm_pvu_map`, 50 rows on the target instance, content job "IBM PVU Map"; `ilmt_discovered_computer.server_pvu_per_core`). Full capacity vs sub-capacity is a per-device `usage_type` (`samp_ilmt_sw_install.usage_type`, `ilmt_v2_product_usage.usage_type`, both with write ACLs; for ASP, "IBM ASP Integration > Device settings").
 - **RVU:** step function on activated cores across the whole product (tiers `samp_ibm_rvu_tier`, 5 rows: 0-2,500 x1.00; 2,501-10,000 x0.80; 10,001-50,000 x0.60; 50,001-150,000 x0.40; 150,001+ x0.20). Reported at product level; if rights are short, no device is licensed.
 - **VPC:** cores per VM (sub-capacity) or physical host (full capacity). ILMT supports sub-capacity only; ASP both.
 - **Virtualization (ASP only):** VMware vSphere and Nutanix (full capacity = all cores of the ESXi host; sub-capacity = virtual cores of the VMs, capped by host cores, needs a VM manager specified; product installed on both VM and host also licenses the host), IBM LPAR (HMC discovery), public cloud (AWS, Azure, GCP). Inputs on VMware: `cmdb_ci_vcenter_datacenter`, `cmdb_ci_vcenter_cluster`, `cmdb_ci_esx_server`, `cmdb_ci_vmware_instance`; Nutanix: `cmdb_ci_nutanix_vm_instance/cluster/host`. High-water mark per region (Americas, EMEA, APAC; default region property `sn_samp_ibm_lic.default_region`).

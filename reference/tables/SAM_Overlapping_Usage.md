@@ -4,7 +4,7 @@ Instance release: Australia patch 5a | Plugin versions: sn_sam_saas_int 17.6.0, 
 
 > **Possibly stale (checked 2026-11-16):** rlwap4 now reports Australia patch 5b. This doc was verified on patch 5a. Re-verify before relying on it.
 
-Scope: analysis only. No data was built. Corrects the earlier note that the overlap tables were missing: `sam_sw_overlap_*` do not exist on rlwap4, but the page does not use them.
+Scope: analysis only. No data was built. Corrects the earlier note that the overlap tables were missing: `sam_sw_overlap_*` do not exist on the target instance, but the page does not use them.
 
 ## What the page is
 
@@ -38,15 +38,15 @@ flowchart LR
 - If the product has `ignore_installs` true, also fills `overall_usage` and `usage_breakdown` from `samp_saas_feature_usage` (see below).
 - `saasSpendDeleteUtil(version)` deletes aggregate rows (optionally by `reporting_version`).
 
-rlwap4 state: 5 rows, all `type` saas. One row (spend 3609.863, 12 subscriptions) is the Adobe Acrobat User Subscription license (script 61, created 2026-10-29 18:15). The other four (spend 2707.40 / 601.64 / 264 / 210; counts 2 / 3 / 4 / 8) were created 2026-10-29 22:11 and updated 2026-11-02 10:00 by the platform, matching the four Okta SaaS licenses (script 67). No row of ours is written directly: `sys_created_by` is `system` and the demo path is license + allocation + reconciliation.
+Target-instance state: 5 rows, all `type` saas. One row (spend 3609.863, 12 subscriptions) is the Adobe Acrobat User Subscription license (script 61, created 2026-10-29 18:15). The other four (spend 2707.40 / 601.64 / 264 / 210; counts 2 / 3 / 4 / 8) were created 2026-10-29 22:11 and updated 2026-11-02 10:00 by the platform, matching the four Okta SaaS licenses (script 67). No row of ours is written directly: `sys_created_by` is `system` and the demo path is license + allocation + reconciliation.
 
 **To get a product on the page:** a license with metric User Subscription on a product flagged `subscription_software` + allocations or `samp_sw_subscription` rows + a reconciliation run. The aggregate follows; do not insert aggregate rows.
 
 ## Application feature usage tab
 
-Reads `samp_saas_feature_usage` (label "SaaS Feature Usage Details"). The aggregator uses `subscription` (to `samp_sw_subscription`), `event_name`, `event_id` (`LOGIN` counts as "Logged in") and `last_activity`. It groups by `subscription.user.department` for team usage and keeps the top 5 events. The aggregate columns `overall_usage` and `usage_breakdown` are filled only for products with `ignore_installs` true (DocuSign, Smartsheet, Slack, Asana on rlwap4; Acrobat is false) and only change when feature rows exist.
+Reads `samp_saas_feature_usage` (label "SaaS Feature Usage Details"). The aggregator uses `subscription` (to `samp_sw_subscription`), `event_name`, `event_id` (`LOGIN` counts as "Logged in") and `last_activity`. It groups by `subscription.user.department` for team usage and keeps the top 5 events. The aggregate columns `overall_usage` and `usage_breakdown` are filled only for products with `ignore_installs` true (DocuSign, Smartsheet, Slack, Asana on the target instance; Acrobat is false) and only change when feature rows exist.
 
-**State on rlwap4 (read 2026-11-06 19:12):** 1 row, created by the real flow below. Slack's aggregate row: `overall_usage` 12.5% (1 login of 8 subscriptions), `usage_breakdown` = `{"usage":"{\"Logged in\":1}","team_usage":"{\"Sales\":1}"}`. DocuSign, Smartsheet and Asana stay at 0.0% with `{}` maps.
+**State on the target instance (read 2026-11-06 19:12):** 1 row, created by the real flow below. Slack's aggregate row: `overall_usage` 12.5% (1 login of 8 subscriptions), `usage_breakdown` = `{"usage":"{\"Logged in\":1}","team_usage":"{\"Sales\":1}"}`. DocuSign, Smartsheet and Asana stay at 0.0% with `{}` maps.
 
 ### Who writes `samp_saas_feature_usage` (verified)
 
@@ -84,7 +84,7 @@ Overlapping usage page, cards grouped by category (Internal Communications (1), 
 
 ## Application category (verified 2026-11-05)
 
-The chart groups by "Main category". Source: `samp_sw_product.main_category` (reference to `samp_sw_product_category`, 4 categories on rlwap4). Mapping: Acrobat = Document Creation, DocuSign = E-Signature, Slack = Internal Communications, Smartsheet and Asana = Project Management. "Overlap" is simply 2+ aggregate rows sharing a category, so only Project Management shows 2 today. `ignore_installs` is true on DocuSign, Smartsheet, Slack, Asana (false on Acrobat), so those four get `overall_usage` filled (0.0%) and need `samp_saas_feature_usage` rows to show feature usage. Platform ships demo-data utilities (`SAMSaasIntegrationDemoData`, `SAMSaasDemoDataUtil`) that seed entitlements, stale/active subscriptions and PA jobs for stock SaaS models (G Suite, Zoom, Box, Dropbox, DocuSign, Salesforce, etc.); they do not write feature usage or aggregate rows. The aggregate table also has `report_configuration` (reference to the non-existent `sam_sw_overlap_configuration`), unused by the page.
+The chart groups by "Main category". Source: `samp_sw_product.main_category` (reference to `samp_sw_product_category`, 4 categories on the target instance). Mapping: Acrobat = Document Creation, DocuSign = E-Signature, Slack = Internal Communications, Smartsheet and Asana = Project Management. "Overlap" is simply 2+ aggregate rows sharing a category, so only Project Management shows 2 today. `ignore_installs` is true on DocuSign, Smartsheet, Slack, Asana (false on Acrobat), so those four get `overall_usage` filled (0.0%) and need `samp_saas_feature_usage` rows to show feature usage. Platform ships demo-data utilities (`SAMSaasIntegrationDemoData`, `SAMSaasDemoDataUtil`) that seed entitlements, stale/active subscriptions and PA jobs for stock SaaS models (G Suite, Zoom, Box, Dropbox, DocuSign, Salesforce, etc.); they do not write feature usage or aggregate rows. The aggregate table also has `report_configuration` (reference to the non-existent `sam_sw_overlap_configuration`), unused by the page.
 
 ## Related tables found in scope sn_sam_saas_int (counts as of 2026-11-06 unless noted)
 
@@ -100,7 +100,7 @@ The chart groups by "Main category". Source: `samp_sw_product.main_category` (re
 
 ## Open items (not investigated; nothing else on this page is unverified)
 
-- **Create demand:** needs PPM Standard (`com.snc.financial_planning_pmo`) and `it_demand_user`; whether it works on rlwap4 has not been tried.
+- **Create demand:** needs PPM Standard (`com.snc.financial_planning_pmo`) and `it_demand_user`; whether it works on the target instance has not been tried.
 - **`samp_subscription_usage`:** which job writes it (admin, 2026-11-03 12:00) has not been traced.
 - **Card spend source:** the card figures come from the PA spend indicator by code reading; the exact panel-to-field mapping and why the values differ from `spend_amount` has not been traced.
 - **Other feature events:** richer events than `LOGIN` need a direct integration (GitHub, Calendly, M365); none is connected on rlwap4. M365 tables (`samp_m365_apps_usage_report`, `samp_sw_o365_usage_report`, `samp_sw_o365_profile`) are empty.

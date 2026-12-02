@@ -4,7 +4,7 @@ Instance release: Australia patch 5 (glide-australia-02-11-2026__patch5w42-10-09
 
 # HAM RMA and Disposal Tables
 
-Key fields only. Fields read with `SN-Get-Table-Schema` on rlwap2 (own columns; system columns omitted). Population state lists RMA requests 8 and disposals 9; it does not say which table each count came from, so the attribution is UNVERIFIED. Per-table counts for lines and tasks were not read. Choice values and flow behaviour are `UNVERIFIED`. `sn_itam_common_rma_order` (32 rows), `sn_itam_common_rma_order_line`, `sn_itam_common_disposal_order` (24 rows) and `sn_itam_common_resale_order` also exist; see `ITAM_Common_Orders_and_Tasks.md`. Asset side fields (`disposal_order_number`, `sn_itam_common_disposal_order_number`, `disposal_date`, `disposal_reason`, `like_kind_exchange`) are in `HAM_alm_hardware_Table_Reference.md`.
+Key fields only. Fields read with `SN-Get-Table-Schema` on the reference instance (own columns; system columns omitted). Population state lists RMA requests 8 and disposals 9; it does not say which table each count came from, so the attribution is UNVERIFIED. Per-table counts for lines and tasks were not read. Choice values and flow behaviour are `UNVERIFIED`. `sn_itam_common_rma_order` (32 rows), `sn_itam_common_rma_order_line`, `sn_itam_common_disposal_order` (24 rows) and `sn_itam_common_resale_order` also exist; see `ITAM_Common_Orders_and_Tasks.md`. Asset side fields (`disposal_order_number`, `sn_itam_common_disposal_order_number`, `disposal_date`, `disposal_reason`, `like_kind_exchange`) are in `HAM_alm_hardware_Table_Reference.md`.
 
 ## Overview
 

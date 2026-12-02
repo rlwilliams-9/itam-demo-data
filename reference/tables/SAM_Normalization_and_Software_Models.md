@@ -4,9 +4,9 @@ Instance release: Australia patch 5a (glide-australia-02-11-2026__patch5aw42-10-
 
 # SAM normalization, discovery models, software models, suites
 
-Sources: sam-normalization, normalization-status/-suggestions, discovery-model-fields, c_DiscoveryModels, software-model-fields, duplicate-sw-models, swmodel-swinstall-rel, software-suites*, Manage-software-suites, create-swmodels-workspace; sys_choice, sys_dictionary and counts read on rlwap4 2026-10-28. Complements `SAM_Discovery_Sources_and_Installs.md` (rlwap2 field lists) and `rlwap4_sam_baseline.md`.
+Sources: sam-normalization, normalization-status/-suggestions, discovery-model-fields, c_DiscoveryModels, software-model-fields, duplicate-sw-models, swmodel-swinstall-rel, software-suites*, Manage-software-suites, create-swmodels-workspace; sys_choice, sys_dictionary and counts read on rlwap4 2026-10-28. Complements `SAM_Discovery_Sources_and_Installs.md` (reference-instance field lists) and `rlwap4_sam_baseline.md`.
 
-End-to-end join (install -> normalization -> software model), with a stage ladder and the current rlwap4 mapping table: `../relationships/SAM_Discovery_to_Software_Model_Mapping.md`.
+End-to-end join (install -> normalization -> software model), with a stage ladder and the current target-instance mapping table: `../relationships/SAM_Discovery_to_Software_Model_Mapping.md`.
 
 ## Normalization pipeline
 
@@ -29,7 +29,7 @@ flowchart TD
 - **Rules by strength:** Product/Package map (exact string, from content), Pattern (one rule, many strings), Enhanced pattern, Wide-net, ML. Manually normalized and pattern-normalized models cannot be reverted.
 - **Revert** (workspace Revert Normalization): Normalized / Partially / Publisher Normalized go back to Match Not Found, norm fields reset, rule deactivated.
 
-## cmdb_sam_sw_discovery_model status and norm_type (sys_choice, rlwap4)
+## cmdb_sam_sw_discovery_model status and norm_type (sys_choice, the target instance)
 
 | `status` value | Label | Meaning |
 |---|---|---|
@@ -42,7 +42,7 @@ flowchart TD
 
 `norm_type`: `licensable`, `not licensable`, `child`, `driver`, `patch`, `unknown`. **Reconciliation only considers licensable.**
 
-rlwap4 state (2026-10-28): 97 installs (all `discovery_source` ServiceNow, all active) sit under only **10** discovery models: 6 normalized/licensable, 1 partially normalized/licensable, 3 `missed` with blank type (the 3 are the blank rows left by the failed REST probe; see `rlwap4_sam_baseline.md`). So the earlier phrase "every install got its own discovery model" holds per distinct publisher+name+version, not per install. 146 software models (137 base sample plus 9 later). `samp_normalization_suggestion` 0.
+Target-instance state (2026-10-28): 97 installs (all `discovery_source` ServiceNow, all active) sit under only **10** discovery models: 6 normalized/licensable, 1 partially normalized/licensable, 3 `missed` with blank type (the 3 are the blank rows left by the failed REST probe; see `rlwap4_sam_baseline.md`). So the earlier phrase "every install got its own discovery model" holds per distinct publisher+name+version, not per install. 146 software models (137 base sample plus 9 later). `samp_normalization_suggestion` 0.
 
 ## samp_normalization_suggestion (table "Normalization Suggestion"; docs misspell it plural)
 
@@ -56,14 +56,14 @@ Customer-side record of "what I license": publisher (`core_company`), product (`
 **How models come to exist (ordered by what a builder controls):**
 1. User creates it (workspace License operations > Licensing > Software models > New; roles sam_user, sam_admin, model_manager). Required when no PPN or no content match.
 2. **Entitlement with a publisher part number** creates the model (and links it) automatically if needed, copying DMAP, suites, lifecycles, downgrade rights (a model is never created against a specific version).
-3. **Automatic creation**: properties `automaticsmrcreation` (licensable), `automaticsmcreation` (not licensable), `unlicensed_smr_creation` (result rows for unlicensed models). All **false on rlwap4**, so none are auto-created; the class `sn_itam_samp.AutomaticSMRCreation` creates one on demand (see baseline).
+3. **Automatic creation**: properties `automaticsmrcreation` (licensable), `automaticsmcreation` (not licensable), `unlicensed_smr_creation` (result rows for unlicensed models). All **false on the target instance**, so none are auto-created; the class `sn_itam_samp.AutomaticSMRCreation` creates one on demand (see baseline).
 4. Weekly matching job stamps `model` on discovery models: most specific model wins; a model with an install condition does not count as a match (a plain one is created instead); a manually set `model` with `automatched` false is never overridden.
 
 Relationship chain: install -> discovery_model -> (norm product/publisher + version/edition conditions) -> software model <- entitlement(s) (`alm_license.software_model`). Many discovery models can map to one software model; one model has many entitlements.
 
 ## Suites: cmdb_m2m_suite_model (label Software Suite)
 
-`suite_parent`, `suite_child` (both ref `cmdb_software_product_model`), `mandatory` (integer: Optional / Always Mandatory / Mandatory Group), `inference_mandatory` (boolean), `suite_relationship_assumed` (read-only string). Percent/number inference fields live on the same table (names UNVERIFIED; docs: **Inference option** Number or Percent). rlwap4: 19 rows, all base sample from 2010-2012 (Adobe CS6, Office 2010), none from content. Content-defined suites populate when a model has a discovery map ("SAM - Create suites for a software model" job). Verified 2026-11-30: the model form's after-insert rule "Create pre-built suite components" also does it at once, and creates the missing component models itself: creating a Microsoft 365 Enterprise E5 model with its discovery map produced 124 more models (`created_source` Software Model Suites / Downgrade Rights) and 130 suite rows (`../use-cases/SAM_microsoft_copilot_e7.md`, probe P1).
+`suite_parent`, `suite_child` (both ref `cmdb_software_product_model`), `mandatory` (integer: Optional / Always Mandatory / Mandatory Group), `inference_mandatory` (boolean), `suite_relationship_assumed` (read-only string). Percent/number inference fields live on the same table (names UNVERIFIED; docs: **Inference option** Number or Percent). The target instance: 19 rows, all base sample from 2010-2012 (Adobe CS6, Office 2010), none from content. Content-defined suites populate when a model has a discovery map ("SAM - Create suites for a software model" job). Verified 2026-11-30: the model form's after-insert rule "Create pre-built suite components" also does it at once, and creates the missing component models itself: creating a Microsoft 365 Enterprise E5 model with its discovery map produced 124 more models (`created_source` Software Model Suites / Downgrade Rights) and 130 suite rows (`../use-cases/SAM_microsoft_copilot_e7.md`, probe P1).
 
 Inference rules (suite engine, runs in reconciliation; subscriptions first, then installs): (1) an install of the suite model itself infers it directly; (2) otherwise any suite meeting the percent/number threshold is a candidate; (3) most installed components wins; (4) tie: lower downgrade; (5) tie: highest percentage. Result stamped on `cmdb_sam_sw_install.inferred_suite` (and `inferred_suite_product/level`); `omit_from_suites` on an install excludes it. Property "Use component licenses to optimize compliance when suite licenses run out" (false for Microsoft) allows component licences when suite rights run out. Hybrid rule: parent-only subscription covers children; child-only subscription does not roll up. When a suite parent is detected children do not consume their own licence.
 

@@ -4,7 +4,7 @@ Instance release: Australia patch 5 (glide-australia-02-11-2026__patch5w42-10-09
 
 > **Release not re-checked (2026-11-16):** this doc is stamped against rlwap2, a reference-only instance. Its current release was not read. Treat as possibly stale.
 
-Source: `sys_db_object` and `sys_dictionary` on rlwap2 (read-only, 2026-10-22). Counts from `rlwap2_population_state.md`. These tables are what `alm_asset` and `cmdb_ci` reference for company, location, department, cost center and people. None has a parent table (all are top-level). Only key fields are listed.
+Source: `sys_db_object` and `sys_dictionary` on the reference instance (read-only, 2026-10-22). Counts from `rlwap2_population_state.md`. These tables are what `alm_asset` and `cmdb_ci` reference for company, location, department, cost center and people. None has a parent table (all are top-level). Only key fields are listed.
 
 | Table | Label | Parent | Rows |
 |---|---|---|---|

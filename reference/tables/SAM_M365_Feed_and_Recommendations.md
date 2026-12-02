@@ -4,7 +4,7 @@ Instance release: Australia patch 5a | Plugin versions: sn_sam_saas_int (version
 
 > **Possibly stale (checked 2026-11-16):** rlwap4 now reports Australia patch 5b. This doc was verified on patch 5a. Re-verify before relying on it.
 
-Source of everything below: script include `sn_sam_saas_int.SampO365Admin` (about 105 KB) and the jobs that call it. No Microsoft tenant is connected to rlwap4, so every M365 table is empty.
+Source of everything below: script include `sn_sam_saas_int.SampO365Admin` (about 105 KB) and the jobs that call it. No Microsoft tenant is connected to the target instance, so every M365 table is empty.
 
 
 > **Where Microsoft 365 is covered.** Microsoft's licensing model (Copilot, E7, Agent 365, SA): `SAM_Microsoft_Copilot_E7_Licensing.md`. How the M365 feed fills the tables and makes recommendations: `SAM_M365_Feed_and_Recommendations.md`. Profile, Graph permissions, job order and license types: `SAM_SaaS_Microsoft365_Adobe_and_Integrations.md`. Table fields: `SAM_SaaS_Data_Model.md`. The demo story and its build: `../use-cases/SAM_microsoft_copilot_e7.md`.
@@ -38,7 +38,7 @@ All four log to `samp_job_log` and fail with a log line if `sn_sam_saas_int` is 
 
 ## 2. How each table is filled (from the script)
 
-| Table | Written by | Key fields | rlwap4 rows |
+| Table | Written by | Key fields | Target-instance rows |
 |---|---|---|---|
 | `samp_sw_subscription` | `createSubscriptionRecord` (Graph users + licenses) | `subscription_profile`, `external_user_id`, `subscription_identifier` (SKU part number such as `SPE_E3`), `user_principal_name`, `subscription_integration` (Microsoft 365 = `a23dcd4071621010fa9bbbb665f49f2d`), `software_model` / `licensable_software_model`, `external_created`, `last_activity`, `custom_properties.skuId` | 0 for M365 |
 | `samp_sw_usage` | `upsertUsage(upn, publisher, product, lastUsedTime, usageType)`; primary key = MD5 of `upn@product`; publisher Microsoft `28dcccc20b3022002d6c650d37673ab2`; `reclamation_type` = `last_used_date`; `usage_type` desktop / web / mobile / cumulative | see `SAM_Reclamation_and_Usage.md` |
@@ -59,7 +59,7 @@ Justification values: `low_usage`, `downgrade`, `dual_license` (the Overlapping 
 
 Preconditions the script checks (read from code):
 
-1. A `samp_m2m_rule_product` + `samp_sw_reclamation_rule` pair for each product in `RECLAMATION_RULES_PRODUCT_SYSIDS`, with `create_reclamation_candidate` true. **rlwap4 has no M365 reclamation rules** (the 5 rules there are Slack, Smartsheet, DocuSign, Asana and the install rule).
+1. A `samp_m2m_rule_product` + `samp_sw_reclamation_rule` pair for each product in `RECLAMATION_RULES_PRODUCT_SYSIDS`, with `create_reclamation_candidate` true. **The target instance has no M365 reclamation rules** (the 5 rules there are Slack, Smartsheet, DocuSign, Asana and the install rule).
 2. The subscription row has a user, is active, and has `licensable_software_model` set (resolved from `subscription_identifier`).
 3. Low usage: `last_activity` older than the rule's `last_activity_threshold` days; the rule's `subscription_condition` is applied if present. For Visio, Project, Copilot also needs a profile sync date within 7 days. For Power BI also needs `powerBIAPIStatus` = success on the profile and the rule older than the threshold.
 4. Downgrade: only for Office 365 or Microsoft 365 products, and only if no low-usage candidate was made for the same subscription. Uses `saas_downgrade_configuration` (stock rows such as E3 to F3, E3 to Exchange Online Plan 2, A5 to A3 for students: `source_identifier` is the SKU, `destination_identifier` the target SKU) with `saas_downgrade_config_condition`, and desktop-app usage from `samp_m365_apps_usage_report` and OneDrive/mailbox storage (`checkforDesktopUsage`, `checkforOneDriveOrMailboxUsage`, `checkforCumulativeUsage`). The E3-to-E1 case looks at Access and Publisher desktop usage; the M365 apps case looks at Excel, PowerPoint, Outlook, Word, OneNote.

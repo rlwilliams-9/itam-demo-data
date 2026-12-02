@@ -44,7 +44,7 @@ The model (`ast_contract.contract_model`, mandatory, reference to `cmdb_model`) 
 | Subscription | `84941ac0ef60300035c61ab995c0fbc4` | 10 | `contract_other`; special read ACL |
 | NDA | `1513c0a0dcba11e2a28f0800200c9a66` | 7 | `contract_other` |
 
-The sys_ids are rlwap4 values. Whether they match rlwap2 is `UNVERIFIED`.
+The sys_ids are target-instance values. Whether they match the reference instance is `UNVERIFIED`.
 
 ## ast_contract: key fields
 
@@ -100,7 +100,7 @@ The supported way to activate a draft: set `approver`; set `substate=under_revie
 
 ## Which fields can be written, and when
 
-Read from the write ACLs on rlwap4 (condition on the record):
+Read from the write ACLs on the target instance (condition on the record):
 
 | Field | Writable when |
 |---|---|

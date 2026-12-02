@@ -17,3 +17,13 @@ sys_ids of records an instance created (demo records, probe records, users), mov
 | rlwap4 | `../flows/SAM_Oracle_stage_ladder.md` | `1754089393589310cabdfe019803d627` | …in the UI. Checked 2026-11-16 (read only, browser form read of discovery model **this id**, "Database Serve… |
 | rlwap4 | `../flows/SAM_Oracle_stage_ladder.md` | `a3756a4d3ba81750608ef0ae53e45a12` | …ISSING_MATCHING_ATTRIBUTES:** the stand-in WebLogic CI "ITD-WLS-01 WebLogic" (**this id**) has empty serv… |
 | rlwap4 | `../flows/SAM_Oracle_stage_ladder.md` | `3ea5ccd33b1c5310608ef0ae53e45aab` | …probe:D-PART, In use), one device allocation of 8 to ITD-ORA-LNX01 (sys_id **this id**, deleted 2026-11… |
+| rlwap4 | `../tables/CMDB_Server_Reference_Profiles.md` | `6490101093501b50cabdfe019803d651` | …/ D / ESX host (on cmdb_ci_esx_server) / model record **this id** (name not read)… |
+| rlwap2 | `../tables/HAM_Hardware_Model_Normalization.md` | `2dbbbf8e476a61109762d706536d437b` | …The reference instance has cmdb_hardware_product_model **this id**: name ThinkServ… |
+| rlwap4 | `../tables/SAM_CMDB_Success_Advisor.md` | `4c7225843b9c9350608ef0ae53e45ac1` | …ition). The 40 version gaps are the Adobe Acrobat Pro DC 24.002.20736 model (**this id**), status Partial… |
+| rlwap4 | `../tables/SAM_SaaS_Data_Model.md` | `0277126493d81f50cabdfe019803d66a` | …cripts/ui/sam-create-okta-sso-profile-ui.mjs: ONE profile "Okta - ITAM Demo" (**this id**, draft, create_o… |
+| rlwap4 | `../tables/SAM_SaaS_Data_Model.md` | `e187566493d81f50cabdfe019803d64c` | …true). The platform created in the same second a directory_integration row (**this id**, set as the prof… |
+| rlwap4 | `../tables/SAM_SaaS_Data_Model.md` | `67b5d22093d81f50cabdfe019803d6c0` | …el: company "Okta" (abb51620…) and model "Okta Okta" (**this id**, discovery map D… |
+| rlwap4 | `../tables/SAM_SaaS_Data_Model.md` | `abb516203b905b50608ef0ae53e45a49` | …Okta software model: company "Okta" (**this id**) and model "Okta… |
+| rlwap4 | `../tables/SAM_SaaS_Data_Model.md` | `999e9ab2931c5310cabdfe019803d61e` | …Execute Now on the job form):** created rule "ITAM Demo - Okta UPN to email" (**this id**, category sso,… |
+| rlwap4 | `../tables/SAM_SaaS_Data_Model.md` | `599e52f2931c5310cabdfe019803d6c9` | …to sys_user.email, source_table stays empty) and sys_user Rob Williams (**this id**, email and user_… |
+| rlwap4 | `../tables/SAM_Windows_Server_Licensing.md` | `b19e14d493d01b50cabdfe019803d644` | …-10-28):** a second license on the Standard model, Per Device, 3 rights (SW id **this id**, 972 each) again… |

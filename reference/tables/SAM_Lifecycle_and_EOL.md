@@ -8,7 +8,7 @@ Public docs read: `calculated-lifecycles`, `create-lifecycle-averages-workspace`
 
 ## Table map
 
-| Table | Label | Parent | Scope | rlwap4 rows | Populated by |
+| Table | Label | Parent | Scope | Target-instance rows | Populated by |
 |---|---|---|---|---|---|
 | `sam_sw_product_lifecycle` | Software Product Lifecycle | none | global | 2,092,808 | Content Library download (vendor dates and approximations). Content-owned; custom and calculated rows go to the child below |
 | `sam_custom_sw_product_lifecycle` | Custom Software Product Lifecycle | `sam_sw_product_lifecycle` | global | 0 | User (New on either table) or the calculated-lifecycle job |
@@ -24,9 +24,9 @@ Public docs read: `calculated-lifecycles`, `create-lifecycle-averages-workspace`
 
 ## sam_sw_product_lifecycle_report (what the lifecycle dashboard reads)
 
-Key fields: `norm_product` (ref `samp_sw_product`), `manufacturer` (ref `core_company`), `norm_version`, `norm_full_version`, `norm_edition`, `product_type` (rlwap4 `licensable`), `install_count` (integer), `software_models` (list of models), `current_lifecycle_phase` and `current_lifecycle_phase_start_date`, `upcoming_lifecycle_phase` and `upcoming_lifecycle_phase_start_date`, date columns per phase `ga_start_date`, `eos_start_date`, `eoes_start_date`, `eol_start_date`, `pre_release_start_date`, `upgrade_start_date`, a reference to the source lifecycle row per phase (`ga_lifecycle`, `eos_lifecycle`, `eoes_lifecycle`, `eol_lifecycle`, `pre_release_lifecycle`, `upgrade_lifecycle`) and `is_*_inherited` flags, `owners`, `display_name`, `rank`. Installs link back through the install's `lifecycle report` reference (docs).
+Key fields: `norm_product` (ref `samp_sw_product`), `manufacturer` (ref `core_company`), `norm_version`, `norm_full_version`, `norm_edition`, `product_type` (the target instance `licensable`), `install_count` (integer), `software_models` (list of models), `current_lifecycle_phase` and `current_lifecycle_phase_start_date`, `upcoming_lifecycle_phase` and `upcoming_lifecycle_phase_start_date`, date columns per phase `ga_start_date`, `eos_start_date`, `eoes_start_date`, `eol_start_date`, `pre_release_start_date`, `upgrade_start_date`, a reference to the source lifecycle row per phase (`ga_lifecycle`, `eos_lifecycle`, `eoes_lifecycle`, `eol_lifecycle`, `pre_release_lifecycle`, `upgrade_lifecycle`) and `is_*_inherited` flags, `owners`, `display_name`, `rank`. Installs link back through the install's `lifecycle report` reference (docs).
 
-rlwap4 rows (2026-10-28), all platform-computed from the content library plus our installs:
+Target-instance rows (2026-10-28), all platform-computed from the content library plus our installs:
 
 | Product (display) | Current phase | GA | EOS | EOES | EOL | Installs |
 |---|---|---|---|---|---|---|
@@ -41,7 +41,7 @@ Notes: the three Microsoft 2021 products show EOL on 2026-10-13 even though the 
 ## Calculated and custom lifecycles (how to get dates for products the content lacks)
 
 - Calculated: job "SAM - Create Calculated Software Lifecycles" (weekly, `SamCalculatedLifecycleWrapper(...).process()`) finds report rows that have a GA date but lack EOS/EOES/EOL and creates `sam_custom_sw_product_lifecycle` rows using `samp_sw_lifecycle_averages` (type: custom industry average, product, or publisher; fields `average_end_of_life_period`, `average_end_of_support_period`, `average_end_of_extended_support_period` in months, `active`, `product`, `publisher`). Needs the Professional master plugin (`com.sn_samp_master` active here).
-- **The gate was off on rlwap4 and was set to `true` on 2026-10-28 (script 46, user approved).** With it false the job does nothing; the first weekly run has not been observed yet (UNVERIFIED).
+- **The gate was off on the target instance and was set to `true` on 2026-10-28 (script 46, user approved).** With it false the job does nothing; the first weekly run has not been observed yet (UNVERIFIED).
 - If the property were enabled, the existing global average (72 months EOL after GA) would put Photoshop CC 2025 EOL around 2030-10; a product or publisher average with a smaller value would bring it inside 18 months. This is arithmetic from the docs, UNVERIFIED on the instance.
 - Custom lifecycles: a user writes phase dates directly (New on `sam_sw_product_lifecycle` or `sam_custom_sw_product_lifecycle`); they win over content in the next report generation, and calculated rows are deleted at the next content update if custom ones exist.
 - The report job only aggregates products with non-zero installs, so lifecycle data for a product with no installs never appears on the dashboard.
@@ -59,11 +59,11 @@ Own fields on `samp_sw_eol_task`: `task_name` (e.g. `assess_architecture_impact`
 | A lifecycle report row whose current phase is End of Support, End of Extended Support or End of Life, or that reaches one within 18 months, with `install_count` > 0, no existing draft request, and additional installs not yet covered | `SampEOLUtil.shouldDisplayManageEOL` (read 2026-10-28) is the condition of the **Manage EOL risk** button on the report row |
 | "SAM - Generate Software Lifecycle Report" not stuck | A hung `samp_job_log` row (in progress) makes `SampEOLUtil.isLifecycleJobRunning` cancel requests; cleared by script 37 |
 | Role to act | Create/modify: `sam_admin` or itil; close tasks: `sam_user` or the assigned itil user (`canCloseTask`) |
-| Assignment groups with email for notifications | Not set on rlwap4: tasks have no group and no assignee; nothing assigns them |
+| Assignment groups with email for notifications | Not set on the target instance: tasks have no group and no assignee; nothing assigns them |
 | Procurement for the purchase branch | `com.snc.procurement` active (docs: needed for the PO) |
 | Change management for remove/upgrade/Azure | A change request with the affected CIs is created by the flow (not yet reached) |
 
-rlwap4 state: `SEOLREQ00001001` (Office 2021, stage analysis, `seol_action_initiated` 0), 12 tasks: architecture tree (1 parent + 6 children, all Closed Complete) and security tree (1 parent + 4 children, all Open). Request `current_task` is the security parent.
+Target-instance state: `SEOLREQ00001001` (Office 2021, stage analysis, `seol_action_initiated` 0), 12 tasks: architecture tree (1 parent + 6 children, all Closed Complete) and security tree (1 parent + 4 children, all Open). Request `current_task` is the security parent.
 
 ## Demo-data levers
 
@@ -75,5 +75,5 @@ Next rungs of the ladder (decide strategy, Change, purchase) are not walked; lea
 ## UNVERIFIED
 
 - RESOLVED 2026-11-05 (REST read of `sys_dictionary`): `sam_custom_sw_product_lifecycle` adds only `exclude_from_content_service` (boolean) and `reported` (boolean) to what it inherits from its parent.
-- RESOLVED 2026-11-05 (read of job `SAM - Create Calculated Software Lifecycles`, weekly, active, and script includes `SamCalculatedLifecycleWrapper`, `SAMCalculateLifecycles`): the job needs BOTH. `insertAndProcessData` returns at once unless property `com.snc.samp.generate.calculated.lifecycles` is `true` (it is `true` on rlwap4; `com.snc.samp.use_lifecycle_approximation` is also `true`). It then reads `sam_sw_product_lifecycle` (not the `_report` table) for active rows with `lifecycle_phase` = `availability` (GA), empty `norm_full_version` and a `start_date`. For each, it takes the average support periods from `samp_sw_lifecycle_averages` (order: product, publisher, custom industry average, global industry average) and creates `sam_custom_sw_product_lifecycle` rows (`source` `sn_calculated`, type `internal`) for EOS, EOL and EOES only when that phase has no row yet and the date order is valid (GA < EOS < EOES < EOL). Existing ServiceNow or internal rows for a phase are skipped (or their calculated copy deleted). `setUp` deletes all `sn_calculated` rows first, so each run rebuilds them.
+- RESOLVED 2026-11-05 (read of job `SAM - Create Calculated Software Lifecycles`, weekly, active, and script includes `SamCalculatedLifecycleWrapper`, `SAMCalculateLifecycles`): the job needs BOTH. `insertAndProcessData` returns at once unless property `com.snc.samp.generate.calculated.lifecycles` is `true` (it is `true` on the target instance; `com.snc.samp.use_lifecycle_approximation` is also `true`). It then reads `sam_sw_product_lifecycle` (not the `_report` table) for active rows with `lifecycle_phase` = `availability` (GA), empty `norm_full_version` and a `start_date`. For each, it takes the average support periods from `samp_sw_lifecycle_averages` (order: product, publisher, custom industry average, global industry average) and creates `sam_custom_sw_product_lifecycle` rows (`source` `sn_calculated`, type `internal`) for EOS, EOL and EOES only when that phase has no row yet and the date order is valid (GA < EOS < EOES < EOL). Existing ServiceNow or internal rows for a phase are skipped (or their calculated copy deleted). `setUp` deletes all `sn_calculated` rows first, so each run rebuilds them.
 - RESOLVED 2026-11-05 (script include `sn_itam_samp.SampEOLUtil` read): `supportedPhases` = `end_of_support` (`eos_start_date`), `end_of_extended_support` (`eoes_start_date`), `end_of_life` (`eol_start_date`). `isReachingEOL` flags a phase starting within the next 18 months; `shouldDisplayManageEOL` also needs `install_count` > 0, no draft request and uninstalled-from-request installs left.

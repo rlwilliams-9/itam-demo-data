@@ -145,7 +145,7 @@ Expected for success: `normalized_status=normalized`, `normalized_combination=1`
 
 ## 6. Fixing an existing un-normalized model (before/after demo)
 
-rlwap2 has `cmdb_hardware_product_model` `2dbbbf8e476a61109762d706536d437b`: name `ThinkServer TD230`, SKU `ThinkServer TD230`, blank manufacturer, `normalized_status=match not found`, 3 `alm_hardware` assets. Setting:
+The reference instance has `cmdb_hardware_product_model`: name `ThinkServer TD230`, SKU `ThinkServer TD230`, blank manufacturer, `normalized_status=match not found`, 3 `alm_hardware` assets. Setting:
 
 - `manufacturer` = `aa0a6df8c611227601cd2ed45989e0ac` (Lenovo)
 - `model_number` = `1029-1AU`

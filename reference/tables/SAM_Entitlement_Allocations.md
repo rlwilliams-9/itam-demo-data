@@ -4,7 +4,7 @@ Instance release: Australia patch 5a (glide-australia-02-11-2026__patch5aw42-10-
 
 # SAM Entitlement Allocations
 
-Instance rlwap4 (re-read 2026-10-29; first written from rlwap2 on 2026-10-22), read-only. Row counts are rlwap4 and drift as other builds run. Entitlements themselves are `alm_license` rows, documented in `alm_license_Table_Reference.md` (not repeated). The tables here record which user, device or CI consumes an entitlement.
+Instance the target instance (re-read 2026-10-29; first written from the reference instance on 2026-10-22), read-only. Row counts are the target instance and drift as other builds run. Entitlements themselves are `alm_license` rows, documented in `alm_license_Table_Reference.md` (not repeated). The tables here record which user, device or CI consumes an entitlement.
 
 ## Tables
 
@@ -65,6 +65,6 @@ Own fields: `host_class_for_vm` (string), `cloud_device_type` (string). The devi
 ## Restamp notes (rlwap4, 2026-10-29)
 
 - Structure re-read and unchanged: `alm_entitlement` (root; own fields `licensed_by` mandatory, `quantity` mandatory, `assigned_to`, `allocated_to`, `license_key`, `display_name`, `cached`), `alm_entitlement_user` (own: `group`), `alm_entitlement_asset` (own: `host_class_for_vm`, `cloud_device_type`), `alm_licenses_assigned` (only mandatory field `assigned_on`; fields as listed).
-- One table the doc did not cover: `alm_entitlement_group` (root, 0 rows on rlwap4; mandatory `group` (`sys_user_group`), `license_metric`, `software_model`). It is the target of `alm_entitlement_user.group`. Not exercised.
-- The 8,538 `alm_entitlement` rows on rlwap4 are mostly device allocations (the first 3,000 sampled were all `alm_entitlement_asset`), against 88 `alm_license` rows. How they were created is UNVERIFIED here; the allocation targets and the UI allocation route are in `SAM_Entitlement_Records.md` and `../flows/SAM_stage_ladders.md`. Do not assume the row count reflects only demo builds.
+- One table the doc did not cover: `alm_entitlement_group` (root, 0 rows on the target instance; mandatory `group` (`sys_user_group`), `license_metric`, `software_model`). It is the target of `alm_entitlement_user.group`. Not exercised.
+- The 8,538 `alm_entitlement` rows on the target instance are mostly device allocations (the first 3,000 sampled were all `alm_entitlement_asset`), against 88 `alm_license` rows. How they were created is UNVERIFIED here; the allocation targets and the UI allocation route are in `SAM_Entitlement_Records.md` and `../flows/SAM_stage_ladders.md`. Do not assume the row count reflects only demo builds.
 - `alm_licenses_assigned` has 0 rows, so its populating flow stays UNVERIFIED.
