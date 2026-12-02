@@ -9,6 +9,9 @@
 //        the asset tag). An asset already on an open refresh order is not offered by the platform; the driver then stops.
 // DRY_RUN defaults to on: the variables are set and read back, then it stops before Order Now. DRY_RUN=0 clicks Order Now and
 // prints one stable line for callers to parse:   ordered: <RITM number> <RITM sys_id>
+// Portal mode: when the classic item view redirects to a portal page (Brazil patch 2), `order` sets the fields through the portal
+// form's g_form and picks each asset in the Assets field, which offers only assets with Eligible for refresh true (dry run verified
+// on that release 2026-12-02; the live order is recorded in rlwbz1_brazil_patch2_first_build.md). `inspect` is classic only.
 // Nothing here writes a stage or a computed field: the request, item, approval, price and the aged assets'
 // `refresh_request_line` are set by the platform. Only the target instance may be used (ITAM_TARGET_HOST, required).
 // Environment: SN_INSTANCE_URL, PW_CDP (default http://localhost:9222), PLAYWRIGHT_MODULE_DIR (node_modules holding playwright),
@@ -42,6 +45,98 @@ const readBucket = (frame) => frame.evaluate((name) => {
   return { leftId: left?.id ?? null, rightId: right?.id ?? null, available: opts(left), selected: opts(right) };
 }, LIST);
 
+
+// Portal mode: used only when the classic item view is not there (Brazil patch 2 redirects it to the Legacy Catalog portal).
+// The portal form offers no list collector: Replacement model and Assets are reference fields (Assets multi-select) whose
+// qualifier lists only assets with `eligible_for_refresh` true (set by the platform's weekly eligibility job, never by this
+// driver). The values are set through the form's g_form (found in an Angular scope) and read back; an asset the platform does
+// not offer stops the driver with a clear message. Prints the same `ordered: <RITM> <sys_id>` line as the classic mode.
+async function orderOnPortal() {
+  console.log('classic item view is not available (redirected to a portal page): ordering on the Service Portal');
+  await page.goto(`${BASE}/sp?id=sc_cat_item&sys_id=${itemId}`, { waitUntil: 'domcontentloaded' });
+  for (let i = 0; i < 15; i += 1) {
+    const got = page.getByRole('button', { name: 'Got it' });
+    if (await got.count() && await got.first().isVisible().catch(() => false)) { await got.first().click().catch(() => {}); await page.waitForTimeout(800); break; }
+    if (await page.getByRole('button', { name: /^(Order Now|Submit)$/ }).first().isVisible().catch(() => false)) break;
+    await page.waitForTimeout(1000);
+  }
+  await page.getByRole('button', { name: /^(Order Now|Submit)$/ }).first().waitFor({ timeout: 60000 });
+  await page.waitForTimeout(2000);
+  const setVar = (name, value) => page.evaluate(([n, v]) => {
+    const seen = new Set();
+    const isForm = (o) => o && typeof o === 'object' && typeof o.setValue === 'function' && typeof o.getValue === 'function';
+    for (const el of document.querySelectorAll('.ng-scope, .ng-isolate-scope')) {
+      for (const sc of [angular.element(el).scope(), angular.element(el).isolateScope()]) {
+        if (!sc || seen.has(sc.$id)) continue;
+        seen.add(sc.$id);
+        for (const k of Object.keys(sc)) {
+          if (k[0] === '$') continue;
+          const form = isForm(sc[k]) ? sc[k] : (sc[k] && isForm(sc[k].g_form) ? sc[k].g_form : null);
+          if (form) { form.setValue(n, v); return { ok: true, back: String(form.getValue(n) ?? '') }; }
+        }
+      }
+    }
+    return { ok: false, back: '' };
+  }, [name, value]);
+  const type = await setVar('type_of_refresh', 'single_model');
+  if (!type.ok) throw new Error('portal mode: no g_form found on the page');
+  await page.waitForTimeout(1500);
+  const model = await setVar('replacement_model', modelId);
+  await page.waitForTimeout(2500);
+  console.log(`set replacement_model=${modelId} read back ${model.back}`);
+  if (model.back !== modelId) throw new Error('replacement model was not accepted (is it operational / In Production?)');
+  // The Assets qualifier only lists eligible assets. g_form accepts a sys_id outside it silently, so ask the field itself:
+  // type the asset into its select2 and require a match before setting the value.
+  for (const a of assets) {
+    const box = page.locator('#s2id_sp_formfield_assets input.select2-input, #s2id_sp_formfield_assets').first();
+    await box.click();
+    // A sys_id is looked up read-only for its asset tag, which is what the field searches by.
+    const tag = SYS_ID.test(a)
+      ? await page.evaluate(async (id) => (await (await fetch(`/api/now/table/alm_hardware/${id}?sysparm_fields=asset_tag`, { headers: { 'X-UserToken': window.g_ck, Accept: 'application/json' } })).json()).result?.asset_tag ?? '', a)
+      : a;
+    if (!tag) throw new Error(`asset ${a} has no asset tag to search the Assets field by`);
+    await page.keyboard.type(tag, { delay: 40 });
+    await page.waitForTimeout(3000);
+    const hit = page.locator('.select2-result-selectable:visible').first();
+    if (!(await hit.count())) {
+      const msg = await page.locator('.select2-no-results:visible').innerText().catch(() => '');
+      throw new Error(`${a} is not offered in Assets on the portal form (${msg || 'no result'}): only assets with Eligible for refresh true are listed; the weekly job SAM - Calculate Asset Refresh Eligibility sets it from the record's creation date and the model's useful life`);
+    }
+    console.log(`Assets offers: ${(await hit.innerText()).trim()}`);
+    await hit.click();
+    await page.waitForTimeout(1500);
+  }
+  const back = await page.evaluate(() => {
+    const seen = new Set();
+    for (const el of document.querySelectorAll('.ng-scope, .ng-isolate-scope')) for (const sc of [angular.element(el).scope(), angular.element(el).isolateScope()]) {
+      if (!sc || seen.has(sc.$id)) continue; seen.add(sc.$id);
+      for (const k of Object.keys(sc)) { const f = sc[k]?.g_form ?? sc[k]; if (f && typeof f.getValue === 'function' && typeof f.setValue === 'function') return String(f.getValue('assets') ?? ''); }
+    }
+    return '';
+  });
+  console.log(`assets read back ${back}`);
+  const ids = assets.filter((a) => SYS_ID.test(a));
+  if (!back || (ids.length && !ids.every((v) => back.split(',').includes(v)))) throw new Error('Assets read-back does not match the selection');
+  if (DRY_RUN) { console.log('DRY_RUN: stopped before Order Now'); return; }
+  await page.getByRole('button', { name: /^(Order Now|Submit)$/ }).first().click();
+  for (let i = 0; i < 8; i += 1) {
+    const co = page.getByRole('button', { name: 'Checkout' });
+    if (await co.count() && await co.first().isVisible().catch(() => false)) { await co.first().click(); break; }
+    if (/[?&]id=(sc_request|order_status|ticket)/.test(page.url())) break;
+    await page.waitForTimeout(1000);
+  }
+  for (let i = 0; i < 20 && !/[?&]id=(sc_request|order_status|ticket)/.test(page.url()); i += 1) await page.waitForTimeout(1000);
+  const reqId = /[?&]id=(sc_request|order_status|ticket)/.test(page.url()) ? (/sys_id=([0-9a-f]{32})/.exec(page.url())?.[1] ?? '') : '';
+  if (!reqId) throw new Error('Order Now clicked, but the portal page with the new request did not open');
+  await page.goto(`${BASE}/sc_req_item.do?sysparm_query=request=${reqId}`, { waitUntil: 'domcontentloaded' });
+  await page.waitForTimeout(6000);
+  const ritmFrame = page.frames().find((f) => f.url().startsWith(`${BASE}/sc_req_item.do`));
+  const ritm = await ritmFrame?.evaluate(() => [g_form.getValue('number'), g_form.getUniqueValue(), g_form.getValue('stage'), g_form.getDisplayValue('request')]);
+  if (!ritm?.[0]) throw new Error(`Order Now done (request ${reqId}) but its RITM form did not open; read sc_req_item where request=${reqId}`);
+  console.log(`request: ${ritm[3]} ${reqId}; stage ${ritm[2]}`);
+  console.log(`ordered: ${ritm[0]} ${ritm[1]}`);
+}
+
 const browser = await chromium.connectOverCDP(CDP);
 const page = await browser.contexts()[0].newPage();
 try {
@@ -49,7 +144,15 @@ try {
   await page.waitForTimeout(8000);
   if (/login|multifactor|auth_code/i.test(page.url())) throw new Error(`Not signed in (${new URL(page.url()).pathname}); sign in and complete MFA in the debug browser first`);
   const frame = itemFrame(page);
-  if (!frame) throw new Error(`catalog item frame not found (page is ${page.url()})`);
+  if (!frame) {
+    // A redirected item view lands on a portal catalog page (id=sc_cat_item in the URL of the page or one of its frames).
+    const redirected = [page.url(), ...page.frames().map((f) => f.url())].some((u) => /[?&%]id(=|%3D)sc_cat_item/.test(u));
+    if (!redirected || cmd !== 'order') throw new Error(`catalog item frame not found (page is ${page.url()})`);
+    await orderOnPortal();
+    process.exitCode = process.exitCode ?? 0;
+    await page.close(); await browser.close();
+    process.exit(0);
+  }
   const who = await frame.evaluate(() => window.g_user?.userName ?? window.NOW?.user_name ?? 'unknown');
   console.log(`signed in as ${who}; item ${await frame.evaluate(() => document.title)}`);
 
