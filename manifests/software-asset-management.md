@@ -334,3 +334,16 @@ Requesters: same Avery Parbol, version Angelique Schermerhorn, similar Angelo Fe
 
 Verify PASS for 146 and 144. Portal: Lucidchart as Alissa Mountjoy = similar, Adobe Acrobat as Alissa Mountjoy = same (blocked, no request). Answer counts per item in `reference/flows/SAM_software_request_check.md`.
 
+### Version and similar requesters for Acrobat, Project, Photoshop (script 147, build `sam-2026.12.02.5`, 2026-12-02)
+
+Verify PASS; re-run skips all 18 steps.
+
+| Table | Records | Notes |
+|---|---|---|
+| `cmdb_software_product_model` | +4, created in the UI, tagged | Adobe Systems Acrobat 2017 Standard, Microsoft Project 2016 Standard, Adobe Systems Photoshop CS6, Adobe Systems Lightroom. Microsoft Word and Smartsheet existing platform models used untagged |
+| `alm_license` | +5, created in the UI (Build, Publish), tagged in `comments` | Acrobat 2017 Standard ($300), Microsoft Word ($160), Project 2016 Standard ($590), Photoshop CS6 ($699): Per Device perpetual, 1 right each. Lightroom: User Subscription, 1 right, $120, start -30 / end +335 days from the run |
+| `alm_entitlement_asset` | +4 | Acrobat 2017 Std on ITD-LT-000022 (Antony Thierauf), Word on ITD-LT-000023 (Armando Kolm), Project 2016 Std on ITD-LT-000024 (Armando Papik), Photoshop CS6 on ITD-LT-000027 (Audra Cantu) |
+| `alm_entitlement_user` | +2 | Smartsheet to Athena Fontanilla (existing entitlement from build `sam-2026.10.29.3`, now 24 free), Lightroom to Barbara Hindley |
+
+No requests placed. Positions not re-reconciled after the new entitlements.
+
