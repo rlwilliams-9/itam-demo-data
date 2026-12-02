@@ -4,7 +4,7 @@ Instance release: n/a (index of repo files, no instance read) | Plugin versions:
 
 Instance-specific facts: plugin and role inventories, baselines, quirks and build notes. This is the only folder where instance names and record ids belong. Platform behaviour goes in `../tables/`, `../flows/` and `../relationships/`. Add each new note here.
 
-Instances: **rlwap4** is the build target. **rlwap2** is reference-only (fuller demo data; do not build there). **rlwhtm** is a Brazil-release instance, first built on 2026-11-25.
+Instances: **rlwap4** is the build target. **rlwap2** is reference-only (fuller demo data; do not build there). **rlwhtm** is a Brazil-release instance, first built on 2026-11-25. **rlwbz1** is a Brazil patch 2 instance, first built on 2026-12-02.
 
 ## Any instance
 
@@ -45,3 +45,9 @@ Instances: **rlwap4** is the build target. **rlwap2** is reference-only (fuller 
 |---|---|
 | [`rlwhtm_seeded_data.md`](rlwhtm_seeded_data.md) | What the platform's seeded SAM data is and who created it |
 | [`rlwhtm_brazil_build_notes.md`](rlwhtm_brazil_build_notes.md) | First ITAM Demo Builder build on Brazil patch 1: REST roles, laptop refresh run |
+
+## rlwbz1
+
+| Doc | What it holds |
+|---|---|
+| [`rlwbz1_brazil_patch2_first_build.md`](rlwbz1_brazil_patch2_first_build.md) | First build on Brazil patch 2: missing manufacturers on a new instance, the classic catalog page redirecting to a portal, why a build-created asset cannot be offered on the refresh order, and no other route to start a refresh |
