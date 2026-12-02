@@ -56,7 +56,9 @@ Full procedure (environment, MCP, browser drivers, safe writes): `reference/inst
 - Put the stage and step headings an agent would search for in the doc. Prefer a stage ladder or numbered steps over prose.
 - Keep every doc self-contained: no "as discussed", no references to chat history.
 - Record new learning (a trap, a stage ladder, a role requirement) in `reference/` in the same change that uses it.
-- Keep instance names, record sys_ids and credentials out of findings. They belong only in `reference/instance-notes/`.
+- **Instance names in findings:** name an instance only in the version stamp, the stale-release banners and short provenance notes ("verified on rlwap4, 2026-10-27", "(rlwap2, 2026-11-19)"). Everywhere else say **target instance** (the build instance, rlwap4), **reference instance** (rlwap2) or **Healthcare instance** (rlwhtm); the mapping is in `reference/instance-notes/README.md`.
+- **Record ids in findings:** a sys_id of a record the instance created (a demo record, a probe record, a user) belongs in `reference/instance-notes/instance_record_ids.md`, not in a findings doc. Platform-shipped ids that are the same on every instance (flows, decision tables, jobs, content-library products, relationship types) may stay. Record numbers (`RR...`, `RITM...`) may stay as provenance.
+- No credentials, emails or personal names in findings; say "the user" or "a test user".
 - Every manifest and reference doc starts with a version stamp:
   `Instance release: <family/patch> | Plugin versions: <...> | Verified: YYYY-MM-DD`
   If the instance release differs from a doc's stamp, treat the doc as possibly stale.

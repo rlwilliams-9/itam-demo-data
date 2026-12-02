@@ -343,15 +343,15 @@ Step-by-step results are in `HAM_stage_ladders.md`; this block lists what it set
 - **Loaner**: created by the catalog record producer, not by inserting; the Prepare task waits for start date minus lead time. The Reclaim form button (stage `deployed` only) opens a dialog (asset returned, functional, stockroom, returned on) and the platform creates and closes the reclaim task.
 - **Reclamation** (open item "whether the two flows both run"): one insert on `asset_reclamation_request` started the Hardware, Software and common Asset Reclamation flows (three contexts, `flow_context` JSON on the request). The line flow waited a minute or two on mutex retries before the stage moved.
 - **Lease**: the Begin lease expiration process link, planning tasks, and the three action flows ran as read. Extension and buyout create a purchase order that must be Ordered and Received (`lease_po_receive`) before the confirmation task closes. `isValidLeaseActionChange` was not exercised.
-- **Catalog flows**: the HAM flow's placeholder approval is skipped by the platform ("Skipping approvals due to invalid rule: ApprovesRejectsAny") and the flow waits on `sourced`. Until 2026-12-02 no catalog item was bound to Standard Hardware Asset Request on rlwap4; the demo item Standard Laptop (script 142) now is, and was walked to `complete` (`../use-cases/HAM_standard_laptop.md`). There is no Zero touch request flow here (only the draft Zero Touch Asset Refresh Flow).
+- **Catalog flows**: the HAM flow's placeholder approval is skipped by the platform ("Skipping approvals due to invalid rule: ApprovesRejectsAny") and the flow waits on `sourced`. Until 2026-12-02 no catalog item was bound to Standard Hardware Asset Request on the target instance; the demo item Standard Laptop (script 142) now is, and was walked to `complete` (`../use-cases/HAM_standard_laptop.md`). There is no Zero touch request flow here (only the draft Zero Touch Asset Refresh Flow).
 - **Demo helper warning**: RMA numbers start at `RMAO0001001` on this instance, the number the "Delete RMA" subflow deletes. Never run the DC Unload helpers here.
 
 ## Open items
 
-Answered by the rlwap4 walks and removed from this list: RMA request state values, whether both reclamation flows run, what sets `sourced` and `received`.
+Answered by the target instance's walks and removed from this list: RMA request state values, whether both reclamation flows run, what sets `sourced` and `received`.
 
 
-- Decision table contents (11 ids listed above) were not read; the flow each returns on rlwap2, and whether a customised table overrides the defaults, is unknown.
+- Decision table contents (11 ids listed above) were not read; the flow each returns on the reference instance, and whether a customised table overrides the defaults, is unknown.
 - Legacy-format flows: trigger table and condition text for Reclamation, Reclamation Line, Loaner and the ZT Refresh draft were not decoded. Step inputs and nested conditions for the Reclamation Line, Standard Hardware Asset Request, Hardware Asset Refresh Flow, Zero touch request and ZT Refresh draft were read by comment only. Loaner step conditions were read only partly.
 - What sets `refreshed` on a refresh order RITM. (`sourced` and `received`: answered, see "Requests and stock orders".)
 - Which code calls `HAMContractManagementUtils.isValidLeaseActionChange`, and the full OR conditions in Leased Asset Return step 2.

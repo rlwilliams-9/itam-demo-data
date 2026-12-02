@@ -11,6 +11,7 @@ Instances: **rlwap4** is the build target. **rlwap2** is reference-only (fuller 
 | Doc | What it holds |
 |---|---|
 | [`Connecting_to_an_instance.md`](Connecting_to_an_instance.md) | How to connect the scripts and browser drivers to a sandbox, and the safety rules for writes |
+| [`instance_record_ids.md`](instance_record_ids.md) | sys_ids of instance-created records that the findings docs describe by name (moved out of the findings 2026-12-02) |
 | [`source_tag_convention.md`](source_tag_convention.md) | How demo records are tagged per table, and the exception for base-data fixes |
 
 ## rlwap4 (build target)
