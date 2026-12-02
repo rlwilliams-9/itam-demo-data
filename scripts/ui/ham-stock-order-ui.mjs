@@ -5,8 +5,9 @@
 // Portal fallback: on a release where the classic item view is redirected to a Service Portal page (Brazil patch 2 seen, the page
 // answers 302 to /catalog?id=sc_cat_item), the classic frame does not exist. The driver then orders the same item on the Service
 // Portal (/sp?id=sc_cat_item&sys_id=<item>) as an employee does, clicks Checkout if an Order Confirmation dialog opens, and prints
-// the same `request:` line. Variables can be set there only for plain inputs and choice lists (`#sp_formfield_<name>`); a
-// reference or list collector variable stops the driver with a clear message (UNVERIFIED, no such item walked on the portal).
+// the same `request:` line. Variables are set through the form's g_form, which the portal keeps in an Angular scope on the page
+// (the same `setValue(name, value)` call as the classic form, so a reference variable takes its sys_id); a plain input or choice
+// list falls back to the field itself. The value is read back and the driver stops if it differs.
 // DRY_RUN defaults to on: the form is opened and the variables are set and read back, then it stops before Order Now.
 // Set DRY_RUN=0 (and say so to the user first) to click Order Now. Nothing here writes a stage or a computed field: the request,
 // item, approval and flow are created by the platform. Only the target instance may be used (ITAM_TARGET_HOST, required).
@@ -44,14 +45,36 @@ async function orderOnPortal() {
   for (const p of pairs) {
     const i = p.indexOf('=');
     const [name, value] = [p.slice(0, i), p.slice(i + 1)];
-    const field = page.locator(`#sp_formfield_${name}`).first();
-    const tag = await field.evaluate((e) => e.tagName.toLowerCase()).catch(() => '');
-    if (tag === 'select') await field.selectOption(value).catch(() => field.selectOption({ label: value }));
-    else if (tag === 'input' || tag === 'textarea') await field.fill(value);
-    else throw new Error(`portal mode cannot set ${name}: it is not a plain input or choice list on the portal form (reference and list collector variables are not supported there)`);
+    // The portal form keeps its g_form in an Angular scope; find it and set the value as the classic form does.
+    const viaGForm = await page.evaluate(([n, v]) => {
+      const seen = new Set();
+      const isForm = (o) => o && typeof o === 'object' && typeof o.setValue === 'function' && typeof o.getValue === 'function';
+      for (const el of document.querySelectorAll('.ng-scope, .ng-isolate-scope')) {
+        for (const sc of [angular.element(el).scope(), angular.element(el).isolateScope()]) {
+          if (!sc || seen.has(sc.$id)) continue;
+          seen.add(sc.$id);
+          for (const k of Object.keys(sc)) {
+            if (k[0] === '$') continue;
+            const form = isForm(sc[k]) ? sc[k] : (sc[k] && isForm(sc[k].g_form) ? sc[k].g_form : null);
+            if (form) { form.setValue(n, v); return { ok: true, back: String(form.getValue(n) ?? '') }; }
+          }
+        }
+      }
+      return { ok: false, back: '' };
+    }, [name, value]).catch(() => ({ ok: false, back: '' }));
+    let back = viaGForm.back;
+    if (!viaGForm.ok) {
+      const field = page.locator(`#sp_formfield_${name}`).first();
+      const tag = await field.evaluate((e) => e.tagName.toLowerCase()).catch(() => '');
+      if (tag === 'select') await field.selectOption(value).catch(() => field.selectOption({ label: value }));
+      else if (tag === 'input' || tag === 'textarea') await field.fill(value);
+      else throw new Error(`portal mode cannot set ${name}: no g_form on the page and it is not a plain input or choice list`);
+      back = await field.inputValue().catch(() => '');
+    }
     await page.keyboard.press('Tab');
     await page.waitForTimeout(1500);
-    console.log(`set ${name}=${value} read back ${await field.inputValue().catch(() => '')}`);
+    console.log(`set ${name}=${value} read back ${back}`);
+    if (back !== value) throw new Error(`portal mode: ${name} reads back ${back}, not ${value}`);
   }
   console.log(`item: ${await page.locator('h1, h2').first().innerText().catch(() => '')} | ${await page.evaluate(() => (document.body.innerText.match(/Price:\s*\S+/) ?? [''])[0])}`);
   if (DRY_RUN) { console.log('DRY_RUN: stopped before Order Now'); return; }
