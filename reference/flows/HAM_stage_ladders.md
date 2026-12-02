@@ -22,7 +22,7 @@ What happens, in order:
 
 Use the stage names in "Stage names at a glance" at the end of this doc. Prerequisites: the signed-in headed browser with its debug port (`reference/instance-notes/rlwap4_browser_validation.md`) and the Now Assist panel preflight. Flow steps can lag one to three minutes while the flow retries on a mutex; read the stage again before concluding it is stuck.
 
-Cannot be built on rlwap4: Standard Hardware Asset Request, Zero touch request (no catalog item or flow), Consume sourcing, disposal cancel at Confirmation or later (see "Not walked"). For a stage not in this doc, walk it in the browser first and add the ladder here.
+Cannot be built on rlwap4: Zero touch request (no catalog item or flow), Consume sourcing, disposal cancel at Confirmation or later (see "Not walked"). For a stage not in this doc, walk it in the browser first and add the ladder here.
 
 ## Driver rules learned (apply to every ladder)
 
@@ -374,7 +374,7 @@ Notes and gaps:
 - **Close Task deploys the asset; Deploy Asset is not needed** (tested 2026-11-19 on rlwap2, `RITM0012090`, consume path, stopped at `deployment` by the recipe). Clicking **Close Task** (`#close_sc_task`) on "Please deploy item to the user" had the same result as Deploy Asset within a minute: the asset In use, assigned to the requester, stockroom and `reserved_for` cleared, `install_date` set; the RITM `complete` and Closed Complete, the REQ Closed Complete, the flow context Complete. So the deployment is done by the Standard Hardware Asset Request flow when the task closes. The **Deploy Asset** button on that task belongs to sn_eam (condition `current.parent.parent.sourced`) and also works, but Close Task is the HAM path and has a plain `#id`. The recipe uses Close Task from version 0.1.1.
 - The asset's `request_line` stayed empty. The link from asset to request is only through the tasks.
 - On rlwap2 the Hardware Asset Workspace shell carries a CCaaS phone-simulator iframe. Drivers must find frames by URL and not take `frames()[0]`.
-- On rlwap4 no catalog item is bound to this flow ("Catalog flows" above). Check the binding before planning a build there.
+- **rlwap4 (2026-12-02):** the flow is bound to the demo item **Standard Laptop** (script 142) and was walked end to end there twice, by transfer, as an employee ordering on the Service Portal (`../use-cases/HAM_standard_laptop.md`). Differences from rlwap2: the flow context starts when the request is **approved** (the RITM sits at `waiting_for_approval` with no flow until then); **Source Request opens the classic `$source_request.do` page**, not the workspace Sourcing page (drive it with `ham-procurement-ui.mjs transfer sys_id:<SCTASK> "<destination stockroom>"`, not `ham-sourcing-ui.mjs`); an employee request leaves the **destination stockroom** empty and Submit fails with "Unable to complete operation" until one is picked. Closing the Receive line task before Prepare and Ship is accepted: Prepare is set Closed Skipped, no shipment is made, and the asset still arrives (close in ladder order). Pick and deploy were as on rlwap2: the RITM went `awaiting_pick` > `pick_complete` > `deployment` > `complete`, asset In use for the requester.
 
 ## Refresh (`sn_hamp_hw_refresh_line`, tasks `sn_hamp_hw_refresh_line_task` and `sn_itam_common_pick_task`)
 

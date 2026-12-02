@@ -1,6 +1,6 @@
 # SAM Dataset Manifest
 
-Instance release: Australia patch 5b (glide-australia-02-11-2026__patch5bw46-11-07-2026_11-11-2026_0042) | Plugin versions: sn_samp 1.0.0, sn_itam_samp 4.1.7, sn_sam_saas_int 17.6.0, sn_sam_workspace 11.0.18 (last read on patch 5a; NOT re-read on patch 5b) | Verified: 2026-11-30 Now Assist for SAM runs (scripts 140, 141, section "Now Assist for SAM runs"). Also 2026-11-30: Microsoft 365 Copilot / E7 probes and mocked feed (scripts 130-134, see the section at the end). Earlier: 2026-11-17 script 30 Adobe host rule added (tags on rlwap4, fallback elsewhere); rlwap4 dry-run plan unchanged, see "Adobe host rule" below; base-data scripts 123-125 added (dry runs only, demo counts unchanged). Earlier: 2026-11-16 counts re-read on patch 5b: installs explained (Oracle probes), license, rule and candidate rows corrected; SAM product and usage counts not re-checked. See "Count check 2026-11-16" below. Earlier: 2026-11-12 (Oracle section added, read-only counts; SAM counts not re-read); earlier: 2026-11-06 (read-only read-back, see "Read-back 2026-11-06"); earlier: 2026-11-02 (CMDB advisor tiles re-read, scripts 70 and 71 added; earlier: SaaS candidates run, `scripts/ui/sam-run-sso-job-ui.mjs`; scripts 61, 62 added; scripts 30-40 as of 2026-10-28; rlwap4 read-back 2026-10-29: 86 base installs, 86 `samp_sw_usage` rows, 0 `cmdb_sam_sw_usage` rows, 1 rule with 4 products, 21 candidates, reconciliation RR0001020, EOL request completed, change CHG0030001 Closed)
+Instance release: Australia patch 5b (glide-australia-02-11-2026__patch5bw46-11-07-2026_11-11-2026_0042) | Plugin versions: sn_samp 1.0.0, sn_itam_samp 4.1.7, sn_sam_saas_int 17.6.0, sn_sam_workspace 11.0.18 (last read on patch 5a; NOT re-read on patch 5b) | Verified: 2026-12-02 software request check and its requesters (scripts 144-145, portal walk); 2026-11-30 Now Assist for SAM runs (scripts 140, 141, section "Now Assist for SAM runs"). Also 2026-11-30: Microsoft 365 Copilot / E7 probes and mocked feed (scripts 130-134, see the section at the end). Earlier: 2026-11-17 script 30 Adobe host rule added (tags on rlwap4, fallback elsewhere); rlwap4 dry-run plan unchanged, see "Adobe host rule" below; base-data scripts 123-125 added (dry runs only, demo counts unchanged). Earlier: 2026-11-16 counts re-read on patch 5b: installs explained (Oracle probes), license, rule and candidate rows corrected; SAM product and usage counts not re-checked. See "Count check 2026-11-16" below. Earlier: 2026-11-12 (Oracle section added, read-only counts; SAM counts not re-read); earlier: 2026-11-06 (read-only read-back, see "Read-back 2026-11-06"); earlier: 2026-11-02 (CMDB advisor tiles re-read, scripts 70 and 71 added; earlier: SaaS candidates run, `scripts/ui/sam-run-sso-job-ui.mjs`; scripts 61, 62 added; scripts 30-40 as of 2026-10-28; rlwap4 read-back 2026-10-29: 86 base installs, 86 `samp_sw_usage` rows, 0 `cmdb_sam_sw_usage` rows, 1 rule with 4 products, 21 candidates, reconciliation RR0001020, EOL request completed, change CHG0030001 Closed)
 
 Target: rlwap4 (MCP `zboot`). Baseline before any build and how installs enter the platform: `reference/instance-notes/rlwap4_sam_baseline.md`. Tag convention: `reference/instance-notes/source_tag_convention.md`. Stage ladders: `reference/flows/SAM_stage_ladders.md`.
 
@@ -305,4 +305,23 @@ Every skill and agentic workflow tried in the signed-in workspace; ladders and r
 | `sn_aia_execution_plan` | platform | Plans for Evaluate (x3), Create rule, Help manage software requests (beth.anglin) |
 
 Not run: SaaS user resolution, error log skills, Microsoft licence assignment, PO branch (reasons in the doc). Positions not re-reconciled after the new Photoshop entitlement and the Visio allocation.
+
+## Software request check (scripts 144-145, builds `sam-2026.12.02.1` to `.3`, 2026-12-02)
+
+Doc: `reference/flows/SAM_software_request_check.md`. Verify PASS for both scripts; re-runs skip everything.
+
+| Table | Records | Notes |
+|---|---|---|
+| `sys_script_include` | +1 | `ITAMSoftwareRequestCheck` (global, client callable), tag in `description` |
+| `item_option_new_set`, `item_option_new` | +1 set, +4 variables | "Software entitlement check" (`software_entitlement_check`): `sw_requested_for`, `sw_check_detail`, `sw_justification`, `sw_check_result` |
+| `catalog_script_client` | +3 | "ITAM sw check - onLoad", "- requested for" (onChange, bound by the `.server.js`), "- onSubmit"; build `.3` added persistent field messages |
+| `sys_script` | +1 | "ITAM software request check note" (`sc_req_item`, async insert): writes the check to the RITM work notes |
+| `io_set_item` | +1 | Set on Microsoft Visio (script 141 item) |
+| `cmdb_software_product_model` | +2, created in the UI | Microsoft Visio 2016 Standard (product Visio, edition is Standard, version is 2016); Lucid Software Lucidchart. Tag in `description` |
+| `alm_license` | +2, created in the UI (Build, Publish) | Microsoft Visio 2016 Standard: Per Device perpetual, 1 right, $300, allocated 1. Lucid Software Lucidchart: User Subscription, start -30 days, end +335 days from the run, raised from 1 to 2 rights in the form, allocated 2. Tag in `comments` |
+| `alm_entitlement_asset` | +1 | Visio 2016 Standard on ITD-LT-000016 (Angelique Schermerhorn); created on ITDDP0088 (Abel Tuter) and moved in the form |
+| `alm_entitlement_user` | +2 | Lucidchart to Adela Cervantsz (first pick; Assigned to cannot be changed, so kept) and Angelo Ferentz |
+| `sc_request`, `sc_req_item` | +3 each, real flow (portal, impersonated) | `RITM0010018` Aileen Mottern (none), `RITM0010019` Angelique Schermerhorn (version, justification), `RITM0010020` Angelo Ferentz (similar, justification): all Microsoft Visio, auto-approved ($250), stage fulfillment (Software Procurement Flow), each with the check's work note. Avery Parbol (same) was blocked: no request |
+
+Requesters: same Avery Parbol, version Angelique Schermerhorn, similar Angelo Ferentz, none Aileen Mottern. Positions not re-reconciled after the two new entitlements.
 

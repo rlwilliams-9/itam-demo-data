@@ -1,7 +1,8 @@
 // sam-set-field-ui: sets one user-entered field on an existing record through its own form, then the form's Save button, the way an
 // admin does in the UI. Used by Probe F (reference/flows/SAM_Oracle_stage_ladder.md): Standard NUP license install_status back to In use (1),
 // and cmdb_software_product_model.auto_generate_client_access_for_allocations on Oracle Database Standard.
-// Checkbox fields take "true" / "false"; choice fields take the choice value (e.g. "1" for In use). The form is read back after Save.
+// Checkbox fields take "true" / "false"; choice fields take the choice value (e.g. "1" for In use); reference fields take the sys_id.
+// The form is read back after Save.
 //
 // DRY_RUN defaults to 1: prints the plan only. DRY_RUN=0 opens the form, sets the field, saves, and reads the value back.
 // Environment: PW_CDP (default http://localhost:9222), PLAYWRIGHT_MODULE_DIR, SN_INSTANCE_URL. Sign-in stays with the user.
@@ -37,12 +38,19 @@ if (tag === 'input:checkbox') {
 } else if (tag.startsWith('input:') && ['text', 'number', ''].includes(tag.split(':')[1])) {
   // text or number input: real keystrokes, as a user types, then Tab to commit
   await el.click(); await page.keyboard.press('Meta+A'); await page.keyboard.type(String(value), { delay: 60 }); await page.keyboard.press('Tab');
+} else if (tag === 'input:hidden' && (await f.locator(`[id="sys_display.${table}.${field}"]`).count())) {
+  // reference field: the value sits in a hidden input beside the visible display box; set it with g_form.setValue (fires the
+  // form's onChange scripts, as picking from the lookup does). Value is the referenced record's sys_id. Added 2026-12-02.
+  await f.evaluate(([fl, v]) => g_form.setValue(fl, v), [field, String(value)]);
+  await page.waitForTimeout(1500);
 } else {
   throw new Error(`unsupported control ${tag} for ${field}`);
 }
 await page.waitForTimeout(800);
 await f.locator('#sysverb_update, button#sysverb_update_bottom').first().click();
 await page.waitForTimeout(9000);
-const after = await f.evaluate((fl) => g_form.getValue(fl), field);
+// Save can navigate the frame away (back to the list or the parent record): re-find the form frame; if it is gone, the caller reads by REST.
+const f2 = page.frames().find((fr) => fr.url().startsWith(`${base}/${table}.do`) && fr.url().includes(sysId));
+const after = f2 ? await f2.evaluate((fl) => g_form.getValue(fl), field).catch(() => '(not read)') : '(form closed after Save; read by REST)';
 console.log(`${table}.${field}: ${before} -> ${after} (control ${tag}, saved)`);
 await browser.close();

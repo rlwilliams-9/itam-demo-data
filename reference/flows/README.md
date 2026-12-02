@@ -19,6 +19,7 @@ Why a separate folder: flows are product behaviour (start condition, steps, outc
 | `SAM_guided_setups.md` | Adoption Services guided setups for SAM | Where they are, how they behave, every task of the Windows Server, SQL Server, Adobe Cloud and Microsoft 365 setups; read-only UI walk on rlwap4 (2026-10-29) |
 | `SAM_stage_ladders.md` | SAM | Per-workflow steps to reach each stage (reconciliation, reclamation; EOL and playbooks unverified) |
 | `SAM_Oracle_stage_ladder.md` | SAM | Oracle Database (Per Processor) from host and instance CIs to a computed position, verified rungs, traps, rungs still to walk |
+| `SAM_software_request_check.md` | SAM (custom configuration, script 144) | Existing software check on a software catalog request: same title blocked, previous version/edition or same-category software needs a justification, server re-check in the RITM work notes; four requesters walked on the portal (2026-12-02, rlwap4) |
 | `SAM_cloud_license_type.md` | SAM | Who stamps `cloud_license_type` on installs (SAM - Stamp Cloud Installs), which tags feed it per product, and why a manual tag does not make Oracle Database BYOL (rules read 2026-11-16, not yet tested on rlwap4) |
 | `EAM_flows.md` | `sn_eam`, `sn_eam_now_assist`, plus `sn_ent` helper classification | 22 flows, 7 subflows, 15 helper subflows |
 | `HAM_stage_ladders.md` | Walked end to end on rlwap4 (2026-10-27): disposal, RMA, loaner, reclamation, lease, plus the catalog flows as far as they go | For each workflow, the UI steps, required fields and platform results that reach each stage |
