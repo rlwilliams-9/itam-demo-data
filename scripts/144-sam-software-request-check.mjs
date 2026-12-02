@@ -17,17 +17,20 @@
 //   4 item_option_new on that set                                                found through the tagged set
 //   3 catalog_script_client on that set (onLoad, onChange requested for, onSubmit) tag in description
 //   sys_script "ITAM software request check note" (sc_req_item, async insert)    tag in description
-//   io_set_item links to the items in ITEMS                                      found through the tagged set
+//   io_set_item links to the items in ITEMS (5 since 2026-12-02 .4)              found through the tagged set
 //
 //   node scripts/144-sam-software-request-check.mjs                 dry run (default)
 //   DRY_RUN=0 ITAM_TARGET_HOST=<host> node scripts/144-sam-software-request-check.mjs
 import { DRY_RUN, counts, query, insert, update, confirmInstance, printSummary, sourceTag } from './lib/servicenow.mjs';
+import { ITEMS as ITEMS_146 } from './146-sam-software-cat-items.mjs';
 
 const BUILD_VERSION = 'sam-2026.12.02.3'; // .3: persistent field messages (same: error, version/similar: info)
 const TAG = sourceTag(BUILD_VERSION);
 const TAGQ = 'descriptionSTARTSWITHsource:itam-demo-data';
 const SET_NAME = 'software_entitlement_check';
-const ITEMS = ['Microsoft Visio']; // pc_software_cat_item names (script 141 item); the set works on any item whose model is a software model
+// pc_software_cat_item names: script 141 (Microsoft Visio) and script 146 (Adobe Acrobat, Microsoft Project, Adobe Photoshop, Lucidchart).
+// The set works on any item whose model is a software model with a SAM product (stock models without a product only match "same").
+const ITEMS = ['Microsoft Visio', ...ITEMS_146.map((i) => i.name)];
 
 const SI_SCRIPT = String.raw`var ITAMSoftwareRequestCheck = Class.create();
 ITAMSoftwareRequestCheck.prototype = Object.extendsObject(global.AbstractAjaxProcessor, {

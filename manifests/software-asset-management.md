@@ -325,3 +325,12 @@ Doc: `reference/flows/SAM_software_request_check.md`. Verify PASS for both scrip
 
 Requesters: same Avery Parbol, version Angelique Schermerhorn, similar Angelo Ferentz, none Aileen Mottern. Positions not re-reconciled after the two new entitlements.
 
+### More items with the check (script 146 + 144, build `sam-2026.12.02.4`, 2026-12-02)
+
+| Table | Records | Notes |
+|---|---|---|
+| `pc_software_cat_item` | +4 | Adobe Acrobat ($239), Microsoft Project ($155), Adobe Photoshop ($263), Lucidchart ($120), on the demo models; tag in `meta`. Stock software items unchanged |
+| `io_set_item` | +4 | "Software entitlement check" on the four items (5 items in all) |
+
+Verify PASS for 146 and 144. Portal: Lucidchart as Alissa Mountjoy = similar, Adobe Acrobat as Alissa Mountjoy = same (blocked, no request). Answer counts per item in `reference/flows/SAM_software_request_check.md`.
+

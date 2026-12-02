@@ -30,6 +30,7 @@ A catalog admin creates the item in Service Catalog > Maintain Items (or the pro
 | `scripts/141-sam-now-assist-software-cat-item.mjs` | Microsoft Visio (`pc_software_cat_item`, demo Visio model, Software Procurement Flow) |
 | `scripts/142-ham-standard-laptop-cat-item.mjs` | Standard Laptop (`pc_hardware_cat_item`, Standard Hardware Asset Request); deactivates the stock "Standard Laptop" |
 | `scripts/143-ham-standard-laptop-swap-model.mjs` | Points Standard Laptop at another model (model, price, vendor, text) |
+| `scripts/146-sam-software-cat-items.mjs` | Adobe Acrobat, Microsoft Project, Adobe Photoshop, Lucidchart (`pc_software_cat_item` on demo SAM models with a product, Software Procurement Flow) |
 
 The business rule "HAM - Validation over ZTR" (`sc_cat_item`, before insert/update when the flow changes) did not object to binding Standard Hardware Asset Request on insert (2026-12-02).
 
