@@ -4,9 +4,9 @@ Instance release: Australia patch 5a (glide-australia-02-11-2026__patch5aw42-10-
 
 # SAM contracts, obligations and renewals
 
-Cluster B. Mostly docs-derived; rlwap4 reads limited to table presence and counts. Existing contract doc: `ITAM_Common_Contracts.md` and `reference/instance-notes/rlwap4_contract_notes.md` (not repeated).
+Cluster B. Mostly docs-derived; the target instance reads limited to table presence and counts. Existing contract doc: `ITAM_Common_Contracts.md` and `reference/instance-notes/rlwap4_contract_notes.md` (not repeated).
 
-## What exists on rlwap4 (read 2026-10-28)
+## What exists on the target instance (read 2026-10-28)
 
 | Item | Result |
 |---|---|
@@ -14,7 +14,7 @@ Cluster B. Mostly docs-derived; rlwap4 reads limited to table presence and count
 | `ast_contract_instance` | table exists (contract-to-asset link) |
 | `itam_contract_import` | table exists (referenced by `samp_entitlement_import.contract_import`) |
 | `sn_contract_renewal_request`, `_request_line`, `_task` | tables exist (renewal flow; not read) |
-| Obligation tables `sn_cm_obligation_obligation`, `sn_cm_obligation_task`, `ast_contract_model` | **do not exist** on rlwap4 (GlideRecord reports invalid). The Contract Management obligation and AI contract plugins (`sn_cm_obligation`, `sn_cm_gen_ai` roles) are not installed or not on this release path, so the obligation and contract-repository agentic features cannot run here. Role presence not read (UNVERIFIED) |
+| Obligation tables `sn_cm_obligation_obligation`, `sn_cm_obligation_task`, `ast_contract_model` | **do not exist** on the target instance (GlideRecord reports invalid). The Contract Management obligation and AI contract plugins (`sn_cm_obligation`, `sn_cm_gen_ai` roles) are not installed or not on this release path, so the obligation and contract-repository agentic features cannot run here. Role presence not read (UNVERIFIED) |
 | Entitlement to contract | `alm_license` has `lease_contract`, `cmn_lease_contract` (both `ast_contract`) plus `samp_m2m_ast_contract_import`; docs describe a "Contracts" related list on the entitlement |
 
 ## Features (docs)
@@ -25,14 +25,14 @@ Cluster B. Mostly docs-derived; rlwap4 reads limited to table presence and count
 | Extract entitlements from contract (Now Assist, "Contract entitlement data extraction" skill, on by default) | open an Active software contract, Import contract document, pick publisher, upload PDF/JPG/PNG (max 4 MB, 10 image pages or 25 PDF pages), review DocIntel table of predictions, create | `alm_license` rows (via the import staging `samp_entitlement_import`), attachment on contract |
 | Manage contract repository agentic workflow | upload signed contract, Initiate contract extraction; AI agent extracts metadata, computes reminder date (end date, auto-renewal clause, notice period or default notice period), extracts obligations; Playbook tab for review | contract fields updated, reminders, extracted obligation drafts |
 | Review extracted obligations | Playbook > Review obligations: Edit, Approve (creates an obligation record), Reject (deactivates for good) | `sn_cm_obligation_obligation` |
-| Obligations and tasks | on an Active contract create an obligation; recurring tasks auto-created from its schedule; ad hoc tasks one-off (role `sn_cm_obligation.obligation_fulfiller`) | obligation task records (table not on rlwap4) |
+| Obligations and tasks | on an Active contract create an obligation; recurring tasks auto-created from its schedule; ad hoc tasks one-off (role `sn_cm_obligation.obligation_fulfiller`) | obligation task records (table not on the target instance) |
 | Renewals calendar | Workspace > Renewals calendar (needs `sn_sam_workspace`, roles `sam_user`/`sam_admin`). Read from `sn_sam_workspace.RenewalsCalendarUtils` on rlwap4 (2026-10-29). **Contracts** are read through `clm_m2m_contract_asset`: the row's asset must be class `alm_license`; contract model Subscription, Software License or Maintenance; `contract.active=true` (plain boolean, default true); `ends` set and inside the look-ahead window; and (state active or expired with EMPTY substate) or (substate `renewal_rejected`/`awaiting_review` with `process=renewal`). One bar per contract, from `ends` minus the window to `ends`, cost = `total_cost`. **Entitlements** (`alm_license`) with no coverage row at all: types full/perpetual_maintenance/perpetual_software_assurance by `maintenance_expiration_date`, subscription by `end_date`, between today and the window end; none when a contract-model filter is applied. Capped at 1000 records. | read-only view over `clm_m2m_contract_asset`, `ast_contract`, `alm_license` |
 | Expiring maintenance and subscriptions | Workspace overview card/list | read-only over `alm_license` with `end_date` |
 
 ## Demo-data levers
 
 - A builder can create `ast_contract` rows (and link `lease_contract` on licenses) with the repo's contract scripts; the Renewals calendar then shows entitlements with `end_date` inside 90 days that have NO contract, and contracts expiring in 90 days with the right substate. Nothing else here is platform computed.
-- Obligations, the AI contract workflows and extraction cannot be demonstrated on rlwap4 until the Contract Management/AI plugins are added; the entitlement-from-contract skill may still be available through Otto (UNVERIFIED, not probed; no records may be created ad hoc).
+- Obligations, the AI contract workflows and extraction cannot be demonstrated on the target instance until the Contract Management/AI plugins are added; the entitlement-from-contract skill may still be available through Otto (UNVERIFIED, not probed; no records may be created ad hoc).
 - A contract covering only hardware never reaches the calendar; it needs a coverage row on a license. Script 63 builds three Adobe contracts that do (`ITD-CTR-SAM-SWL-001`, `-MNT-001`, `-SUB-001`, build `sam-2026.10.29.1`). Observed 2026-10-29: all three active with empty substate, and the calendar's own contract filter returns them over REST. Seen on screen 2026-10-29 (Software Asset Workspace > Renewals calendar, `/now/softwareasset/renewal-calendar`, `captures/renewal-calendar-initial.png`, `renewal-calendar-list.png`): at the 90-day setting the timeline shows 4 bars, the 3 Adobe contracts (each labelled only by publisher, "Adobe Systems", total cost $0.00, bar from `ends` minus 90 days to `ends`) and the Windows Server Datacenter entitlement ($24,640.00, 2026-09-27 to 2026-12-27). Window buttons: 60, 90, 120, 150 days. Other controls: Renewal type (All contracts and all entitlements), Renewal period, Filter by Publisher, calendar/list toggle; list view has Contract (grouped by contract number, 3 records) and Entitlement tabs. Clicking a bar opens an Item details side panel with an open-in-new-tab button and an Additional actions menu (menu contents not read).
 - As of 2026-10-29 the rebuilt licenses carry `end_date` / `maintenance_expiration_date` (Windows Server Datacenter 2026-12-27 has no contract, so it is an entitlement-path row).
 
@@ -60,7 +60,7 @@ Read from `sn_sam_workspace.RenewalsCalendarUtils`, `sn_itam_common.ContractRene
 | Change a date into or out of the window | Bar appears or disappears on next load. Changing a contract's `ends` also moves `removed` on its coverage rows (rule "Updates After Contract Dates Change") |
 | Add a rate card to a contract | Rule "Calculate Totals with Tax" recomputes `total_cost`; the bar cost changes |
 | Add a coverage row to a license | Entitlement bar disappears, contract bar takes over |
-| Click Renew (UI action, scope `sn_itam_common`) | Needs `ends` set, state active or expired with empty substate (or renewal_rejected / awaiting_review in a renewal), a model valid for the renewal flow (SAM: `canUseNewRenewalFlowForSAMP`), and property `sn_itam_common.sn_contract_enable_renewal_flow` = true (true on rlwap4). `createRenewRequest` inserts `sn_contract_renewal_request` (and a line), sets the contract `process_table`/`process_id` and **substate `renewal_in_process`**: the bar vanishes immediately |
+| Click Renew (UI action, scope `sn_itam_common`) | Needs `ends` set, state active or expired with empty substate (or renewal_rejected / awaiting_review in a renewal), a model valid for the renewal flow (SAM: `canUseNewRenewalFlowForSAMP`), and property `sn_itam_common.sn_contract_enable_renewal_flow` = true (true on the target instance). `createRenewRequest` inserts `sn_contract_renewal_request` (and a line), sets the contract `process_table`/`process_id` and **substate `renewal_in_process`**: the bar vanishes immediately |
 | Renewal tasks closed | `ContractRenewalUtils.getTaskHandler` runs one handler per task (contract selection, build renewal, terms and conditions, hardware/software assets, rate cards, renewal PO or manual PO, approval, confirmation). Build renewal makes the draft renewal contract |
 | Renewal contract draft to active | Rule "Validate contract updates" aborts the update until the renewal request stage is completed (PO received) for a contract created by the renewal process. When allowed, "Handle contract state updates" runs `processRenewalActivation`: old contract **state expired, substate renewed**, old coverage rows get `removed` = renewal `starts`, old active rate cards deactivated |
 | Renewal contract cancelled or deleted | Rule "Renewal contract cancellation/delete" runs `updateOriginalContract`: clears the old contract's `renewed` substate (bar returns). "Cancel Contract" UI action (role `contract_manager`, only while the contract is under a renewal request) cancels the process and child renewal contracts |
@@ -69,7 +69,7 @@ Read from `sn_sam_workspace.RenewalsCalendarUtils`, `sn_itam_common.ContractRene
 
 Consequences for a demo: a bar disappears the moment Renew is clicked (substate `renewal_in_process`), not when the renewal completes; an original contract left at state active with substate `renewed` is hidden until the renewal contract is cancelled; once `ends` passes, the daily job flips state to expired, and a contract with empty substate stays visible under "All" until it is renewed.
 
-Properties on rlwap4: `sn_itam_common.sn_contract_enable_renewal_flow` true, `contract_compliance_check_job.batching` true, `.batchSize` 5000, `.enable_override` true.
+Properties on the target instance: `sn_itam_common.sn_contract_enable_renewal_flow` true, `contract_compliance_check_job.batching` true, `.batchSize` 5000, `.enable_override` true.
 
 ## UNVERIFIED
 

@@ -4,7 +4,7 @@ Instance release: Australia patch 5a (glide-australia-02-11-2026__patch5aw42-10-
 
 # SAM Content Service, content updates and publisher packs (concept)
 
-Extends `SAM_Content_Library.md` (table-level detail, written on rlwap2). Sources: c_SAMContentService, sam-content-updates, content-job-progress, content-search-portal, manage-sam-software-library, sam-publisher-packs, opt-in / spend-detection content service docs; rlwap4 reads 2026-10-28.
+Extends `SAM_Content_Library.md` (table-level detail, written on the reference instance). Sources: c_SAMContentService, sam-content-updates, content-job-progress, content-search-portal, manage-sam-software-library, sam-publisher-packs, opt-in / spend-detection content service docs; the target instance reads 2026-10-28.
 
 ## How content gets to the instance
 
@@ -18,10 +18,10 @@ flowchart LR
   I[Opt-in: unnormalized discovery models, lifecycles, PPNs/DMAPs, processor names, license exception rules] -. SAM Premium Content Upload .-> CDS
 ```
 
-- **Download:** `cds_client_schedule` (child of `sysauto`, 65 rows on rlwap4) per target table. Offline instances use Administration > Manage Software Library (Import Software Library Content File zip; rows in `samp_import_file`, progress in `asset_job_log`). Role `cds_client_admin` for job progress.
+- **Download:** `cds_client_schedule` (child of `sysauto`, 65 rows on the target instance) per target table. Offline instances use Administration > Manage Software Library (Import Software Library Content File zip; rows in `samp_import_file`, progress in `asset_job_log`). Role `cds_client_admin` for job progress.
 - **Apply:** "SAM - Apply latest content changes" moves staged values to target columns, finds transactional data affected, updates it. Content types in an update: categories, discovery maps, normalization suggestions, product classifications, product license exception rules, product names, product types, publishers, suite definitions, model lifecycles, software model suggestions, custom product suggestions, CPE normalization rules. Custom products and custom DMAPs are never changed by updates.
 - **Software models** follow content unless the model's **Allow automated content updates** flag is cleared. Lifecycle rows added by content have source "ServiceNow" and can be deactivated, not deleted. Report: Software models with deactivated discovery maps.
-- **Audit:** `sam_content_audit` (parent `asset_content_audit`, 43,537 rows on rlwap4) records content changes.
+- **Audit:** `sam_content_audit` (parent `asset_content_audit`, 43,537 rows on the target instance) records content changes.
 - **Content lookup portal** (Store app `sn_itam_contlookup`, needs AI Search `com.glide.ais`): search/browse publishers, products, DMAPs, lifecycles, PPNs; reads `samp_sw_product`, `samp_sw_entitlement_definition` (the DMAP table) and others. First visit shows empty charts until the Historical Data Collection jobs run.
 
 ## Opt-in (sharing back)
@@ -52,5 +52,5 @@ Seven add-on plugins (request from ServiceNow; installed on rlwap4): Adobe `com.
 
 - Builder creates: nothing in the six content tables. For invented products create `samp_custom_sw_product` (publisher via `samp_custom_sw_publisher` or `core_company`), with `exclude_from_content_service` true.
 - Platform produces: all downloaded content, audit rows, suggestions.
-- Needed for content to matter: content jobs have completed (rlwap4: yes, ~580k products); real vendor names in install strings so wide-net/product maps match (see normalization doc).
+- Needed for content to matter: content jobs have completed (the target instance: yes, ~580k products); real vendor names in install strings so wide-net/product maps match (see normalization doc).
 - Phase-wise rollout (`samp_published_products`) is a presentation filter: needs property true plus rows; reconcile afterward.

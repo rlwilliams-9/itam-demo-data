@@ -21,7 +21,7 @@ Playbooks are Process Automation Designer definitions (`sys_pd_process_definitio
 | `adobe_cloud_saas` | Adobe Cloud |
 | `saas_direct_integration_set_up_playbook` | Add Direct Integration Profile (scope SaaS License Management) |
 
-- Executions: `sys_playbook_execution` and `sys_pd_context` hold none on rlwap4 (`sys_playbook_execution` 0 rows), so no playbook has been started. SAM-side state tables `sam_playbook_entitlement_setup`, `sam_sw_lifecycle_playbook`, `sam_saas_playbook_task` are empty. `samp_published_products` and `samp_sp_publisher_pack_utilization` are empty.
+- Executions: `sys_playbook_execution` and `sys_pd_context` hold none on the target instance (`sys_playbook_execution` 0 rows), so no playbook has been started. SAM-side state tables `sam_playbook_entitlement_setup`, `sam_sw_lifecycle_playbook`, `sam_saas_playbook_task` are empty. `samp_published_products` and `samp_sp_publisher_pack_utilization` are empty.
 - Workspace route: `/now/softwareasset/home` (module "Software Asset Workspace", `sys_app_module` `027006e6...`). The playbook page is the app route `playbook` with params `table,sysId` (`sys_ux_app_route` `2467d18d...`), plus `lifecycle-playbook-modal` and `saas-playbook`. The playbook launch point in the left rail was not found yet: coordinate clicks did not navigate. `UNVERIFIED`.
 - Activities are mostly `External Links` or `Iframe` types: each is a pointer to an existing SAM screen, so the playbook creates nothing itself.
 - "Value builder" content (`samp_sp_value_builder`, 58 rows, `samp_sp_vb_task` 52 rows is the per-customer task table) lists the pack/integration tasks (`category` `publisher_pack`, `integration`, `guided_setup`, ...). The Microsoft pack row is "Software Asset Management Professional for Microsoft plugin" (`plugin_app_id` `com.snc.samp.microsoft`). Others: IBM (`com.sn_samp_ibm`), Adobe (`com.sn_samp_adobe`), VMware, Citrix, Oracle (`com.snc.samp.oracle`), SAP (`com.sn_samp_sap`), Red Hat. The row for SQL Server guided setup is `guided_setup` rank -100 under `com.sn_sam_playbook`.
@@ -59,7 +59,7 @@ Pack plugin: `com.snc.samp.microsoft` (active). It does not add a new reconcilia
 
 ## 3. How host and VM link, and what drives the count
 
-### Metric rules (from the metric descriptions on rlwap4)
+### Metric rules (from the metric descriptions on the target instance)
 
 - **Per Core (Physical Core)** licenses the host: a right is consumed for every core on a physical server that has at least one install in its own OSE **or on a VM it hosts**. Enterprise edition also checks OSE count against rights. Non-Enterprise editions must be installed on the physical server only; if they are found on VMs and no Per Core (Virtual OSE) rights exist, the result is Not compliant. "Rights do not span physical servers" and "all Device Allocations should be created against the Physical Server". Minimum applies when discovered cores are below `min_core_per_processor`.
 - **Per Core (Virtual OSE)** licenses the VM: one right per virtual core of each VM with at least one install, with the `min_core_per_vm` floor.
@@ -74,7 +74,7 @@ Pack plugin: `com.snc.samp.microsoft` (active). It does not add a new reconcilia
 - Physical Windows host running Hyper-V is detected by class (`cmdb_ci_win_server` with `virtual` false is resolved through `SAMPremiumUtils.getClassFromCISysId`).
 - DR: playbook activity "disaster recovery installation conditions" and `samp_product_install_condition` (`product`, `install_condition`); `samp_install_license_options` stores a per-install licensing preference (`software_model`, `preference_source`, `preference_rank`).
 
-### Output tables (all empty on rlwap4 until a Microsoft reconciliation runs with entitlements)
+### Output tables (all empty on the target instance until a Microsoft reconciliation runs with entitlements)
 
 | Table | Holds |
 |---|---|
@@ -88,7 +88,7 @@ Pack plugin: `com.snc.samp.microsoft` (active). It does not add a new reconcilia
 
 The reconciliation also reads cost (`SamMicrosoftLicensingCostEvaluator`) to recommend Standard vs Datacenter (host layer) vs per-VM layer; the evaluator body is protected, so the break-even rule is `UNVERIFIED`.
 
-## 4. State on rlwap4 today
+## 4. State on the target instance today
 
 - `cmdb_ci_win_server` 8 rows (Windows 2003 Standard, `virtual` false, no CPU or core values, no relationships); `cmdb_ci_server` 44, `cmdb_ci_linux_server` 4. `cmdb_ci_vm_instance`, `cmdb_ci_vmware_instance`, `cmdb_ci_hyper_v_instance`, `cmdb_ci_esx_server`, `cmdb_ci_hyper_v_server`, `cmdb_ci_vcenter`, `cmdb_ci_host_cluster`, `cmdb_ci_environment`, `cmdb_environment_to_ci`: 0 rows. No `Virtualizes` relations.
 - No Windows Server installs, software models or Microsoft Windows Server entitlements exist. Only Office/Visio/Project (Microsoft) and Adobe are built.
@@ -132,7 +132,7 @@ Verified findings:
 - **Cluster preferred licensing assignment** (form `samp_device_license_assignment`, title "Cluster License Assignment": Cluster, Product, Product edition, Licensing layer physical/virtual, Product version, License metric; created through the UI form for `ITD-WSV-CLUSTER01`, Windows Server, Datacenter, physical, Per Core (Physical Core)), with the two Datacenter host allocations deleted first (user-approved; the Standard allocation to `ITD-WSD-HOST01` kept). Result (RR0001012): Datacenter `rights_consumed` **0**, `licenses_required` 0, over-licensed amount **24,640** (all 64 rights unused), Windows Server still 6 installs requiring action. So the assignment did not make the engine consume cluster cores or produce cluster rows; it is worse for the demo than the host allocations. `samp_ms_infra_lic_report` and `samp_win_sql_infra_report` remain empty.
 - **Standard (default adapter):** unchanged, consumed 24/24, reads licensed.
 - **Reverted (user chose, 2026-10-28):** the cluster assignment was deleted through its form and the Datacenter allocations re-added with `sam-allocate-license-ui.mjs` (ESX01 32, ESX02 32). RR0001013: Datacenter consumed 64/64, Standard 24/24, Windows Server PR0001047 5 licensed / 6 requiring action / Not compliant. This is the current demo state.
-- **Per Device experiment (script 45, 2026-10-28):** a second license on the Standard model, Per Device, 3 rights (SW id `b19e14d493d01b50cabdfe019803d644`, 972 each) against the 5 Standard installs. Result (RR0001014, product PR0001053): **no shortfall**. The Per Core (with CAL) license (24/24 consumed) already covers all 5 installs, so the Per Device license sits unused (consumed 0, over-licensed amount 2,916) and Windows Server stays 5 licensed / 6 requiring action (the Datacenter VMs). A shortfall on Standard would need the Per Core license replaced, not supplemented. Note: a `samp_product_result` query by `product.name` is unreliable here; filter by `product=<sys_id>` (Windows Server `ac3010460b3022002d6c650d37673a24`).
+- **Per Device experiment (script 45, 2026-10-28):** a second license on the Standard model, Per Device, 3 rights (972 each) against the 5 Standard installs. Result (RR0001014, product PR0001053): **no shortfall**. The Per Core (with CAL) license (24/24 consumed) already covers all 5 installs, so the Per Device license sits unused (consumed 0, over-licensed amount 2,916) and Windows Server stays 5 licensed / 6 requiring action (the Datacenter VMs). A shortfall on Standard would need the Per Core license replaced, not supplemented. Note: a `samp_product_result` query by `product.name` is unreliable here; filter by `product=<sys_id>` (Windows Server `ac3010460b3022002d6c650d37673a24`).
 - **Standard switched to Per Device (user chose both, 2026-10-28):** deleted through their forms: the Per Device experiment license, the Standard Per Core (with CAL) license and its `ITD-WSD-HOST01` allocation; then script 45 re-created one Standard license, Per Device, 3 rights (972 each), and reconciliation RR0001015 ran. Result: Windows Server **Not compliant**, 11 installs, 27% consumption, **3 licensed, 8 requiring action** (2 Standard + 6 Datacenter VMs), unlicensed 0, true-up 0. The workspace Remediation options (10) now include **Create Allocations** (Microsoft Windows Server Standard, 3 actionable rights, Per Device) and **Remove Unallocated Installs** (3). No Purchase Rights option or true-up cost for Windows Server, unlike Office (unlicensed 4, Purchase Rights $1,756); why is `UNVERIFIED` (the Per Device rights are not yet allocated to devices; the "Create Allocations" remediation is the platform's own route and was not clicked). Datacenter keeps Per Core (Physical Core) 64 rights, allocated 32 + 32 to ESX01/ESX02, consumed 64/64. Screenshot: `captures/sam-ms-pd-remediation.png`.
 - Not yet tried: the playbook steps "Set up environments in the CMDB" / "Run health checks", Discovery-sourced data (the plugin is inactive), whether the Microsoft calculator needs discovery-created `samp_ms_*` input rows rather than manual CIs. `UNVERIFIED`.
 

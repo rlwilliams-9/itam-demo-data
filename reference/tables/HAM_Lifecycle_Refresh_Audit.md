@@ -4,7 +4,7 @@ Instance release: Australia patch 5 (glide-australia-02-11-2026__patch5w42-10-09
 
 # HAM Lifecycle, Refresh, Audit, Reclaim and Loaner Tables
 
-Key fields only. Fields read with `SN-Get-Table-Schema` on rlwap2 (own columns; system columns omitted). Counts from `reference/instance-notes/rlwap2_population_state.md`, which lists operational totals only as a group ("refresh models 6, audits 3, reclaim tasks 8, loaner orders 5"); per-table counts for lines and tasks were not read (UNVERIFIED). Choice values and flow behaviour are `UNVERIFIED` unless stated. Job context: `reference/relationships/job_to_table_map.md`, `reference/instance-notes/rlwap2_job_summaries.md` (HAM section). ITAM Common counterparts (`sn_itam_common_refresh_line`, `sn_itam_common_reclaim_line`, `sn_itam_common_loaner_asset_order`, `sn_itam_common_asset_audit`) exist on this instance; see `ITAM_Common_Orders_and_Tasks.md`.
+Key fields only. Fields read with `SN-Get-Table-Schema` on the reference instance (own columns; system columns omitted). Counts from `reference/instance-notes/rlwap2_population_state.md`, which lists operational totals only as a group ("refresh models 6, audits 3, reclaim tasks 8, loaner orders 5"); per-table counts for lines and tasks were not read (UNVERIFIED). Choice values and flow behaviour are `UNVERIFIED` unless stated. Job context: `reference/relationships/job_to_table_map.md`, `reference/instance-notes/rlwap2_job_summaries.md` (HAM section). ITAM Common counterparts (`sn_itam_common_refresh_line`, `sn_itam_common_reclaim_line`, `sn_itam_common_loaner_asset_order`, `sn_itam_common_asset_audit`) exist on this instance; see `ITAM_Common_Orders_and_Tasks.md`.
 
 ## Overview
 
@@ -99,7 +99,7 @@ Written by "HAM - Hardware Lifecycles" (weekly) and "HAM - Daily Job" (active li
 |---|---|---|---|---|
 | `number` | string(40) | - | No (read-only) | |
 | `asset` | reference | `alm_asset` | **Yes** (read-only) | |
-| `asset_reclaim_request` | reference | `asset_reclamation_request` | **Yes** (read-only) | Parent request table exists on rlwap2; its fields were not read. |
+| `asset_reclaim_request` | reference | `asset_reclamation_request` | **Yes** (read-only) | Parent request table exists on the reference instance; its fields were not read. |
 | `stage` | workflow | - | No (read-only) | |
 | `flow_context` | reference | `sys_flow_context` | No (read-only) | |
 | `additional_info` | string(4000) | - | No | |

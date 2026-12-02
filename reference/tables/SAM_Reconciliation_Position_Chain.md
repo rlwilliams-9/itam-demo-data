@@ -4,7 +4,7 @@ Instance release: Australia patch 5a (glide-australia-02-11-2026__patch5aw42-10-
 
 # SAM chain: license -> allocation -> metric -> reconciliation result -> position
 
-Cluster B (entitlements, licensing, reconciliation). Reads on rlwap4 (`zboot`), reconciliation `RR0001015` (2026-10-28 16:35, completed, 194 entries) and `RR0001006`, plus the public Australia docs. Merged on 2026-10-29 with the former `SAM_Reconciliation_Results.md` (the table and field reference is the last section here); builds on `SAM_Entitlement_Allocations.md`. Entitlement record detail: `SAM_Entitlement_Records.md`. Metric behaviour: `SAM_License_Metric_Consumption.md`.
+Cluster B (entitlements, licensing, reconciliation). Reads on rlwap4, reconciliation `RR0001015` (2026-10-28 16:35, completed, 194 entries) and `RR0001006`, plus the public Australia docs. Merged on 2026-10-29 with the former `SAM_Reconciliation_Results.md` (the table and field reference is the last section here); builds on `SAM_Entitlement_Allocations.md`. Entitlement record detail: `SAM_Entitlement_Records.md`. Metric behaviour: `SAM_License_Metric_Consumption.md`.
 
 ## The chain in one picture
 
@@ -44,7 +44,7 @@ User input stops at `alm_license` (+ optional `alm_entitlement` allocations, con
 | `samp_sw_metric_attribute` | platform, "Create Metric Attributes" (after insert/update) | 6 rows: `max_install_per_right` on Per Device, value null (unlimited) |
 | All `samp_*_result`, `samp_licenses_*`, `samp_entitlement_result`, `samp_remediation_option`, `samp_license_position_report` | the weekly job or "Run Reconciliation" | all `system` |
 
-## Worked numbers (RR0001015 on rlwap4, Per Device, no allocations)
+## Worked numbers (RR0001015 on the target instance, Per Device, no allocations)
 
 | Model | purchased | unit cost | installs (consumed) | owned | used | needed | available | over-licensed | true-up |
 |---|---|---|---|---|---|---|---|---|---|
@@ -79,7 +79,7 @@ Position-level status: `samp_license_position_report.status` 0 = Compliant, 1 = 
 
 ## Roll-up tables
 
-- `samp_reconciliation_result` (RR number): `status`, `progress`, `total` (194 entries), `last_reconciled`, `group`/`subgroup` (`samp_group`; all rlwap4 runs use the "None" group `7de4a80c...`), `publisher` (blank = all), `recon_progress_summary` (log json). A manual workspace run and the weekly job both create one.
+- `samp_reconciliation_result` (RR number): `status`, `progress`, `total` (194 entries), `last_reconciled`, `group`/`subgroup` (`samp_group`; all the target instance runs use the "None" group `7de4a80c...`), `publisher` (blank = all), `recon_progress_summary` (log json). A manual workspace run and the weekly job both create one.
 - `samp_publisher_result`: per publisher; adds `total_products`, `compliant_products`, `unlicensed_installs`, `true_up_cost`, `over_licensed_amount`, `potential_savings`, `installs_requiring_action_reasons`, `parent_result`, `latest`, `published_status`. Drives the License Workbench cards and the "Publishers out of compliance" tab.
 - `samp_product_result` (PRnnnnnnn): per product; `licensed_installs`, `unlicensed_installs`, `actionable_installs`, `reclamation_candidates`, cost fields, `status` (0/1), `latest`.
 - `samp_software_model_result`: per model (or "Any Version and/or Edition"); adds `agreement_type`, `inactive_installs`, `ignored_installs`, `unmanaged_installs`, `unlicensed_users/cals/engines/options/subscriptions`, `actionable_*`, `latest`.
@@ -88,7 +88,7 @@ Position-level status: `samp_license_position_report.status` 0 = Compliant, 1 = 
 - `samp_licenses_required_by` (one row per consuming entity): `required_by_device`/`required_by_user`/... pointers, `licenses_required` (1 per device for Per Device), `licensing_status` (`licensed` / `not_licensed`), `not_allocated_in_use`, `remediation_option` (set on the unlicensed rows), `entitlement` (EMPTY when nothing is allocated), `additional_detail` (json, e.g. `max_install_per_right: Infinity`), `consumption_rule`. This is the "Licenses Required By" explanation tab.
 - `samp_entitlement_result` ("Rights Used By"): one row per entity using rights, `rights_used`, `used_by`, `entitlement` (empty when unallocated), `business_cost`.
 - `sam_licensed_entity_to_metric_result`: join of software entity to metric result (UNVERIFIED use).
-- `samp_remediation_option`: for each metric result with `not_allocated_in_use` > 0 or shortfall. On rlwap4: two rows, `remediation_action` `purchase_rights`, `status` `new`, `rights_needed` 4 and 10, `true_up_cost` 1,756 and 2,390, `affects_compliance` true, `purchase_order` empty (becomes a `proc_po` when the Purchase action is used). Docs add Create Allocations, Remove Unallocated Installs, Remove Allocations (not seen on rlwap4 because no allocations exist and the CAL/named metrics were not used).
+- `samp_remediation_option`: for each metric result with `not_allocated_in_use` > 0 or shortfall. On the target instance: two rows, `remediation_action` `purchase_rights`, `status` `new`, `rights_needed` 4 and 10, `true_up_cost` 1,756 and 2,390, `affects_compliance` true, `purchase_order` empty (becomes a `proc_po` when the Purchase action is used). Docs add Create Allocations, Remove Unallocated Installs, Remove Allocations (not seen on rlwap4 because no allocations exist and the CAL/named metrics were not used).
 - `samp_license_position_report` (flat copy of the metric result with publisher, product, edition, version, `status`): the "License Position" list. Docs: one row per software model per active-maintenance state; an extra row when unlicensed installs or subscriptions exist.
 - `samp_lmr_consumption_result`: per consumption rule breakdown (see `SAM_License_Metric_Consumption.md`); 0 rows on rlwap4.
 - `samp_elp_grouping_report`(+`_result`, `_filter`): Effective License Position report grouped by department, cost center, company, region or country, generated on demand from the latest recon results without re-running it; 0 rows. Needs a reconciliation that was run with a group.
@@ -97,7 +97,7 @@ Position-level status: `samp_license_position_report.status` 0 = Compliant, 1 = 
 
 - Weekly job "SAM - Software License Reconciliation" (Mon 09:00 UTC). `gs.executeNow` on the job works and finishes in under a minute for this data volume (RR0001006 and RR0001015 both done in seconds).
 - Manual: Workspace > Software asset overview or License usage > Run Reconciliation (publisher or all, optional Group and Subgroup: None, Country, Department, Company, Region, Cost Center). Classic: Software Asset > Reconciliation > Run Reconciliation. Roles `sam_user` or `sam_admin`.
-- Scope: products that have entitlements or installs. Properties on rlwap4: `recon.group` and `recon.subgroup` none, `recon.max_workers` 4, `recon.enablecustommetrics` true.
+- Scope: products that have entitlements or installs. Properties on the target instance: `recon.group` and `recon.subgroup` none, `recon.max_workers` 4, `recon.enablecustommetrics` true.
 - Each run creates a NEW set of result rows (`latest` flags move); older results stay. History grows: 69 `samp_licenses_owned`, 68 `samp_software_model_result`, 59 `samp_product_result`, 20 `samp_publisher_result`, 8 `samp_license_position_report` on 2026-10-28 after about ten runs today.
 - Reconciliation also stamps `is_reconciled`, `unlicensed_install` and the result references on installs, and `license_metric_result` on each entitlement.
 
@@ -122,7 +122,7 @@ Builder creates: software models (via the platform class, see baseline), `alm_li
 
 ## Table and field reference (from the former SAM_Reconciliation_Results.md)
 
-First written from rlwap2 on 2026-10-22; every table, field and reference below was compared with the rlwap4 dictionary on 2026-10-29 and matches unless a note says otherwise. The result tables are **output**: never create them from a build script. Create inputs (installs, `alm_license`, allocations) and run reconciliation (see "Who writes what" and "Running reconciliation" above, which are the verified account of who writes what). Counts drift with every run (about ten runs a day during builds).
+First written from the reference instance on 2026-10-22; every table, field and reference below was compared with the target instance's dictionary on 2026-10-29 and matches unless a note says otherwise. The result tables are **output**: never create them from a build script. Create inputs (installs, `alm_license`, allocations) and run reconciliation (see "Who writes what" and "Running reconciliation" above, which are the verified account of who writes what). Counts drift with every run (about ten runs a day during builds).
 
 ### Tables and counts
 
@@ -140,7 +140,7 @@ First written from rlwap2 on 2026-10-22; every table, field and reference below 
 
 All are root tables (no parent), global scope. No mandatory own fields on the result tables (checked again on rlwap4 2026-10-29; `samp_consumption_rule.display_name` is mandatory but it is a rule table, not a result).
 
-All are root tables (no parent), global scope. No mandatory own fields on the result tables (`samp_consumption_rule.display_name` is mandatory but is a rule table). Row counts on rlwap2 on 2026-10-22 for comparison: reconciliation results 68, product results 6,440, software model results 7,205, license metric results 9,029, licenses owned and required 8,723 each, entitlement results 4,903.
+All are root tables (no parent), global scope. No mandatory own fields on the result tables (`samp_consumption_rule.display_name` is mandatory but is a rule table). Row counts on the reference instance on 2026-10-22 for comparison: reconciliation results 68, product results 6,440, software model results 7,205, license metric results 9,029, licenses owned and required 8,723 each, entitlement results 4,903.
 
 ### samp_reconciliation_result (one row per run)
 
@@ -177,11 +177,11 @@ All are root tables (no parent), global scope. No mandatory own fields on the re
 | `unlimited_license`, `unrestricted_consumption`, `maintenance` | | | Flags echoed from entitlements. |
 | `group_id`, `group_table`, `group_display`, `subgroup_*` | string | | Group of the run. |
 
-Fields on rlwap4 not in the table above: `unlicensed_sap_users`, `aggregated_peak_consumption`, `legacy_license` (see the derivation table above), `display_name`, `subgroup_table`, `subgroup_display`, `subgroup_id`.
+Fields on the target instance not in the table above: `unlicensed_sap_users`, `aggregated_peak_consumption`, `legacy_license` (see the derivation table above), `display_name`, `subgroup_table`, `subgroup_display`, `subgroup_id`.
 
 ### samp_licenses_owned / samp_licenses_required
 
-Each: `licenses_owned` / `licenses_required` (number) and `license_metric_result` (reference `samp_license_metric_result`). 83 rows each on 2026-10-29, equal to the 83 metric results (on rlwap2 it was 8,723 against 9,029).
+Each: `licenses_owned` / `licenses_required` (number) and `license_metric_result` (reference `samp_license_metric_result`). 83 rows each on 2026-10-29, equal to the 83 metric results (on the reference instance it was 8,723 against 9,029).
 
 ### samp_entitlement_result ("Rights Used By") and samp_licenses_required_by
 
@@ -190,7 +190,7 @@ Both: `license_metric_result` (ref), `entitlement` (ref `alm_entitlement`), `pub
 - `samp_entitlement_result`: `rights_used`, `used_by` + `used_by_table` (document reference), `business_cost`, `parent_rights_used_by` (self).
 - `samp_licenses_required_by`: `licenses_required`, `required_by` + `required_by_table`, typed pointers `required_by_user` (`sys_user`), `required_by_device` (`cmdb_ci`), `required_by_discovered_user`, `required_by_subscription` (`samp_sw_subscription`), `required_by_cal`, `required_by_consumption`, `required_by_resource_value`, ILMT pointers, `consumption_rule`, `remediation_option`, `licensing_status`, `additional_detail`, `parent_licenses_required_by` (self).
 
-Fields on rlwap4 not in the lists above: `samp_licenses_required_by.required_by_worker_category` (Workday FSE calculation), `required_by_ilmt_discovered_computer`, `required_by_ilmt_license_usage`.
+Fields on the target instance not in the lists above: `samp_licenses_required_by.required_by_worker_category` (Workday FSE calculation), `required_by_ilmt_discovered_computer`, `required_by_ilmt_license_usage`.
 
 ### Inputs back-referenced from other tables
 

@@ -12,7 +12,7 @@ Status key: **ON INSTANCE** = read from rlwap4 on 2026-11-02. **MOCK** = propose
 
 - `cpu_count` = physical sockets. `cpu_core_count` = cores **per socket**. `cpu_core_thread` = threads per core (1 = no hyper-threading, 2 = on). Logical processors = `cpu_count` x `cpu_core_count` x `cpu_core_thread`.
 - `cmdb_hardware_product_model.socket_count` must equal the CI's `cpu_count`. The model field is entered by hand (Discovery does not set it) and drives the Oracle Standard Edition socket rule.
-- `cpu_name`, `cpu_manufacturer` and `cpu_speed` (MHz) must be filled for the Oracle and Microsoft core-factor lookup (`samp_processor_map`); on rlwap4 only 56 of 937 computers have `cpu_name` today.
+- `cpu_name`, `cpu_manufacturer` and `cpu_speed` (MHz) must be filled for the Oracle and Microsoft core-factor lookup (`samp_processor_map`); on the target instance only 56 of 937 computers have `cpu_name` today.
 - A VM has `virtual` = true and its own `cpu_count` / `cpu_core_count` (vCPUs), plus a `Virtualized by` relation to its host. The class `cmdb_ci_vmware_instance` has no CPU fields at all; use `cmdb_ci_win_server` or `cmdb_ci_linux_server` with `virtual` = true when a VM needs cores.
 - Fill `environment`, `assigned_to` (Beth Anglin, by name) and the three CPU fields on every server CI that hosts installs, or the CMDB success advisor counts the installs as gaps.
 - Tag every record with the source tag (`reference/instance-notes/source_tag_convention.md`); never write `sys_updated_on` or `discovery_source`-style fields the platform computes (see section 4).
@@ -24,7 +24,7 @@ Status key: **ON INSTANCE** = read from rlwap4 on 2026-11-02. **MOCK** = propose
 | A | PowerEdge R760 | Dell Inc. | PE-R760 | 1 on the record (vendor spec is 2U: fix) | empty on the record (MOCK 1100) | empty on the record (MOCK 2) | **ON INSTANCE** (model and 4 assets `ITD-HW-000031..34`); `socket_count` and `power_consumption` are empty, `rack_units` reads 1 |
 | B | ProLiant DL380 Gen11 | Hewlett-Packard | DL380-G11 | 2 | 1000 | 2 | MOCK (model not on instance) |
 | C | ThinkSystem SR655 V3 | Lenovo | SR655-V3 | 2 | 750 | 1 | MOCK (model not on instance) |
-| D | ESX host (on `cmdb_ci_esx_server`) | model record `6490101093501b50cabdfe019803d651` (name not read) | UNVERIFIED | UNVERIFIED | UNVERIFIED | UNVERIFIED | **ON INSTANCE** as 3 CIs `ITD-WSV-ESX01..03` sharing that model |
+| D | ESX host (on `cmdb_ci_esx_server`) | model record (name not read) | UNVERIFIED | UNVERIFIED | UNVERIFIED | UNVERIFIED | **ON INSTANCE** as 3 CIs `ITD-WSV-ESX01..03` sharing that model |
 
 New models: category Server, `useful_life` 36 months (same as the other 22 models), and the lookup key manufacturer + model number, as in `scripts/01-hardware-models.mjs`.
 
@@ -42,7 +42,7 @@ All CIs: `environment` Production, `assigned_to` Beth Anglin, `install_status` I
 | V2 | `cmdb_ci_linux_server` | ITD-VM-000051 | Red Hat Enterprise Linux 9 | true | 1 | 8 | 1 | (inherit host) | (inherit host) | (inherit host) | 32768 | 8 | MOCK |
 | V3 | `cmdb_ci_vmware_instance` | ITD-WSV-VM01..06 | (not read) | class has no field | none | none | none | none | none | none | `memory` only (16384 or 32768) | n/a | **ON INSTANCE**; cannot carry cores (class limit) |
 
-Relationships to build with each profile (relation types already on rlwap4, ids in script 41): VM `Virtualized by` host; ESX host `Member of` cluster `Members`; cluster under vCenter `ITD-WSV-VCENTER01`.
+Relationships to build with each profile (relation types already on the target instance, ids in script 41): VM `Virtualized by` host; ESX host `Member of` cluster `Members`; cluster under vCenter `ITD-WSV-VCENTER01`.
 
 Which calculation each profile feeds:
 
@@ -58,7 +58,7 @@ Which calculation each profile feeds:
 
 The data source for every CPU, memory and OS field is ServiceNow Discovery. Expected population (`UNVERIFIED`: the exact probe or pattern per class has not been read on rlwap4):
 
-Today's `discovery_source` on rlwap4 (read 2026-11-02): the four R760 CIs `ITD-SV-000031..34` read `SNAssetManagement` (the HAM asset-to-CI path created them); the host, VM and ESX CIs from script 41 are empty. No `ITD-*` server CI reads a Discovery value.
+Today's `discovery_source` on the target instance (read 2026-11-02): the four R760 CIs `ITD-SV-000031..34` read `SNAssetManagement` (the HAM asset-to-CI path created them); the host, VM and ESX CIs from script 41 are empty. No `ITD-*` server CI reads a Discovery value.
 
 | Field | Discovery source | Notes |
 |---|---|---|

@@ -4,11 +4,11 @@ Instance release: Australia patch 5a (glide-australia-02-11-2026__patch5aw42-10-
 
 > **Possibly stale (checked 2026-11-16):** rlwap4 now reports Australia patch 5b. This doc was verified on patch 5a. Re-verify before relying on it.
 
-Extends, does not repeat, `SAM_Windows_Server_Licensing.md` (playbooks, host/VM model, Windows Server experiments, scripts 41-45). Microsoft 365 / Visual Studio subscriptions belong to the SaaS cluster. Read-only on rlwap4 plus the public docs. `UNVERIFIED` = not read or not run.
+Extends, does not repeat, `SAM_Windows_Server_Licensing.md` (playbooks, host/VM model, Windows Server experiments, scripts 41-45). Microsoft 365 / Visual Studio subscriptions belong to the SaaS cluster. Read-only on the target instance plus the public docs. `UNVERIFIED` = not read or not run.
 
 ## 1. What the pack adds beyond the generic engine
 
-| Feature | Docs behavior | rlwap4 status |
+| Feature | Docs behavior | Target-instance status |
 |---|---|---|
 | Metrics (group Microsoft) | Per User, Per Device, Per Core, Per Core (with CAL), User CAL, Device CAL, Server (Per Instance), Server (Per Server), Per Processor, User Subscription; Software Assurance as an entitlement flavor ("P+SA" PPNs get the exact product version automatically; fix script "SAMP - Update generic PSA entitlements") | All present (Overview section 3) |
 | Windows Server / System Center / CIS Per Core (with CAL) | Licensed by physical cores (host) or per VM; 16-core floor per server, 8 per processor, 2 VMs per Standard right | Defaults read: `SAM_Windows_Server_Licensing.md` section 2 |

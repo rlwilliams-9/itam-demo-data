@@ -4,7 +4,7 @@ Instance release: Australia patch 5a (glide-australia-02-11-2026__patch5aw42-10-
 
 # SAM Enterprise: architecture, administration, workspace, roles
 
-Sources: public Australia docs (c_SAMOverview, c_SAMAdministration, sam-properties, config-console-*, sam-workspace*, operations-workspace, sam-installed-components, domain-separation-*) plus read-only checks on rlwap4 on 2026-10-28. Anything not seen on rlwap4 is marked UNVERIFIED. The public docs describe Australia **patch 7** features; rlwap4 is patch 5a.
+Sources: public Australia docs (c_SAMOverview, c_SAMAdministration, sam-properties, config-console-*, sam-workspace*, operations-workspace, sam-installed-components, domain-separation-*) plus read-only checks on rlwap4 on 2026-10-28. Anything not seen on rlwap4 is marked UNVERIFIED. The public docs describe Australia **patch 7** features; the target instance is patch 5a.
 
 ## 1. The building blocks in one chain
 
@@ -37,22 +37,22 @@ Dashboards (Performance Analytics, classic and workspace), Licensing (models, en
 
 ## 3. Administration tables and records
 
-| Table | Label | Parent | Notes (rlwap4 count 2026-10-28) |
+| Table | Label | Parent | Notes (target-instance count 2026-10-28) |
 |---|---|---|---|
 | `asset_job_log` | Asset Job Log | none | 6,634. High-level import/job log shown under Administration > Job Results |
 | `samp_job_log` | (SAM job log) | none | Read by jobs as a run guard (stuck "in progress" rows block jobs; see `rlwap4_sam_baseline.md`) |
 | `samp_import_file` | Samp Import File | none | 0. One row per file in a Manage Software Library import |
 | `sam_content_audit` | Sam Content Audit | `asset_content_audit` | 43,537. Audit trail of content-library changes; platform-written |
 | `cds_client_schedule` | Data Services: Download Schedule | `sysauto` | 65. The "Download Software Content: ..." jobs; first run is a full pull, then twice weekly deltas |
-| `samp_published_products` | Published Products | none | 0. Fields `publisher` (ref `samp_sw_publisher`, read-only), `product` (ref `samp_sw_product`, read-only). Only used if property `com.snc.samp.manage.published.products` = true (false on rlwap4) |
+| `samp_published_products` | Published Products | none | 0. Fields `publisher` (ref `samp_sw_publisher`, read-only), `product` (ref `samp_sw_product`, read-only). Only used if property `com.snc.samp.manage.published.products` = true (false on the target instance) |
 | `samp_pinned_user_publisher` | Pinned User Publisher | none | 0. Per-user pin of publisher cards on License usage; written by the UI, never seed |
 
-**Properties** (Administration > Properties; the Configuration Console wraps the same). Already tabulated in `rlwap4_sam_baseline.md`; additions from the doc and rlwap4 reads:
+**Properties** (Administration > Properties; the Configuration Console wraps the same). Already tabulated in `rlwap4_sam_baseline.md`; additions from the doc and the target instance reads:
 
-| Property | rlwap4 | Effect |
+| Property | The target instance | Effect |
 |---|---|---|
 | `com.snc.samp.manage.published.products` | false | When true, a "Published" filter appears on Overview/License usage and reports show only published products (phase-wise rollout). Reconcile after changing |
-| `com.snc.samp.enable.ml_normalization` | unset | Docs say default on; ML normalization needs plugin `com.sn_sam_ml_normalization` (not in rlwap4 inventory, UNVERIFIED) |
+| `com.snc.samp.enable.ml_normalization` | unset | Docs say default on; ML normalization needs plugin `com.sn_sam_ml_normalization` (not in the target instance inventory, UNVERIFIED) |
 | `com.snc.samp.ire.datasource.integration` | true (set 2026-10-28, script 46) | Must be true for third-party (IRE) feeds to trigger the SAM scheduled jobs |
 | `com.snc.samp.auto_accept_normalization_suggestion` | true | Auto-accepts a suggestion identical to the manual normalization |
 | `sn_sam_workspace.sam_license_operations_list_count` | 5000000 | Cap on the record count shown in License operations lists |
@@ -61,9 +61,9 @@ Dashboards (Performance Analytics, classic and workspace), Licensing (models, en
 
 ## 4. Install and configure path (Product Hub, Configuration Console)
 
-Product Hub (Admin Home > Software Asset Management tile; roles `sn_ia_config.ia_admin` / `ia_user`) and the **Configuration Console** (needs app `sn_samp_admin` "SAM Admin Experience", roles `sam_admin` + `sn_ia_config.ia_user`) are documented as **Australia Patch 7+**. `sn_samp_admin` is not in the rlwap4 plugin inventory, so neither exists on rlwap4 (inferred, UNVERIFIED in the UI). Console categories: Software foundations (Override customizations, Content job progress, Content Service setup, Properties, Otto skills, Migrate software installations), Governance (Scheduled jobs, Groups, Users), Data management (SSO, Direct connection). Rlwap4 equivalent: classic Administration modules and the Success portal.
+Product Hub (Admin Home > Software Asset Management tile; roles `sn_ia_config.ia_admin` / `ia_user`) and the **Configuration Console** (needs app `sn_samp_admin` "SAM Admin Experience", roles `sam_admin` + `sn_ia_config.ia_user`) are documented as **Australia Patch 7+**. `sn_samp_admin` is not in the target instance's plugin inventory, so neither exists on the target instance (inferred, UNVERIFIED in the UI). Console categories: Software foundations (Override customizations, Content job progress, Content Service setup, Properties, Otto skills, Migrate software installations), Governance (Scheduled jobs, Groups, Users), Data management (SSO, Direct connection). Rlwap4 equivalent: classic Administration modules and the Success portal.
 
-DOC CORRECTION to flag: the docs say "Migrate software installations" copies installs into `samp_m2m_candidate_install`. On rlwap4 that table (label "Software Installations", 21 rows) has a **mandatory read-only reference to `samp_sw_reclamation_candidate`** plus `software_install`, `installed_on`, `product`, `publisher`, `software_model`: it is the **removal-candidate-to-install link table** (21 rows = the 21 candidates from `rlwap4_sam_baseline.md`), not a migration target. The classic migrate action (`t_MigrateSWInstalls`) copies `cmdb_software_instance` rows into `cmdb_sam_sw_install` (UNVERIFIED on rlwap4).
+DOC CORRECTION to flag: the docs say "Migrate software installations" copies installs into `samp_m2m_candidate_install`. On the target instance that table (label "Software Installations", 21 rows) has a **mandatory read-only reference to `samp_sw_reclamation_candidate`** plus `software_install`, `installed_on`, `product`, `publisher`, `software_model`: it is the **removal-candidate-to-install link table** (21 rows = the 21 candidates from `rlwap4_sam_baseline.md`), not a migration target. The classic migrate action (`t_MigrateSWInstalls`) copies `cmdb_software_instance` rows into `cmdb_sam_sw_install` (UNVERIFIED on rlwap4).
 
 ## 5. Success portal, maturity, value builder, health check
 
@@ -74,18 +74,18 @@ DOC CORRECTION to flag: the docs say "Migrate software installations" copies ins
 | `samp_maturity_content` | SAM Maturity Content | `maturity_content` (sn_itam_common) | 25 | Shipped catalog of Crawl / Walk / Run items |
 | `samp_maturity_item` | SAM Maturity Item | `maturity_item` | 0 | Per-instance state of a content item (state New / Work in Progress / Closed Complete / Closed Skipped; maturity level and suggested level). Created when the Success portal initializes (UNVERIFIED trigger) |
 | `samp_sp_value_builder` | Software value builder task content | none | 58 | Shipped template library |
-| `samp_sp_vb_task` | SAM Value Builder Task | `task` | 52 | Tasks "created automatically" per the docs; recommends upgrades, publisher packs, integrations. 52 already exist on rlwap4 |
+| `samp_sp_vb_task` | SAM Value Builder Task | `task` | 52 | Tasks "created automatically" per the docs; recommends upgrades, publisher packs, integrations. 52 already exist on the target instance |
 | `samp_m2m_maturity_vb_task` | SAM Maturity Value Builder Tasks | none | 0 | Links maturity items to VB tasks |
 
 Maturity stages: Crawl (healthy CMDB, discovery, roles; end-user computing or SaaS), Walk (automate, datacenter/BYOL), Run (standardised, automated, rightsizing). Item types: Process, End user, SaaS, Data center, Cloud.
 
-Health check: Store app `sn_itam_health_chk` (3.0.5 on rlwap4). Weekly job "SAM - Trigger Full Scan" runs KPI categories shipped by the content service; manual Execute Scan in Success portal > Health check; results in Scan Result > Scan Findings with task creation. Checks: SQL Server, Windows Server, Oracle DB, Java, WebLogic, Microsoft 365, General. Tables not enumerated (UNVERIFIED).
+Health check: Store app `sn_itam_health_chk` (3.0.5 on the target instance). Weekly job "SAM - Trigger Full Scan" runs KPI categories shipped by the content service; manual Execute Scan in Success portal > Health check; results in Scan Result > Scan Findings with task creation. Checks: SQL Server, Windows Server, Oracle DB, Java, WebLogic, Microsoft 365, General. Tables not enumerated (UNVERIFIED).
 
 Quick start tests (`quick-tests-sam`): regression scripts per feature (PPN swap, Oracle PaaS BYOL, lifecycle on model, BYOL, CIS suites, per core MS cluster) that need demo data and publisher plugins; useful as a catalog of what demo data a publisher feature needs.
 
 ## 6. Software Asset Workspace screens
 
-Per docs: Software asset overview (landing), License usage (Publishers tab, Publisher details with Product Results, Software Model Results, License Metric Results, Removal candidates, Entitlements, Product install analysis; node map under Products with installs > License usage), License operations (Licensing, Administration, Reclamation, Contract, Discovery, Content, SAM Implementation, SaaS lists), Software asset analytics (SaaS, Discovered inventory, Optimization and savings, Lifecycle management, Cloud cost simulator, Engineering licence, Normalization and content), Success portal, Renewals calendar, Overlapping usage, Content lookup (Store app `sn_itam_contlookup` 4.1.1 on rlwap4).
+Per docs: Software asset overview (landing), License usage (Publishers tab, Publisher details with Product Results, Software Model Results, License Metric Results, Removal candidates, Entitlements, Product install analysis; node map under Products with installs > License usage), License operations (Licensing, Administration, Reclamation, Contract, Discovery, Content, SAM Implementation, SaaS lists), Software asset analytics (SaaS, Discovered inventory, Optimization and savings, Lifecycle management, Cloud cost simulator, Engineering licence, Normalization and content), Success portal, Renewals calendar, Overlapping usage, Content lookup (Store app `sn_itam_contlookup` 4.1.1 on the target instance).
 
 Verified on rlwap4 by config read (NOT by browser): scope `sn_sam_workspace`, app config "Software Asset Workspace App Config" (sys_id `d687b448077020106986e7430ad300e8`, landing path `home`) has 90 `sys_ux_app_route` rows. Route types: home (Software Asset Landing Page), overview, publishers, publisheroverviewresults, reconciliation, run-reconciliation (modal), licenseworkbench, operations ("Operations+License Setup"), reports, list-report, list, record, simplelist, removal-candidates, contracts, contract-analysis, renewal-calendar, successportal, value-builder, sam-maturity, health-check (+ modal), explanation, analytics, discovered-inventory, optimization, lifecycle-management (+ playbooks/modals), normalization-and-content-service, saas-overview, saas-playbook, saas-integration-popup, saas-domain-picker, overlapping-usage, overlapping-application, application-feature-usage, cloud-cost-simulator, cluster-360, suite-components, duplicate-sm-list, review-import-errors, elp-grouping, install-consumption-journey-map, new-entitlement-modal, create-model, software-catalog-modal, catalogsam, copyallocations, playbook, sam-guided-setups, sam-guided-setup, guided-setup-modal, product-setups, software-asset-management-foundation, itam-content-list-page / contentlookup (content lookup), cmdb-advisor-* (CMDB Advisor KPI pages), sam-asset-assist, ai-specialist-setup-page ("Setup - SAM operations AI specialist"), mra, kpi-details, confirmation-modal, page-not-found.
 
@@ -93,9 +93,9 @@ Verified on rlwap4 by config read (NOT by browser): scope `sn_sam_workspace`, ap
 
 ## 7. Roles
 
-| Role | Contains (per docs; rlwap4 containment in `rlwap4_sam_baseline.md`) | Used for |
+| Role | Contains (per docs; target-instance containment in `rlwap4_sam_baseline.md`) | Used for |
 |---|---|---|
-| `sam_admin` | sam_user, sam_spend_import, asset, model_manager, contract_manager (rlwap4 adds procurement_user, scan_user, sam_integrator, sn_cmdb_advisor.scope_editor, sn_help_setup_admin) | Import entitlements, reclamation and pattern rules, content service setup, accept/reject normalization and PPN suggestions, success goals, publish products, custom products |
+| `sam_admin` | sam_user, sam_spend_import, asset, model_manager, contract_manager (the target instance adds procurement_user, scan_user, sam_integrator, sn_cmdb_advisor.scope_editor, sn_help_setup_admin) | Import entitlements, reclamation and pattern rules, content service setup, accept/reject normalization and PPN suggestions, success goals, publish products, custom products |
 | `sam_user` | pa_viewer, cmdb_read, report_user, sn_remote_dir_sync.reader | Everything except admin: view results, run health check, create success activities, view/manually normalize, create models (with model_manager) |
 | `sam_developer` | sam_admin | Script/REST work: third-party discovery config, delete installs via API |
 | `sam_integrator` | sam_user, connection_admin, flow_operator | SaaS integration profiles. Can see OAuth registry across domains: assign with care |
@@ -107,7 +107,7 @@ Verified on rlwap4 by config read (NOT by browser): scope `sn_sam_workspace`, ap
 
 ## 8. Domain separation
 
-Support level Enhanced (data and process separation from Paris). Needs `com.glide.domain.msp_extensions.installer`, PA Domain Support, SAM Professional. Content (CDS) data must sit in the **global** domain. Reconciliation and normalization settings are per domain (domain-specific application properties: `com.snc.samp.manage.published.products`, Oracle recon level, auto-accept suggestion); software lifecycle reports are generated at the domain level where compliance reporting is set (domain-sep-sam-lifecycle). Third-party IRE payloads stamp the domain of the calling user; send from the CI's own domain. Debug logs: property `asset.log_level`. rlwap4 uses no domain separation (UNVERIFIED but nothing in notes).
+Support level Enhanced (data and process separation from Paris). Needs `com.glide.domain.msp_extensions.installer`, PA Domain Support, SAM Professional. Content (CDS) data must sit in the **global** domain. Reconciliation and normalization settings are per domain (domain-specific application properties: `com.snc.samp.manage.published.products`, Oracle recon level, auto-accept suggestion); software lifecycle reports are generated at the domain level where compliance reporting is set (domain-sep-sam-lifecycle). Third-party IRE payloads stamp the domain of the calling user; send from the CI's own domain. Debug logs: property `asset.log_level`. The target instance uses no domain separation (UNVERIFIED but nothing in notes).
 
 ## Demo-data levers
 

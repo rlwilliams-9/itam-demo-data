@@ -5,8 +5,8 @@ Instance release: Australia patch 5a (glide-australia-02-11-2026__patch5aw42-10-
 > **Possibly stale (checked 2026-11-16):** rlwap4 now reports Australia patch 5b. This doc was verified on patch 5a. Re-verify before relying on it.
 
 **Source:** field table generated May 2026 from an Australia Patch 1 schema dump, then spot-checked against rlwap2.  
-**Verified 2026-10-29 on rlwap4:** every column row below was compared with `sys_dictionary` for `alm_license` and `alm_asset` (name, reference target, mandatory flag). 156 of 171 match; 15 are **not in the rlwap4 dictionary** (listed under "Not on rlwap4" at the end) and no reference or mandatory flag differs. The 7 mandatory fields hold (`purchased_rights`, `product_type`, `license_metric`, `software_model` on `alm_license`; `model_category`, `model`, `quantity` on `alm_asset`). One own field is not in this doc: `ai_automation_type` (string). Types, descriptions and the "Common values" lists were not re-checked, so those stay as first written.  
-**Earlier check, 2026-10-22 on rlwap2:** the 7 mandatory fields; type, reference target and mandatory flag for 11 fields (`software_model`, `purchased_rights`, `product_type`, `license_metric`, `metric_group`, `publisher_part_number`, `rights`, `unlimited_license`, `maintenance`, `license_duration`, `agreement_type`); the two `u_` fields and which table each sits on. **Description text and types were UNVERIFIED against patch 5 and still are.**  
+**Verified 2026-10-29 on rlwap4:** every column row below was compared with `sys_dictionary` for `alm_license` and `alm_asset` (name, reference target, mandatory flag). 156 of 171 match; 15 are **not in the target instance's dictionary** (listed under "Not on rlwap4" at the end) and no reference or mandatory flag differs. The 7 mandatory fields hold (`purchased_rights`, `product_type`, `license_metric`, `software_model` on `alm_license`; `model_category`, `model`, `quantity` on `alm_asset`). One own field is not in this doc: `ai_automation_type` (string). Types, descriptions and the "Common values" lists were not re-checked, so those stay as first written.  
+**Earlier check, 2026-10-22 on the reference instance:** the 7 mandatory fields; type, reference target and mandatory flag for 11 fields (`software_model`, `purchased_rights`, `product_type`, `license_metric`, `metric_group`, `publisher_part_number`, `rights`, `unlimited_license`, `maintenance`, `license_duration`, `agreement_type`); the two `u_` fields and which table each sits on. **Description text and types were UNVERIFIED against patch 5 and still are.**  
 **Parent Table:** `alm_asset` (Asset), which is a root table (no parent)  
 **Module Path:** Software Asset > Entitlements > Software Entitlements
 
@@ -312,8 +312,8 @@ Instance release: Australia patch 5a (glide-australia-02-11-2026__patch5aw42-10-
 |---|---|---|---|
 | Device Allocations | `alm_entitlement_asset` | `licensed_by` → `alm_license` (inherited from `alm_entitlement`) | Maps specific devices (CIs) to entitlement rights for Per Device and Per Named Device metrics. |
 | User Allocations | `alm_entitlement_user` | `licensed_by` → `alm_license` (inherited from `alm_entitlement`) | Maps specific users to entitlement rights for Per Named User metrics. |
-| License Keys | `samp_sw_license_key` | `software_entitlement` → `alm_license` (mandatory; 0 rows on rlwap4) | Stores license keys/activation codes associated with this entitlement. |
-| License Metric Results | `samp_license_metric_result` | No direct `alm_license` reference on rlwap4; reached through `samp_entitlement_result.entitlement` → `alm_entitlement` → `licensed_by` | Reconciliation output — compliance position per metric. |
+| License Keys | `samp_sw_license_key` | `software_entitlement` → `alm_license` (mandatory; 0 rows on the target instance) | Stores license keys/activation codes associated with this entitlement. |
+| License Metric Results | `samp_license_metric_result` | No direct `alm_license` reference on the target instance; reached through `samp_entitlement_result.entitlement` → `alm_entitlement` → `licensed_by` | Reconciliation output — compliance position per metric. |
 | Metric Attributes | `samp_sw_metric_attribute` | No `alm_license` reference: keyed by `software_model`, `license_metric`, `metric_group` (9 rows) | Custom metric attributes for specific reconciliation scenarios. |
 | Rights Used By | `samp_entitlement_result` | `entitlement` → `alm_entitlement` (not `alm_license`) | Detailed breakdown of which users/devices consumed rights post-reconciliation. |
 
@@ -326,7 +326,7 @@ alm_asset (Asset, root table, no parent)
   └── alm_license (Software Entitlement)
 ```
 
-Earlier versions of this doc showed `cmdb` as the parent of `alm_asset`. On rlwap2 `alm_asset` has no super class (checked 2026-10-22). `alm_asset` and `cmdb_ci` are linked by the `ci` / `asset` reference fields, not by inheritance; see `reference/relationships/CMDB_Asset_Reconciliation_Data_Quality.md`.
+Earlier versions of this doc showed `cmdb` as the parent of `alm_asset`. On the reference instance `alm_asset` has no super class (checked 2026-10-22). `alm_asset` and `cmdb_ci` are linked by the `ci` / `asset` reference fields, not by inheritance; see `reference/relationships/CMDB_Asset_Reconciliation_Data_Quality.md`.
 
 `alm_license` inherits all fields from `alm_asset`, which is why fields like `model`, `model_category`, `quantity`, `install_status`, `stockroom`, and physical asset tracking fields appear on software entitlements even though many are not relevant for software licensing.
 
@@ -334,6 +334,6 @@ Earlier versions of this doc showed `cmdb` as the parent of `alm_asset`. On rlwa
 
 *Field reference generated from an Australia Patch 1 schema dump; partially re-verified on rlwap2 (patch 5) on 2026-10-22, see the header. Field availability may vary by release and installed plugins.*
 
-## Not on rlwap4 (checked 2026-10-29)
+## Not on the target instance (checked 2026-10-29)
 
-The dictionary for `alm_license` and `alm_asset` on rlwap4 has no column for these rows above: `consumer`, `account`, `primary_contact`, `purchase_order`, `purchase_order_line`, `receipt`, `receipt_task`, `shipment_detail`, `daas_asset`, `daas_account`, `number`, `skip_sync_to_ib`, `install_base`, `u_purchase_type`, `u_eligible_for_a_new_laptop`. The two `u_` fields were instance customisations on rlwap2 (see the section above); where the others come from is UNVERIFIED (CSM install base, DaaS and procurement receipt plugins are the likely source). Do not write them in a rlwap4 build. The "Key Related Lists" table was also corrected on 2026-10-29: allocation rows reference `alm_license` through `licensed_by`, and the reconciliation result tables reference `alm_entitlement`, not `alm_license`.
+The dictionary for `alm_license` and `alm_asset` on the target instance has no column for these rows above: `consumer`, `account`, `primary_contact`, `purchase_order`, `purchase_order_line`, `receipt`, `receipt_task`, `shipment_detail`, `daas_asset`, `daas_account`, `number`, `skip_sync_to_ib`, `install_base`, `u_purchase_type`, `u_eligible_for_a_new_laptop`. The two `u_` fields were instance customisations on the reference instance (see the section above); where the others come from is UNVERIFIED (CSM install base, DaaS and procurement receipt plugins are the likely source). Do not write them in a target-instance build. The "Key Related Lists" table was also corrected on 2026-10-29: allocation rows reference `alm_license` through `licensed_by`, and the reconciliation result tables reference `alm_entitlement`, not `alm_license`.

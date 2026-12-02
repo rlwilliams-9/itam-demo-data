@@ -4,7 +4,7 @@ Instance release: Australia patch 5a (glide-australia-02-11-2026__patch5aw42-10-
 
 # SAM license metrics: how each type consumes installs, users and devices
 
-Cluster B. Extends `SAM_License_Metrics.md` (rlwap2 snapshot). rlwap4 reads: `samp_sw_license_metric` 172 rows, `samp_sw_metric_group` 13, `samp_license_metric_config` 14, `samp_sw_metric_attribute` 6, `samp_sw_resource_value` 0, `samp_concurrent_license_consumption` 0, `samp_consumption_rule` 0. Behaviour descriptions come from the Australia docs (c_SAMLicenseMetrics, sw-metric-attributes, explanation-rights-post-recon, concurrent-licenses, add-custom-license-metric, create-resource-value-record) except where marked VERIFIED (observed on rlwap4 reconciliation).
+Cluster B. Extends `SAM_License_Metrics.md` (reference-instance snapshot). The target instance reads: `samp_sw_license_metric` 172 rows, `samp_sw_metric_group` 13, `samp_license_metric_config` 14, `samp_sw_metric_attribute` 6, `samp_sw_resource_value` 0, `samp_concurrent_license_consumption` 0, `samp_consumption_rule` 0. Behaviour descriptions come from the Australia docs (c_SAMLicenseMetrics, sw-metric-attributes, explanation-rights-post-recon, concurrent-licenses, add-custom-license-metric, create-resource-value-record) except where marked VERIFIED (observed on rlwap4 reconciliation).
 
 ## Metric tables (rlwap4)
 
@@ -32,7 +32,7 @@ Metric `rank_allocated` / `rank_unallocated` order the metrics reconciliation tr
 | User CAL / Device CAL / User-Device CAL | Counts users/devices accessing a server product (client access records, `samp_sw_client_access` and breakdowns, or CAL usage data). No Create Allocations/Remove Unallocated remediation for CALs | client access records or `samp_user_device_license_consumption` |
 | User Subscription (Microsoft, Adobe, Subscription group) | One right per active unique subscription record (`samp_sw_subscription`) assigned to a user. Allocated in use = allocation + subscription; Not allocated in use = subscription only; Allocated not in use = allocation, no subscription | subscriptions (integration data) |
 | Per Processor (Common/Microsoft/Oracle/Citrix/VMware/IBM) | Processors on the physical server (Microsoft: processors / `Maximum processors per right`); Oracle: cores x core factor (`samp_processor_factor_map`), Hyper-Threading flag for AWS VMs | server CIs with CPU data |
-| Per Core (Common) | cores = CPU core count x CPU count; `Minimum cores per processor` attribute | CPU and core counts on servers (server CIs on rlwap4 have none) |
+| Per Core (Common) | cores = CPU core count x CPU count; `Minimum cores per processor` attribute | CPU and core counts on servers (server CIs on the target instance have none) |
 | Per Core (Microsoft) / Per Core with CAL | Licensable cores = max(processors x max(min cores per processor, cores), min cores per server (16)); VMs min 8 cores; Per Core with CAL also uses Maximum active OSEs per server (2) and Maximum installs per OSE (1); cluster-level for ESX hosts in a cluster (peak capacity if vMotion/DRS); packs via `rights_per_license_pack` x `number_of_packs` | host, cluster and VM CIs with cores (see `SAM_Windows_Server_Licensing.md`) |
 | Server (Per Server) / Server (Per Instance) | Per Server licenses a physical server and its hosted VMs; Per Instance a set number of installs on a server/VM | server install records |
 | Named User Plus / Employee (Oracle) | NUP counts users or the physical host (minimums per processor); Employee counts all employees, true-up shown for one subscription year; Employee prices come from `samp_price_tier` through override license cost ranges | Oracle options data (`samp_oracle_*`) |
@@ -47,13 +47,13 @@ Metric `rank_allocated` / `rank_unallocated` order the metrics reconciliation tr
 
 ## Per-entity calculation example (Per Device, docs)
 
-Device D9WW4HYV (MacBook) with one Office 2016 install: rights = max(ceil(licensable installs 1 / max installs per right), 1) = 1. When `max installs per right` is unlimited (value `Infinity` in `additional_detail`) the ceil term is 0 so the max-with-1 rule yields exactly 1 per device. VERIFIED same json on rlwap4 `samp_licenses_required_by`.
+Device D9WW4HYV (MacBook) with one Office 2016 install: rights = max(ceil(licensable installs 1 / max installs per right), 1) = 1. When `max installs per right` is unlimited (value `Infinity` in `additional_detail`) the ceil term is 0 so the max-with-1 rule yields exactly 1 per device. VERIFIED same json on the target instance `samp_licenses_required_by`.
 
 ## Consumption rules, pools
 
 `samp_consumption_rule` restricts which entities may consume an entitlement; `samp_sw_ent_consumption_rule.license_pool` reserves rights for a rule's entity; `unrestricted_consumption` on the entitlement lets others consume too, with the pools reserved. Not supported for IBM RVU/UVU and Workday. Per-rule breakdown goes to `samp_lmr_consumption_result` (`license_pool`, `allocated_in_use`, `not_allocated_in_use`, `allocated_not_in_use`, `rights_used`); `samp_licenses_required_by.consumption_rule` stamps the rule an entity satisfied. If no active rule is linked, anyone may consume.
 
-## BYOL / BYOS (docs, no rlwap4 data)
+## BYOL / BYOS (docs, no target-instance data)
 
 BYOL (Microsoft SQL Server and Windows Server on AWS, Azure, GCP IaaS; Oracle Database editions) and BYOS (RHEL) determine compliance for cloud hosts from CI data: cloud provider, shared vs dedicated host, SA or not. Rules per provider are in byol-license-rules (for example AWS shared host Windows Server: BYOL not supported). Inputs are cloud-host CIs via discovery/integrations (`samp_cloud_host_configuration`, `samp_aws_hyperthreading`); result lands in the normal metric result, with `cloud_provider`, `virtual`, `host_type` on `samp_licenses_required_by`. UNVERIFIED on rlwap4: tables exist, 0 rows not checked.
 
@@ -67,4 +67,4 @@ BYOL (Microsoft SQL Server and Windows Server on AWS, Azure, GCP IaaS; Oracle Da
 
 ## UNVERIFIED
 
-Rank direction; exact CAL accounting on rlwap4; ~~which of the 14 `samp_license_metric_config` rows are tiered~~ (RESOLVED 2026-11-05, REST read: exactly one is tiered, `RVU_DPTB_STD Config`, `tier_calculation_mode` cumulative; the other 13 are `metric_category` volume with no tier mode); Per User behaviour with missing `assigned_to` (docs say reconciliation might not work for M365).
+Rank direction; exact CAL accounting on the target instance; ~~which of the 14 `samp_license_metric_config` rows are tiered~~ (RESOLVED 2026-11-05, REST read: exactly one is tiered, `RVU_DPTB_STD Config`, `tier_calculation_mode` cumulative; the other 13 are `metric_category` volume with no tier mode); Per User behaviour with missing `assigned_to` (docs say reconciliation might not work for M365).

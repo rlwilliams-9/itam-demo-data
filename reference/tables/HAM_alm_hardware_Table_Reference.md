@@ -4,10 +4,10 @@ Instance release: Australia patch 5 (glide-australia-02-11-2026__patch5w42-10-09
 
 # Hardware Asset Table Reference: `alm_hardware`
 
-**Instance:** rlwap2 (read-only verification)
+**Instance:** the reference instance (read-only verification)
 **Parent table:** `alm_asset` (Asset)
 **Child tables:** none (sys_db_object query for `super_class.name=alm_hardware` returned only `alm_hardware` itself)
-**Rows on rlwap2:** 2,840 (population state, 2026-10-21); `alm_asset` total 29,683
+**Rows on the reference instance:** 2,840 (population state, 2026-10-21); `alm_asset` total 29,683
 **Related docs:** `../instance-notes/rlwap2_Table_Schema_Reference.md` sec. 2 and 6.2 (summary), `HAM_Stockroom_and_Transfer.md`, `HAM_Lifecycle_Refresh_Audit.md`, `HAM_RMA_and_Disposal.md`, `../relationships/CMDB_Asset_Reconciliation_Data_Quality.md`
 
 How this was verified: `SN-Get-Table-Schema` on `alm_hardware` returns only the fields defined on the table itself (18 columns). The inherited `alm_asset` fields were read from `sys_dictionary` (`name=alm_asset`, 144 elements, collection rows excluded). Field labels, types, reference targets and the mandatory flag are as returned. Choice values, defaults and business-rule behaviour were NOT read and are marked `UNVERIFIED` where a description depends on them.

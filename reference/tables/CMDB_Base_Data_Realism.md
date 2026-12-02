@@ -8,7 +8,7 @@ Related: `CMDB_Server_Reference_Profiles.md` (the demo server profiles these rul
 
 ## 1. What base data looks like (read 2026-11-17)
 
-| Problem | rlwap2 (reference, reads only) | rlwap4 (base scope) | Why it matters |
+| Problem | The reference instance (reference, reads only) | The target instance (base scope) | Why it matters |
 |---|---|---|---|
 | Server CIs with no CPU data | 5,745 (audit) | 40 servers with at least one empty CPU or RAM field (none with an empty `cpu_count`) | Per-core calculators get `NaN` for an empty count (`SAM_Server_CI_Data_Requirements.md` section 1) |
 | Install hosts with no CPU or RAM | 9,006 installs (audit) | 43 hosts (40 Intel MacBooks, 3 Dell Pro 14): `ram` empty on all 43, CPU counts on 3 | Advisor "missing CPU" tile; on-prem-to-cloud recommendation reads `ram` |
@@ -17,11 +17,11 @@ Related: `CMDB_Server_Reference_Profiles.md` (the demo server profiles these rul
 | Install hosts with no environment | 25,679 installs (audit) | 43 hosts, 65 installs | Advisor "missing environment" tile |
 | Install hosts with no assigned user | 4,152 installs (audit) | 0 | Advisor "missing assigned to" tile, reclamation and allocation targets |
 
-Patterns seen in the rlwap2 samples (they shape the rules below):
+Patterns seen in the reference instance's samples (they shape the rules below):
 
 - **Partial CPU data:** `cpu_count` set but `cpu_core_count`, `cpu_core_thread` and `ram` empty; `ram` = -1 on several servers (an "unknown" value, treated as empty). `cpu_speed` sometimes set with no `cpu_name`.
 - **VMs that say `virtual` = false:** cloud-host names (`172.15.x.y-n.compute.<domain>`), serials starting `VMware-` or `MSF_VMware-`, manufacturer VMware/VMWARE, models such as `VMware7,1`. These come from security-scanner and OT feeds (SG-Rapid7, SGO-Datadog, SG-OT MSFT D4IoT).
-- **Wrong manufacturer:** 10 of the 22 rlwap2 "Apple showing Windows" rows are not Macs at all: models Surface Pro Laptop, ThinkServer TD230, Latitude 5000, Precision WorkStation T1600, DX Series, PanelView Plus 6, all cloud VMs with a VMware serial. Two more (MacBook Pro 15", iMac 27") carry Mac models but also VMware serials and cloud names, so they are VMs with a wrong make too. The other 12 are real Mac models (iMac 27", MacBook Air 13") with decades-old Windows strings (XP, NT 4.0, 2000 Server, 98), source "Other Automated" or empty.
+- **Wrong manufacturer:** 10 of the 22 the reference instance "Apple showing Windows" rows are not Macs at all: models Surface Pro Laptop, ThinkServer TD230, Latitude 5000, Precision WorkStation T1600, DX Series, PanelView Plus 6, all cloud VMs with a VMware serial. Two more (MacBook Pro 15", iMac 27") carry Mac models but also VMware serials and cloud names, so they are VMs with a wrong make too. The other 12 are real Mac models (iMac 27", MacBook Air 13") with decades-old Windows strings (XP, NT 4.0, 2000 Server, 98), source "Other Automated" or empty.
 - **Model and make disagree:** server CIs with make "Asus" and model "XPS 14z", make "Dell" and model "EliteBook 850 Gen 4", make "IBM" and model "Lenovo BladeCenter HS22". The rules use the CI's own `manufacturer` first, then the model name.
 
 ## 2. CPU and RAM profiles (script 123)
@@ -74,11 +74,11 @@ Field meaning (`CMDB_Server_Reference_Profiles.md` section 1): `cpu_count` = soc
 | `cmdb_ci_esx_server` | ESX | 8.0.3 | as script 50 |
 | `cmdb_ci_aix_server` | AIX | 7.3 | `UNVERIFIED` version |
 | `cmdb_ci_solaris_server` | Solaris | 11.4 | |
-| `cmdb_ci_linux_server` | Linux Red Hat | 9.4 | existing base choice; "Red Hat Enterprise Linux" also appears on rlwap4 as a non-choice value |
+| `cmdb_ci_linux_server` | Linux Red Hat | 9.4 | existing base choice; "Red Hat Enterprise Linux" also appears on the target instance as a non-choice value |
 | `cmdb_ci_win_server`, `cmdb_ci_server` | Windows Server 2019 / 2022 / 2025 | 10.0.17763 / 10.0.20348 / 10.0.26100 | about 30 / 50 / 20 % by hash, so a base fleet lags; a generic `cmdb_ci_server` with no OS is treated as Windows |
 | Other server classes (`cmdb_ci_unix_server`, `cmdb_ci_cloud_host`, HP-UX and others) | no rule | | reported |
 | `cmdb_ci_computer`, Apple make, Mac model, Apple silicon | macOS Golden Gate 27 (27.0), about 30 % macOS Tahoe 26 (26.7) | | as script 53 |
-| `cmdb_ci_computer`, Apple make, Mac model, Intel | Mac OS 10 (OS/X) | 10.15.7 | the value 474 base Macs already carry on rlwap4; 10.15.7 is the last 10.x release |
+| `cmdb_ci_computer`, Apple make, Mac model, Intel | Mac OS 10 (OS/X) | 10.15.7 | the value 474 base Macs already carry on the target instance; 10.15.7 is the last 10.x release |
 | `cmdb_ci_computer`, Apple make, not a Mac model or virtual-like | no rule | | **reported as a likely wrong manufacturer**, nothing written |
 | `cmdb_ci_computer`, Mac model, make not Apple | no rule | | reported as a likely wrong manufacturer |
 | `cmdb_ci_computer`, any other make | Windows 11 Enterprise | 10.0.26200 (25H2), about 30 % 10.0.26100 (24H2) | as script 53 |
@@ -109,7 +109,7 @@ The value must be an active choice on the instance, or the row fails. A Developm
 3. Servers, virtual-like CIs and any non-computer class: `SERVER_OWNER` (default Beth Anglin, resolved by name, the repo's default approver and owner); if no active user has that name, the first active user with a department, by name then sys_id.
 4. End-user computers (class exactly `cmdb_ci_computer`): the next active user with a department who is not yet `assigned_to` on any computer, users by name then sys_id, hosts by name then sys_id, one device each. This is rule 3 of `scripts/lib/allocation-targets.mjs` ("active users with a department, by name") with one device per user. With no free user left the host is reported and stays empty.
 
-Deterministic for a given instance state; after a live run the field is filled, so a re-run changes nothing. Platform side effect: the asset-CI synchroniser may copy `assigned_to` from the CI to the linked asset (`UNVERIFIED` on rlwap4). Rule 4 has not been exercised on rlwap4 (every base host there already has an owner); rule 3 was exercised by a dry run with `SCOPE='demo'` (14 demo hosts -> Beth Anglin).
+Deterministic for a given instance state; after a live run the field is filled, so a re-run changes nothing. Platform side effect: the asset-CI synchroniser may copy `assigned_to` from the CI to the linked asset (`UNVERIFIED` on the target instance). Rule 4 has not been exercised on rlwap4 (every base host there already has an owner); rule 3 was exercised by a dry run with `SCOPE='demo'` (14 demo hosts -> Beth Anglin).
 
 ## 5. Dry-run plans on rlwap4 (2026-11-17, `SCOPE='base'`, nothing written)
 

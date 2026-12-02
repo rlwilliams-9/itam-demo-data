@@ -4,7 +4,7 @@ Instance release: Australia patch 5a (glide-australia-02-11-2026__patch5aw42-10-
 
 > **Possibly stale (checked 2026-11-16):** rlwap4 now reports Australia patch 5b. This doc was verified on patch 5a. Re-verify before relying on it.
 
-Read-only on rlwap4 (schema from `sys_dictionary`, counts from `GlideAggregate`) plus the public Australia docs. Overview and cross-pack comparison: `SAM_Publisher_Packs_Overview.md`. `UNVERIFIED` = not read or not run.
+Read-only on the target instance (schema from `sys_dictionary`, counts from `GlideAggregate`) plus the public Australia docs. Overview and cross-pack comparison: `SAM_Publisher_Packs_Overview.md`. `UNVERIFIED` = not read or not run.
 
 ## 1. What the pack adds
 
@@ -15,13 +15,13 @@ Rules from the docs:
 - **Per Processor** = cores x core factor (Oracle Processor Core Factor Table), on the physical server (or the vCPUs in cloud; factor table not applicable in cloud). Allocating a database with NUP or Per Processor auto-allocates its options and packs with the same metric.
 - **Employee** (Java SE): one right per employee; units come from `samp_sw_resource_value` rows (`units_consumed`); cost from tiers in `samp_price_tier`.
 - **Standard Edition socket rule:** SE 4 sockets, SE1 2, SE2 2 per server; violations create a removal candidate (message quoted in the docs). Sockets are not discovered: they are entered by hand on `cmdb_hardware_product_model` (field `Socket count`).
-- **Partitioning:** soft (VMware, Nutanix) and hard (IBM LPAR, Solaris LDOM/Zone) rules; cloud (AWS, Azure; hyper-threading halves vCPU licenses); multitenant (see section 3). VMware aggregation is chosen by property `com.snc.samp.oracle.reconlevel` (esx / cluster / vcenter; rlwap4 = cluster) and host affinity by `com.snc.samp.oracle.hostaffinityenabled` (false). Domain-separated copies exist as application properties.
+- **Partitioning:** soft (VMware, Nutanix) and hard (IBM LPAR, Solaris LDOM/Zone) rules; cloud (AWS, Azure; hyper-threading halves vCPU licenses); multitenant (see section 3). VMware aggregation is chosen by property `com.snc.samp.oracle.reconlevel` (esx / cluster / vcenter; the target instance = cluster) and host affinity by `com.snc.samp.oracle.hostaffinityenabled` (false). Domain-separated copies exist as application properties.
 - **Allocations:** allocations on a physical host are valid ("Allocated in use"); on a VM invalid ("Allocated not in use").
 - **Reconciliation** runs weekly or on demand (the common job); results "Rights Used By" (`samp_entitlement_result`) and "Rights Needed By" (`samp_remediation_result`) per named user, device, physical host.
 
 ## 2. Tables
 
-| Table | Label | Parent | Rows on rlwap4 | Key fields | Populated by |
+| Table | Label | Parent | Rows on the target instance | Key fields | Populated by |
 |---|---|---|---|---|---|
 | `cmdb_ci_db_ora_instance` | Oracle Instance | CMDB DB instance class | 0 | `name`, `sid`, `edition`, `version`, `host` > `cmdb_ci_server`, `host_name`, `is_clustered`, `cdb_yn`, `instance_count`, `tcp_port`, `oracle_home`, **`software_install` > `cmdb_sam_sw_install`**, `is_reconciled`, `discovery_source` | Discovery (Oracle patterns) or a third-party payload (IRE). The job **SAM - Software Asset Connections** finds instances with null `software_install`, creates the install and fills the field (class mapped through `cmdb_sam_sw_name_mapping`: Oracle Database Server, Oracle WebLogic Server). Computed: `software_install`, `is_reconciled` |
 | `samp_oracle_options` | Oracle Options | none | 0 | `option`, `instance` > `cmdb_ci_appl`, `currently_used`, `detected_usage`, `detected_usage_type`, `first_usage`, `last_usage`, `total_samples`, `sample_interval`, `version`, `licensable`, `software_model` > `cmdb_software_product_model`, `software_model_result`, `license_metric_result`, `product_result`, `is_reconciled`, `unlicensed_option` | Input: discovery/payload (`related` rows of the Oracle instance, `option`, `currently_used`). Computed: model, result links, `is_reconciled`, `unlicensed_option` |
@@ -38,20 +38,20 @@ Rules from the docs:
 
 Results (generic): `samp_license_metric_result`, `samp_product_result`, `samp_software_model_result`, `samp_licenses_required(_by)`, `samp_license_consumption_details` (processor name, processors, cores, CPU count/core count/thread, core factor, CPU speed). There is **no `samp_oracle_*infra*` table**: the "Oracle infrastructure report" (columns: Required by, Database option, Version, Edition, Software model, License metric result, Licenses required, Model ID, CPU manufacturer/type/count/core count/thread, Oracle core factor, CPU speed, Purchased, OS, Socket count) and "Oracle Database deployments per agreement" (Name, Product, Version, Edition, License metric, Agreement type ULA/Generic, Cloud provider, Cloud service type PaaS/IaaS) are reports (`UNVERIFIED` exact source tables), workspace route License usage > Reports.
 
-Software model fields used by Oracle (`cmdb_software_product_model`): `database_option`, `database_option_condition`, `is_option`, `edition`, `inference_option`, `edition_operator`. Separate model and entitlement per database, per option, per pack (doc example: "Oracle Database 12c R1 Enterprise" and "... Partitioning"). rlwap4 has 5 Oracle sample software models from base data; no Oracle entitlement (`alm_license` metric group Oracle = 0).
+Software model fields used by Oracle (`cmdb_software_product_model`): `database_option`, `database_option_condition`, `is_option`, `edition`, `inference_option`, `edition_operator`. Separate model and entitlement per database, per option, per pack (doc example: "Oracle Database 12c R1 Enterprise" and "... Partitioning"). The target instance has 5 Oracle sample software models from base data; no Oracle entitlement (`alm_license` metric group Oracle = 0).
 
 ## 3. Inputs the reconciliation needs
 
-- Host CI (`cmdb_ci_server` family): `cpu_count`, `cpu_core_count`, `cpu_core_thread`, `cpu_name`/`cpu_manufacturer`/`cpu_speed` (core factor lookup; on rlwap4 674 of 937 computers have `cpu_core_count`, only 56 have `cpu_name`), `os`, model with socket count.
+- Host CI (`cmdb_ci_server` family): `cpu_count`, `cpu_core_count`, `cpu_core_thread`, `cpu_name`/`cpu_manufacturer`/`cpu_speed` (core factor lookup; on the target instance 674 of 937 computers have `cpu_core_count`, only 56 have `cpu_name`), `os`, model with socket count.
 - Oracle instance CI related to the host (`Runs on::Runs`, instance child of the server) with `edition` and `version`; install row (created by the Connections job).
-- For VMware: `cmdb_ci_vmware_instance` -> `cmdb_ci_esx_server` -> `cmdb_ci_vcenter_cluster` -> `cmdb_ci_vcenter` (`samp_va_dbview_details`). The ITD-WSV infrastructure on rlwap4 already has vCenter, 3 ESX (2 x 16 cores) and VMs; the cluster class `cmdb_ci_vcenter_cluster` was not counted (the Windows doc notes cluster CIs were seeded as `ITD-WSV-CLUSTER01`; class `UNVERIFIED`).
+- For VMware: `cmdb_ci_vmware_instance` -> `cmdb_ci_esx_server` -> `cmdb_ci_vcenter_cluster` -> `cmdb_ci_vcenter` (`samp_va_dbview_details`). The ITD-WSV infrastructure on the target instance already has vCenter, 3 ESX (2 x 16 cores) and VMs; the cluster class `cmdb_ci_vcenter_cluster` was not counted (the Windows doc notes cluster CIs were seeded as `ITD-WSV-CLUSTER01`; class `UNVERIFIED`).
 - For multitenant: PDB count per instance; the 12c/18c/19c rules in `samp_oracle_multitenant_rule` (EE 12c: >1 user PDB needs the Multitenant option; max 252; SE 19: up to 3 PDBs free). How PDB count reaches the platform (CDB/PDB CI fields) is `UNVERIFIED`.
 - For options: `samp_oracle_options` rows, normally from the GLAS app; the older pattern route is retained only for instances upgraded from Rome or earlier.
 - Not available by remediation for options/packs: "Remove Unallocated Installs" and "Remove Unlicensed Installs".
 
 ## 4. Payload shape (docs: "Sample payload for Oracle software install records")
 
-IRE-style JSON to `cmdb_ci_db_ora_instance` with `related` -> `samp_oracle_options` (`option`, `currently_used`), and a server CI (`cmdb_ci_linux_server`: `name`, `ip_address`, `cpu_count`, `os`, `ram`, ...) joined by relation `Runs on::Runs` (parent 0, child 1). Requires `com.snc.samp.ire.datasource.integration` true so the scheduled jobs process third-party data (true on rlwap4 as of 2026-11-06). Relation direction: the **instance is the parent and the host the child** of `Runs on::Runs`; the reverse is rejected with MISSING_DEPENDENCY. Walked end to end: `reference/flows/SAM_Oracle_stage_ladder.md`.
+IRE-style JSON to `cmdb_ci_db_ora_instance` with `related` -> `samp_oracle_options` (`option`, `currently_used`), and a server CI (`cmdb_ci_linux_server`: `name`, `ip_address`, `cpu_count`, `os`, `ram`, ...) joined by relation `Runs on::Runs` (parent 0, child 1). Requires `com.snc.samp.ire.datasource.integration` true so the scheduled jobs process third-party data (true on the target instance as of 2026-11-06). Relation direction: the **instance is the parent and the host the child** of `Runs on::Runs`; the reverse is rejected with MISSING_DEPENDENCY. Walked end to end: `reference/flows/SAM_Oracle_stage_ladder.md`.
 
 ## 5. Demo-data levers
 
