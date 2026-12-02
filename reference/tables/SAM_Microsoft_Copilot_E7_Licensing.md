@@ -4,6 +4,8 @@ Instance release: Australia patch 5b | Plugin versions: sn_samp 1.0.0, sn_itam_s
 
 Purpose: give a demo builder enough of Microsoft's late-2026 licensing model to stage Copilot and E7 data that a SAM buyer will recognise, and record what the SAM content library already holds for it. Part 1 is Microsoft's model (web facts with their source and date; most sources are licensing consultancies, so treat prices as list-price guidance and anything marked `UNVERIFIED` as unconfirmed against Microsoft's own Product Terms). Part 2 is the platform content found on the instance. The demo story built on it is `../use-cases/SAM_microsoft_copilot_e7.md`.
 
+
+> **Where Microsoft 365 is covered.** Microsoft's licensing model (Copilot, E7, Agent 365, SA): `SAM_Microsoft_Copilot_E7_Licensing.md`. How the M365 feed fills the tables and makes recommendations: `SAM_M365_Feed_and_Recommendations.md`. Profile, Graph permissions, job order and license types: `SAM_SaaS_Microsoft365_Adobe_and_Integrations.md`. Table fields: `SAM_SaaS_Data_Model.md`. The demo story and its build: `../use-cases/SAM_microsoft_copilot_e7.md`.
 ## Part 1. Microsoft's model (as of 2026-11-30)
 
 ### 1.1 The three ways to buy Copilot seats

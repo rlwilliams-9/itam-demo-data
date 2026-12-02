@@ -4,7 +4,7 @@ Instance release: Australia patch 5 (glide-australia-02-11-2026__patch5w42-10-09
 
 # HAM Lifecycle, Refresh, Audit, Reclaim and Loaner Tables
 
-Key fields only. Fields read with `SN-Get-Table-Schema` on rlwap2 (own columns; system columns omitted). Counts from `reference/instance-notes/rlwap2_population_state.md`, which lists operational totals only as a group ("refresh models 6, audits 3, reclaim tasks 8, loaner orders 5"); per-table counts for lines and tasks were not read (UNVERIFIED). Choice values and flow behaviour are `UNVERIFIED` unless stated. Job context: `reference/relationships/job_to_table_map.md`, `reference/instance-notes/rlwap2_ham_job_summaries.md`. ITAM Common counterparts (`sn_itam_common_refresh_line`, `sn_itam_common_reclaim_line`, `sn_itam_common_loaner_asset_order`, `sn_itam_common_asset_audit`) exist on this instance; see `ITAM_Common_Orders_and_Tasks.md`.
+Key fields only. Fields read with `SN-Get-Table-Schema` on rlwap2 (own columns; system columns omitted). Counts from `reference/instance-notes/rlwap2_population_state.md`, which lists operational totals only as a group ("refresh models 6, audits 3, reclaim tasks 8, loaner orders 5"); per-table counts for lines and tasks were not read (UNVERIFIED). Choice values and flow behaviour are `UNVERIFIED` unless stated. Job context: `reference/relationships/job_to_table_map.md`, `reference/instance-notes/rlwap2_job_summaries.md` (HAM section). ITAM Common counterparts (`sn_itam_common_refresh_line`, `sn_itam_common_reclaim_line`, `sn_itam_common_loaner_asset_order`, `sn_itam_common_asset_audit`) exist on this instance; see `ITAM_Common_Orders_and_Tasks.md`.
 
 ## Overview
 

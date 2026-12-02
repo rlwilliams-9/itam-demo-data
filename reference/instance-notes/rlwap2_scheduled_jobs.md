@@ -4,7 +4,7 @@ Instance release: Australia patch 5 (glide-australia-02-11-2026__patch5w42-10-09
 
 > **Release not re-checked (2026-11-16):** this doc is stamped against rlwap2, a reference-only instance. Its current release was not read. Treat as possibly stale.
 
-**Incomplete for SAM:** this list was filtered by scope and misses about 50 SAM jobs that live in the global scope and a few other scopes (e.g. normalization, licensing data, reclamation, SAP and Citrix). They are covered in `rlwap2_sam_job_summaries.md`. Find SAM jobs by name (`STARTSWITH SAM`) as well as by scope.
+**Incomplete for SAM:** this list was filtered by scope and misses about 50 SAM jobs that live in the global scope and a few other scopes (e.g. normalization, licensing data, reclamation, SAP and Citrix). They are covered in `rlwap2_job_summaries.md` (SAM section). Find SAM jobs by name (`STARTSWITH SAM`) as well as by scope.
 
 Source: `sysauto` (and child classes) filtered to ITAM/HAM/SAM scopes. 151 jobs, all active at time of survey. Last-run times were not captured; the content-download jobs (`cds_client_schedule`) pull from the content library and are on-demand or weekly.
 
@@ -39,7 +39,7 @@ Run type is the `run_type` field. Class is `sys_class_name`: `sysauto_script` = 
 
 ## sn_eam (25) and sn_ent (1)
 
-Added 2026-10-22. Full detail in `rlwap2_eam_job_summaries.md`. No jobs exist in `sn_eamfam`, `sn_eamhc`, `sn_ai_eam_adv` or `sn_eam_now_assist`.
+Added 2026-10-22. Full detail in `rlwap2_job_summaries.md` (EAM section). No jobs exist in `sn_eamfam`, `sn_eamhc`, `sn_ai_eam_adv` or `sn_eam_now_assist`.
 
 | Job | Class | Run type |
 |---|---|---|

@@ -4,7 +4,7 @@ Instance release: Australia patch 5a (glide-australia-02-11-2026__patch5aw42-10-
 
 > **Possibly stale (checked 2026-11-16):** rlwap4 now reports Australia patch 5b. This doc was verified on patch 5a. Re-verify before relying on it.
 
-Every record a script in `scripts/` creates carries the same source tag, so demo data can be found, audited and cleaned up, and is never confused with the platform sample data or real data. rlwap4 has no source tag on any existing row (see `rlwap4_ham_baseline.md`).
+Connection and write-safety rules: `Connecting_to_an_instance.md`. Every record a script in `scripts/` creates carries the same source tag, so demo data can be found, audited and cleaned up, and is never confused with the platform sample data or real data. rlwap4 has no source tag on any existing row (see `rlwap4_ham_baseline.md`).
 
 ## The tag
 

@@ -6,7 +6,11 @@ Instance release: Australia patch 5a (glide-australia-02-11-2026__patch5aw42-10-
 
 Companion to `SAM_SaaS_Data_Model.md` (tables and fields). This file is the per-vendor behaviour and the state found on rlwap4.
 
+> **Where Microsoft 365 is covered.** Microsoft's licensing model (Copilot, E7, Agent 365, SA): `SAM_Microsoft_Copilot_E7_Licensing.md`. How the M365 feed fills the tables and makes recommendations: `SAM_M365_Feed_and_Recommendations.md`. Profile, Graph permissions, job order and license types: `SAM_SaaS_Microsoft365_Adobe_and_Integrations.md`. Table fields: `SAM_SaaS_Data_Model.md`. The demo story and its build: `../use-cases/SAM_microsoft_copilot_e7.md`.
+
 ## State on rlwap4 (read 2026-10-28)
+
+> **Changed since this read** (from `../../manifests/software-asset-management.md` and `SAM_SaaS_Data_Model.md`): two integration profiles now exist, the Okta SSO profile "Okta - ITAM Demo" (2026-10-29) and the Microsoft 365 profile "ITAM Demo - Microsoft 365 (mock feed)" (2026-11-30, placeholder connection, fed by a stand-in for Microsoft Graph, script 134). The Okta Spoke is installed (4.8.3, read 2026-11-05). Subscription, discovered-user and SSO rows now exist from those builds. The table below is the state before them.
 
 | Item | Found |
 |---|---|
@@ -58,6 +62,6 @@ See section 7 of `SAM_SaaS_Data_Model.md`. Console route: Configuration Console 
 ## Demo-data levers (summary)
 
 1. SaaS content (51 integrations, 6,083 definitions, 535 events, downgrade ladders) is already on the instance; build none of it.
-2. The only user-created SaaS inputs are: entitlements with `User Subscription` metric, subscription rows (or an integration profile plus feed, impossible here), users, usage (`samp_sw_usage`, `samp_m365_apps_usage_report` by UPN), and a subscription reclamation rule.
+2. The only user-created SaaS inputs are: entitlements with `User Subscription` metric, subscription rows (an integration profile plus feed; with no Microsoft tenant, the mocked feed of script 134), users, usage (`samp_sw_usage`, `samp_m365_apps_usage_report` by UPN), and a subscription reclamation rule.
 3. Everything on the dashboards after that is platform output: discovered users, usage summary, reconciliation results, candidates, savings.
 4. SSO, CrowdStrike, Entra auto-removal and AI user resolution each need an app, role or credential not present; document rather than demo, or confirm the user wants those installed.

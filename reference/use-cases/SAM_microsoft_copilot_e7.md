@@ -4,6 +4,8 @@ Instance release: Australia patch 5b | Plugin versions: sn_samp 1.0.0, sn_itam_s
 
 **Status: DESIGN, probes P1-P6 passed (2026-11-30); next step is a builder recipe.** The plan for a demo story and the probes that must pass before it becomes a builder recipe. Steps covered by P1-P3 are verified (results below); the rest is `UNVERIFIED`. **No Microsoft tenant will be available**: the per-user feed (Tier 2) has to be mocked to look real, see "Tier 2 without a tenant" below. Licensing background: `../tables/SAM_Microsoft_Copilot_E7_Licensing.md`.
 
+
+> **Where Microsoft 365 is covered.** Microsoft's licensing model (Copilot, E7, Agent 365, SA): `../tables/SAM_Microsoft_Copilot_E7_Licensing.md`. How the M365 feed fills the tables and makes recommendations: `../tables/SAM_M365_Feed_and_Recommendations.md`. Profile, Graph permissions, job order and license types: `../tables/SAM_SaaS_Microsoft365_Adobe_and_Integrations.md`. Table fields: `../tables/SAM_SaaS_Data_Model.md`. The demo story and its build: this doc.
 ## The story
 
 A 2,000-user company on a Microsoft Enterprise Agreement. Most users are on Microsoft 365 E3, the security-heavy teams on E5. Over the year the business bought Microsoft 365 Copilot as a 30-per-user add-on, a pilot of 100 that grew to 400 seats as departments asked for it. A few power users were moved to the new Microsoft 365 E7 suite, and the security team bought Agent 365 for its agent owners. The EA anniversary is 45 days away: the true-up order is due, Microsoft's account team is proposing E7 for everyone on E5, and some E5 seats are From SA licences bought years ago.

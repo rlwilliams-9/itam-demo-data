@@ -2,7 +2,7 @@
 
 Instance release: Australia patch 5a (glide-australia-02-11-2026__patch5aw42-10-08-2026_10-13-2026_1247) | Plugin versions: sn_hamp 15.2.0, sn_itam_common 15.1.4 | Verified: 2026-10-22 (rlwap4)
 
-> **Possibly stale (checked 2026-11-16):** rlwap4 now reports Australia patch 5b. This doc was verified on patch 5a. Re-verify before relying on it.
+> **Historic snapshot (2026-10-22, patch 5a).** The state before the demo builds; the instance will not match it again. Current demo counts and named entities are in `../../manifests/`. Re-read the instance for current platform facts.
 
 What is already in the HAM tables on rlwap4 before any build, and what in `reference/tables/HAM_*.md` was re-checked. Read-only `GlideAggregate`, `sys_choice` and `sys_dictionary` reads, 2026-10-22.
 

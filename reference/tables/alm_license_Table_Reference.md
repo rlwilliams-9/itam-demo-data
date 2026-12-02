@@ -12,6 +12,8 @@ Instance release: Australia patch 5a (glide-australia-02-11-2026__patch5aw42-10-
 
 ---
 
+> **Scope of this doc:** the field dictionary only (name, type, reference, mandatory). What each field does to the license position, the business rules that compute fields, and how to create an entitlement through the real UI flow are in `SAM_Entitlement_Records.md`; allocations are in `SAM_Entitlement_Allocations.md`.
+
 ## Mandatory Fields Summary
 
 **Mandatory on `alm_license` (dictionary-level):**

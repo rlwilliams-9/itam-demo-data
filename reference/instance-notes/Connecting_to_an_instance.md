@@ -4,6 +4,9 @@ Instance release: n/a (generic procedure, no instance-specific values) | Plugin 
 
 This doc says how to connect a session to a sandbox so the scripts and the browser drivers can read it, and how to write to it safely. It names no instance, user or credential. Keep those in your own environment, not in this repo.
 
+
+Related: how demo records are tagged, `source_tag_convention.md`; the UI method and gotchas seen on the build instance, `rlwap4_browser_validation.md`.
+
 ## Rules that apply to every connection
 
 - **Sandbox only.** Writes go to a sub-production sandbox. Never point a write at a production instance.

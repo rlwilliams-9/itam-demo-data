@@ -62,6 +62,8 @@ Runs on instance = rows in `sys_flow_context` for the flow's master id, counted 
 
 ## Requests and stock orders
 
+User steps to reach each stage: `HAM_stage_ladders.md`, "Catalog flows", "Procurement" and "Standard Hardware Asset Request". This section is the flow definition as read.
+
 Flows: Hardware Stock Order Flow, Standard Hardware Asset Request, Hardware Asset Refresh Flow (request side), Zero touch request. All four are catalog-triggered. The starter is the catalog engine when an item that carries the flow is checked out. Cart checkout in `sn_sc.CartJS` is the path HAM's own demo-data script uses (read in `HAMPDemoData`).
 
 Hardware Stock Order Flow (read in full from v2 tables):
@@ -99,6 +101,8 @@ flowchart LR
 
 ## RMA
 
+User steps to reach each stage: `HAM_stage_ladders.md`, "RMA". This section is the flow definition as read.
+
 Flows: Asset RMA Flow (request level), Asset RMA On-site Flow and Asset RMA Off-site Flow (line level). Task table for all RMA tasks: `sn_hamp_asset_rma_task`.
 
 Starters (all read):
@@ -110,7 +114,7 @@ Asset RMA Flow:
 1. Look Up Records `sn_hamp_rma_request_line` where `rma_request` = this request and `stage=assess` (max 1000).
 2. For each line: create an assessment task (`task_name=assessment`, fields asset, model, quantity, rma_request_line), no wait.
 3. Wait For Condition on `sn_hamp_rma_request`: `state IN 3,2`.
-4. If `state=2`, then if `state=3`, with an error-stage marker (0-duration wait "Set Open stage to error") on the else. The meaning of states 2 and 3 on this table was not read (UNVERIFIED).
+4. If `state=2`, then if `state=3`, with an error-stage marker (0-duration wait "Set Open stage to error") on the else. States on this table: 1 Open, 2 Completed, 3 Cancelled, set by `HAMRMAUtils.setRMARequestState` from the line stages (walked on rlwap4 2026-10-27, see "Verified by walking the flows" below).
 The flow ends when the request reaches one of those states.
 
 Asset RMA On-site Flow:
@@ -138,6 +142,8 @@ flowchart LR
 ```
 
 ## Disposal
+
+User steps to reach each stage: `HAM_stage_ladders.md`, "Disposal". This section is the flow definition as read.
 
 Flow: Hardware Asset Disposal flow. Trigger is real: record create on `sn_hamp_hardware_disposal` with no condition. The same record exists in a snapshot id (`d2a96418...`) with identical trigger. Run as user. Task table: `sn_hamp_hw_asset_disposal_task`; each task gets `hardware_disposal`, `assigned_to` and `sys_domain` from the order.
 
@@ -173,6 +179,8 @@ Flows: Hardware Asset Refresh Line Flow, Hardware Asset Reclamation Flow, Hardwa
 
 ### Refresh line
 
+User steps to reach each stage: `HAM_stage_ladders.md`, "Refresh". This section is the flow definition as read.
+
 Who creates refresh lines (all read by name and filter, scripts not read): HAM business rules "Create Refresh Line when PO is Received" (`alm_hardware`, after), "Create Refresh Line when TOL is Received" (`alm_transfer_order_line`, after, stage received, model is a hardware product model, request_line set), "Create Refresh Line on Consume Task" (`consume_asset_task`, after, `task_name=stage`, state 3). `HAMAssetRefreshUtils.createRefreshLine` inserts the line with `request_item`, `replacement_model`, `replacement_asset` and sets the replacement asset substate to reserved.
 
 Starter: business rule "Trigger Hardware Asset Refresh Line Flow" (`sn_hamp_hw_refresh_line`, after insert) calls `HAMAssetRefreshUtils.triggerRefreshLineFlow` (decision table `980d43a273131010189e2f163cf6a780`, default `sn_hamp.hardware_asset_refresh_line_flow`) and stores `flow_context` on the line. Run as system.
@@ -194,6 +202,8 @@ The numeric install_status values are quoted from the flow; their labels were no
 Other rules by name: "Cancel flow on refresh line delete", "Check Refresh line task completion", "Check if RITM is refreshed", "Sync fields to refresh line task", "Check if asset is excluded".
 
 ### Reclamation (asset reclamation request)
+
+User steps to reach each stage: `HAM_stage_ladders.md`, "Reclamation". This section is the flow definition as read.
 
 Starter: business rule "Trigger hardware asset reclamation flow" (HAM scope, table `asset_reclamation_request`, after insert). Decision table `a1abad6b65823010fa9b36b10fce5146`, default `sn_hamp.hardware_asset_reclamation_flow`. It stores the context id in `flow_context` as JSON under the key "Hardware asset reclamation flow". A separate common-scope flow "Asset Reclamation Flow" (sn_itam_common) exists with the same table trigger; it is covered in the sn_itam_common doc, and how the two coexist was not examined (UNVERIFIED).
 
@@ -230,6 +240,8 @@ flowchart LR
 
 ## Lease contract flows
 
+User steps to reach each stage: `HAM_stage_ladders.md`, "Lease". This section is the flow definition as read.
+
 Flows: Lease Contract Expiration (contract level), Leased Asset Extension, Leased Asset Buyout, Leased Asset Return (contract-asset level). All run as user. Task table: `sn_hamp_contract_asset_task`, assigned to the contract administrator. Lease contract model sys_id in the triggers: `1881a836c3102000b959fd251eba8fc9`.
 
 Starters:
@@ -265,6 +277,8 @@ flowchart LR
 ```
 
 ## Loaner
+
+User steps to reach each stage: `HAM_stage_ladders.md`, "Loaner". This section is the flow definition as read.
 
 Flow: Loaner Asset Request flow (legacy format, run as system). Starter: business rule "Trigger Loaner Asset Request flow" on `sn_hamp_loaner_asset_order` (after insert) calls `HampLoanerUtils.triggerLoanerFlow`; decision table `f9a23e38739310107e88ef66fbf6a7db`, default `sn_hamp.loaner_asset_request_flow`; `flow_context` written back to the order. The one existing run shows source `sys_ws_operation`, so that order was created by a REST/web-service call.
 
@@ -334,13 +348,14 @@ Step-by-step results are in `HAM_stage_ladders.md`; this block lists what it set
 
 ## Open items
 
+Answered by the rlwap4 walks and removed from this list: RMA request state values, whether both reclamation flows run, what sets `sourced` and `received`.
+
+
 - Decision table contents (11 ids listed above) were not read; the flow each returns on rlwap2, and whether a customised table overrides the defaults, is unknown.
 - Legacy-format flows: trigger table and condition text for Reclamation, Reclamation Line, Loaner and the ZT Refresh draft were not decoded. Step inputs and nested conditions for the Reclamation Line, Standard Hardware Asset Request, Hardware Asset Refresh Flow, Zero touch request and ZT Refresh draft were read by comment only. Loaner step conditions were read only partly.
-- What sets `sourced`, `received` and `refreshed` flags that the catalog flows wait on.
+- What sets `refreshed` on a refresh order RITM. (`sourced` and `received`: answered, see "Requests and stock orders".)
 - Which code calls `HAMContractManagementUtils.isValidLeaseActionChange`, and the full OR conditions in Leased Asset Return step 2.
 - Event name for the loaner reminder email, and notification records.
-- Meaning of RMA request state values 2 and 3 on `sn_hamp_rma_request`.
-- Whether the sn_itam_common "Asset Reclamation Flow" and the HAM Reclamation Flow both run for the same request.
 - Run counts: 0 may mean never run or purged. Retention was not checked, and snapshot-id run keys were not tested.
 - The `Update Hardware Asset Management RITM` business rule (`sc_req_item`, before insert/update) was not read; it may set the flags the catalog flows wait on.
 - Business rules named but not read: all "Cancel flow on ... delete" rules, "Check if asset is excluded", disposal and loaner state rules.

@@ -31,6 +31,8 @@ All seeded demo data replicates the real platform flow.
 
 ## Connection and safety
 
+Full procedure (environment, MCP, browser drivers, safe writes): `reference/instance-notes/Connecting_to_an_instance.md`. The rules below are the short form.
+
 - Scripts read the connection from the environment: `SN_INSTANCE_URL`, `SN_CLIENT_ID`, `SN_CLIENT_SECRET` (OAuth client credentials), and `ITAM_TARGET_HOST` (the host writes are allowed to go to; it must match `SN_INSTANCE_URL`). See `scripts/lib/servicenow.mjs`.
 - Never commit or print credentials, tokens or session cookies.
 - Confirm the target instance before any write. If it is not the instance the user named, stop and ask.

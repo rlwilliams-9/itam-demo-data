@@ -4,6 +4,8 @@ Instance release: Australia patch 5b (glide-australia-02-11-2026__patch5bw46-11-
 
 # rlwap4: Validating and Driving the UI with Playwright
 
+General connection and safety rules for any instance: `Connecting_to_an_instance.md`. This note is the rlwap4-specific method and its gotchas.
+
 How the UI was used on 2026-10-27 to check the stockroom data and to move transfer orders through the real flow. The driver is `scripts/ui/transfer-order-ui.mjs`. Why it exists: some platform behaviour (Close Task on a line task, the workspace screens) can only be confirmed in the UI, and demo data must follow the real flow (see CLAUDE.md, "Real flow only").
 
 ## Setup that worked
