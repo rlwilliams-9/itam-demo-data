@@ -155,7 +155,8 @@ Observed: Order was placed as the signed-in admin; no Checkout dialog opened; th
 
 ## Open items for the refresh recipe on a redirected instance
 
-- Rungs after waiting for approval (approve, source, purchase order, receive) were not run here: `UNVERIFIED`. The sourcing driver already hands over to the classic Source Request page (section 9).
+- **Approval and sourcing walked (2026-12-02, run of 0.6.0 with target awaiting delivery on the same order):** the recipe skipped the order (already placed), clicked Approve on the group approval as the signed-in admin, the item moved to Fulfillment, and `ham-sourcing-ui.mjs ... purchase` detected the classic Source Request page and handed over to the procurement driver, which sourced by vendor purchase. Verify 5/5; read back from the platform: item stage Awaiting delivery, `sourced` true, request approval Approved, one purchase order in status Requested. This is the first live run of the purchase hand-over on this release. Trap: when editing the builder's Advanced parameters box, set the value so the page registers it, and read the preview (it must list the sourcing step and a purchase order); a run started from stale parameters silently repeats the earlier stage and writes nothing.
+- Order purchase order, receive and the refresh line (stage `received`) were not run: `UNVERIFIED`.
 - The recipe supports one order per existing eligible asset; several orders need several eligible assets (each needs the job run when its model is lowered, or older assets).
 - Why this instance redirects the classic item page stays `UNVERIFIED`.
 
