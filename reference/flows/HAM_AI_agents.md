@@ -142,6 +142,10 @@ Build rule for HAM, EAM and SAM sourcing demos: for every stockroom the agents s
 - Ordering as another user needs impersonation or that user's own session. The user authorised impersonation on 2026-10-27; `RITM0010009` was deleted with its request, catalog task and approval (script 24) and reordered as Dwain Cuttitta through impersonation (`scripts/ui/ham-impersonate-ui.mjs`).
 - **Seeded request:** `RITM0010010` (`REQ0010010`), 2 x Apple MacBook Pro 15", ordered by and for Dwain Cuttitta (815 E Street, San Diego, CA), request approval done as admin, stage Fulfillment, `sourced` false, request sourceable. Stock at the serving stockroom (San Diego South Warehouse) is MacBook Pro 15" assets; the Source Request page for it should now show local stock. Ready for the agent.
 
+## Brazil patch 2 run of "Help manage hardware asset requests" (2026-12-02)
+
+The sourcing workflow ran end to end on a new Brazil patch 2 instance from an Agent Studio manual test ("Help source RITM0010002"): plan Completed in about 90 seconds, the four tool calls (fetch the item, generate the auto source plan, auto consume, validate) ran in order, the "Source Request Items" task closed, the item went to Awaiting Delivery with one unit sourced and the stocked asset Reserved for the requester. It needed the same preconditions as above (a unit in the stockroom that serves the requester's location, Auto-consume on) plus catalog request approval, which a fresh instance did not have. Setup, the Agent Studio click path and the read-back: `../instance-notes/rlwbz1_brazil_patch2_first_build.md`, sections 5 to 8.
+
 ## Open items
 
 - Why the validation tool sees no assignee inside the run (runtime context, scope or ACL).

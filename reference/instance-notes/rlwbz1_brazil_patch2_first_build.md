@@ -2,7 +2,7 @@ Instance release: Brazil patch 2 (glide-brazil-08-25-2026__patch2-10-22-2026_11-
 
 # rlwbz1 (Brazil patch 2): first ITAM Demo Builder build, and where the laptop refresh stopped
 
-The first build on rlwbz1, a new instance with no ITAM demo data. The recipe was `ham-laptop-refresh` 0.5.0, target stage waiting for approval, run through the ITAM Demo Builder. The reference data built correctly after three base-data fixes. The order step could not run: the order driver does not reach the catalog form on this release, and no other user route starts a refresh for a demo asset. This doc records both, so a later build on a new or Brazil patch 2 instance does not rediscover them.
+The first builds on rlwbz1, a new instance with no ITAM demo data, run through the ITAM Demo Builder. Two things were tried. (A) `ham-laptop-refresh` 0.5.0, target waiting for approval: the reference data built after three base-data fixes, but the order step could not run (sections 1 to 4). (B) The AI agent "Help manage hardware asset requests" sourcing a Standard Laptop request: it worked once request approval and the order route were set up (sections 5 to 8). This doc records both, so a later build on a new or Brazil patch 2 instance does not rediscover them.
 
 ## What the run produced
 
@@ -69,6 +69,61 @@ Checked read-only on the target (2026-12-02):
 - **Zero Touch Asset Refresh Flow:** an unpublished draft (`HAM_flows.md`).
 - Inserting a refresh order or line directly would be a shortcut that the real-flow rule forbids. It was not done.
 
+## 5. Catalog request approval has no path on a fresh instance
+
+Observed on rlwbz1 (2026-12-02). A $1,400 Standard Laptop request (`sc_request.approval` Not Yet Requested) never asked anyone to approve and no flow started. What rlwbz1 lacked:
+
+| Check | rlwbz1 | Brazil patch 1 instance (same day) |
+|---|---|---|
+| Workflows (`wf_workflow`, `wf_context`) | table exists, **0 rows**, no context on any request | "Service Catalog Request" workflow runs; its activity "Catalog Request Approvers" creates the group approval |
+| Group "Catalog Request Approvers > $1000" | absent | present with members |
+| Approval rules on `sc_request` (`sysrule_approvals`) | none | none (approvals come from the workflow) |
+| Approval policies (`sn_iap_approval_policy`) | none | not read |
+| `glide.approval_engine.sc_request` | **no row** | not read |
+
+What fixed it on rlwbz1 (all four were needed, each added by a user with the same fields as on the reference instances):
+
+1. **The group** "Catalog Request Approvers > $1000" with one active user as member (the user the >$1000 rule names).
+2. **Rule "Catalog Request Approval > $1000"** (`sysrule_approvals`, table `sc_request`, order 100, condition `price>1000^approval=not requested^EQ`, set state `requested`, run before, the group and the user as approvers, script `current.approval = "requested";`).
+3. **Rule "Catalog Request Default Approval"** (table `sc_request`, order 999, condition `price<=1000^approval!=approved^EQ`, set state `approved`, run before, no approver, script that writes a journal entry "Request automatically approved for total price <= $1000").
+4. **The system property `glide.approval_engine.sc_request` = `approval_engine`.** A business rule on `sysrule_approvals` ("Warn if approval engines not configured") says the rule "will not run because Approval Engines are not configured on table" unless the engine for the table is `approval_engine`. With rules 2 and 3 in place but the property absent, an order placed afterwards stayed at Not Yet Requested; the next order, placed right after the property was created, got a request approval for the member within seconds. The reference instance also holds `off` for this property yet its rules run, so the property is the missing piece on this instance, not the whole explanation (`UNVERIFIED` why).
+
+- Setting the property is an instance-wide system setting: it applies to every catalog request. To revert, delete the one row (it did not exist before). Created rows are tagged `source:itam-demo-data` in their description.
+- A request placed **before** the property was set is never re-evaluated: it stays at Not Yet Requested and has to be removed.
+- On a Brazil patch 1 instance the same request is approved by the OOB workflow, so the three setup items above are specific to an instance without that workflow. Whether other Brazil patch 2 instances lack the workflow is `UNVERIFIED`.
+
+## 6. The recipe's order drivers cannot order on this release; the portal driver can
+
+- `ham-stock-order-ui.mjs` (used by `ham-standard-hardware-request` and the stock order recipe) fails with `catalog item frame not found` for the same reason as the refresh driver (section 2): it looks for the classic catalog frame.
+- `scripts/ui/sp-catalog-order-ui.mjs <item sys_id> <label> --order` orders the same item through the Service Portal (`/sp?id=sc_cat_item&sys_id=<item>`) and prints `ordered: <REQ number> <REQ sys_id>`. It worked on this instance for the Standard Laptop ($1,400), as the signed-in admin, in under a minute.
+- **Continuing a builder run after ordering by hand:** in the builder's "Mark done by hand" form the captured `request id` must be the request's **sys_id**, not its number. With the number the next steps search `request=<number>`, never match, and wait out their timeout. The sys_id is the second value the portal driver prints.
+- The approval was then clicked with `scripts/ui/ham-flow-ui.mjs act sysapproval_approver sys_id:<id> "#approve"`, the same call the recipe makes, and the run completed (verify 5/5).
+
+## 7. Standard Laptop on a fresh instance
+
+- Script 142 copies the catalog and category from the stock plain "Standard Laptop" item. A new instance has none, so the script now falls back to the HAM item "Hardware Inventory Stock Order" and deactivates nothing. Run through the builder as block `ham-standard-laptop-item` on this instance: item created, verify PASS (6/6).
+- The item takes the Dell Pro 14 demo model and its cost ($1,400), so the group approval in section 5 applies.
+
+## 8. AI agent "Help manage hardware asset requests" sourcing a request (rlwbz1, 2026-12-02)
+
+Preconditions that were set up (the agent found nothing without them, as on the reference instance):
+
+| Precondition | How it was met |
+|---|---|
+| The workflow, its three agents and the Otto panel exist and are active | Present on the instance (sourcing agent, transfer order creation agent, purchase order creation agent); the sourcing trigger "Source hardware requested item" is inactive and was not needed |
+| A hardware request at Fulfilment, approved, with the "Source Request Items" task open | Sections 5 to 7: `ham-standard-hardware-request` to stage `sourcing`, consume path |
+| An available unit of the item's model in the requester's stockroom | Script 127 (dry run first) put one Dell Pro 14 In stock / Available in the stockroom whose address is the requester's location; the platform made its CI |
+| The stockroom's **Auto-consume** on | Set on that stockroom only (Auto-transfer and Auto-purchase stay off) |
+| The requester's location served by the stockroom | The signed-in admin had no location; it was set to the stockroom's own address (a stockroom serves a requester at its own address, so no service location was added) |
+
+Start: AI Agent Studio > Agentic solutions > Agentic workflows tab > "Help manage hardware asset requests" > **Run test** > Single test, scenario text `Help source RITM0010002` > **Run single test**. Navigation notes: the All menu filter must be cleared before typing (stray text gives "No Results"); the list's search is an AI filter that takes several seconds; opening the workflow gives the map with Run test at the top right.
+
+Result (read back from the platform):
+
+- Execution plan Completed (created by the signed-in admin, objective "Help source RITM0010002"). Tool runs in order: Fetch the details of the requested item, Generate auto source plan for the requested hardware item, Auto consume the assets for the requested hardware items, Validate the sourcing status of requested item. About 90 seconds end to end. The chat ends with "I have created consume asset task/tasks" and "I've sourced the requested quantity".
+- The request item moved to Awaiting Delivery with `sourced` true and `quantity_sourced` 1; "Source Request Items" is Closed Complete; the stocked unit is In stock / Reserved for the requester. The platform made all of it; nothing was written by the build.
+- The same chain as the Australia patch 5a run in `HAM_AI_agents.md`. The workspace trace shows an ACL warning for 9 agents and 3 workflows; it did not stop the run.
+
 ## Open: how to place a refresh order on a redirected instance
 
 `UNVERIFIED` until walked. Candidates, in order of how much real flow they keep:
@@ -79,4 +134,4 @@ Checked read-only on the target (2026-12-02):
 
 ## Left on the instance
 
-Tagged: the four companies (notes) and the 22 models with costs, the vendor catalog items, and one aged laptop assigned to a user. Untagged change: the existing Apple company now has Manufacturer on. No refresh order exists. The ITAM Demo Builder run is marked failed at the order step and can be resumed once an order route exists.
+Tagged (source tag in notes or description): the four companies, the 22 models with costs, the vendor catalog items, one aged laptop assigned to a user, the Standard Laptop catalog item, the approval group and its two rules, the system property `glide.approval_engine.sc_request`, one stock unit top-up and the request it was sourced for. Untagged changes: the Apple company's Manufacturer flag; the admin user's Location; Auto-consume on one stockroom. Two requests were placed (the first, placed before the approval engine property existed, is stuck at Not Yet Requested and is still there). No refresh order exists. The ITAM Demo Builder run for the laptop refresh is marked failed at its order step; the standard hardware request run completed.
