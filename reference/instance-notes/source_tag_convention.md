@@ -45,6 +45,12 @@ If a dedicated field is wanted later, change this doc and the scripts together; 
 | `samp_sw_reclamation_rule`, `samp_m2m_rule_product` | none (name prefix) | Script 34, 2026-10-27. The rule has a `source` string field of unverified meaning, so it is not used. Marker: rule name starts `ITD - `; natural key rule name; link rows found through the tagged rule |
 | `samp_sw_reclamation_candidate` | `description` | Script 36, 2026-10-27. Task field, plain text. Value is the tag. Natural key: `software_install` |
 | `samp_sw_usage` | none | Script 38, 2026-10-28. No free-text field; rows are written by the platform integration class from tagged installs. Found through `configuration_item` = host of a tagged install and `norm_product`. Natural key: the platform's primary key (md5 of host, user, product) |
+| `pc_hardware_cat_item`, `pc_software_cat_item` | `meta` | Scripts 141, 142 (2026-11-30, 2026-12-02). Search keywords field, not shown on the item page. Natural key: item name + tag |
+| `sc_cat_item` (stock items) | none | Script 142 sets the stock "Standard Laptop" `active=false`; its original state (active) is recorded in the HAM manifest so it can be restored |
+| `sys_script_include`, `item_option_new_set`, `catalog_script_client`, `sys_script` | `description` | Script 144 (2026-12-02). Value is the tag plus `;purpose:<why>`. Natural keys: api name; set internal name; client script name (max 40 characters); business rule name + table |
+| `item_option_new`, `io_set_item` | none | Found through the tagged variable set (`variable_set`); natural key set + variable name, set + item |
+| `cmdb_software_product_model` created through the UI | `description` | Script 145 tags the models the form created (Visio 2016 Standard, Lucidchart), as script 31 does |
+| `alm_entitlement_user`, `alm_entitlement_asset` | none | No free-text field. Found through the tagged entitlement (`licensed_by.comments`) |
 | Other tables | not decided | Add a row here, after reading the table, before the first script that writes it |
 
 A script must not write a table that is not in this table.

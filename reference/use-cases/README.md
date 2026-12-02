@@ -10,3 +10,4 @@ Name docs `<PRODUCT>_<story>.md` and add each one here.
 | [`SAM_windows_server_standard_to_datacenter.md`](SAM_windows_server_standard_to_datacenter.md) | SAM | Windows Server host on Standard with many VMs, where SAM recommends Datacenter; Datacenter licence with SA ending soon |
 | [`SAM_sql_server_enterprise_sa.md`](SAM_sql_server_enterprise_sa.md) | SAM | SQL Server Enterprise cluster licensed without Software Assurance, where SAM recommends licences with SA; SA licence ending soon |
 | [`SAM_microsoft_copilot_e7.md`](SAM_microsoft_copilot_e7.md) | SAM | DESIGN: Copilot seat sprawl, paying twice on E7, E5 + Copilot users cheaper on E7, From SA at the EA anniversary; probes and the tenant dependency |
+| [`HAM_standard_laptop.md`](HAM_standard_laptop.md) | HAM | One "Standard Laptop" catalog item whose model the ITAM team changes yearly; employee orders on the portal, sourced by transfer and deployed, before and after the model change; the in-flight trap |

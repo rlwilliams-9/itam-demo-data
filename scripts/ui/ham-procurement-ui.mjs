@@ -2,7 +2,8 @@
 // Attaches to the browser started by `transfer-order-ui.mjs serve` (sign-in and MFA stay with the person; no credentials here).
 //   (each <...number> may also be sys_id:<id>, which recipes use because record numbers can repeat)
 //   node scripts/ui/ham-procurement-ui.mjs source <SCTASK number>        Source Request page: Purchase, first vendor offered, Submit
-//   node scripts/ui/ham-procurement-ui.mjs transfer <SCTASK number>      Source Request page: Transfer, first source offered, Submit
+//   node scripts/ui/ham-procurement-ui.mjs transfer <SCTASK number> [destination stockroom name]
+//                                                                         Source Request page: Transfer, first source offered, Submit
 //   node scripts/ui/ham-procurement-ui.mjs order <PO number>              Order button on the purchase order form
 //   node scripts/ui/ham-procurement-ui.mjs receive <PO number> <tag prefix> <serial prefix> <first seq|next> <count>
 //                                                                         Receive page: asset tags and serials, Done, Submit
@@ -79,9 +80,23 @@ try {
     console.log('sources offered:', (await f.innerText('body')).split('\n').filter((l) => /in stock/i.test(l)).join(' | '));
     await page.keyboard.press('Enter'); // takes the highest-ranked source offered
     await page.waitForTimeout(3000);
+    // An employee's request (no stockroom variable, e.g. Standard Laptop) leaves the destination empty and Submit then fails with
+    // "Unable to complete operation" (rlwap4, 2026-12-02). Pass the destination as a 3rd argument (stockroom name typed into the
+    // select2 picker); usually the stockroom whose service locations include the requester's location.
+    const dest = a[1];
+    if (dest && (await f.getByText('Select destination stockroom').count())) {
+      await f.getByText('Select destination stockroom').first().click();
+      await page.waitForTimeout(1500);
+      await page.keyboard.type(dest, { delay: 60 });
+      await page.waitForTimeout(2500);
+      await page.keyboard.press('Enter');
+      await page.waitForTimeout(2500);
+    }
     await f.locator('#submit_button').click();
     await page.waitForTimeout(12000);
-    console.log(`sourced ${a[0]} by transfer`);
+    const err = (await f.innerText('body').catch(() => '')).includes('Unable to complete operation');
+    if (err) throw new Error('Source Request shows "Unable to complete operation" (destination stockroom missing? pass it as the 3rd argument)');
+    console.log(`sourced ${a[0]} by transfer${dest ? ` to ${dest}` : ''}`);
   } else if (cmd === 'order') {
     const form = await open(page, 'proc_po', a[0]);
     await form.locator('#order').first().click();
