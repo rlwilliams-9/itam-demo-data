@@ -6,8 +6,9 @@ Instance release: UNRECORDED (no stamp when written; a lab instance, not rlwap2 
 **Applies to:** Any "CIs without an asset record" / "assets without a CI" / HAM reconciliation
 ask on a lab or demo instance. The issue is **bidirectional** — CI→asset dangling references
 and asset→CI dangling references are both present and require different fixes.
-**Reusable fix script:** `scripts/fix-ci-asset-bidirectional-reconciliation.js` — handles both
-directions, defaults to `DRY_RUN=true`. Read it before reinventing this from scratch.
+**Fix script:** none in this repo. The fix script written when this was found was never added to
+`scripts/`; the pattern and the fix for each direction are described below. A new fix goes in
+`scripts/` as a numbered, `DRY_RUN`-guarded script.
 
 ## The pattern
 

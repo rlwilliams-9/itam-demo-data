@@ -31,7 +31,7 @@ if (!modelName || !metricName || !rights || !unitCost) throw new Error('usage: "
 
 const browser = await chromium.connectOverCDP(process.env.PW_CDP ?? 'http://localhost:9223');
 const page = browser.contexts()[0].pages().find((p) => p.url().includes('/now/softwareasset')) ?? browser.contexts()[0].pages()[0];
-const base = process.env.SN_INSTANCE_URL ?? 'https://rlwap4.service-now.com';
+const base = (process.env.SN_INSTANCE_URL || (() => { throw new Error('Set SN_INSTANCE_URL'); })());
 
 await page.goto(`${base}/now/softwareasset/home`, { waitUntil: 'domcontentloaded' });
 await page.waitForTimeout(8000);

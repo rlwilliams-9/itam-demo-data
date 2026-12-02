@@ -14,7 +14,7 @@ const opt = (n) => { const i = args.indexOf(n); return i >= 0 ? args.splice(i, 2
 const set = opt('--set'), state = opt('--state'), click = opt('--click');
 const [number] = args;
 if (!number) throw new Error('usage: change-step-ui.mjs <CHG number> [--set json] [--state v] [--click label]');
-const base = process.env.SN_INSTANCE_URL ?? 'https://rlwap4.service-now.com';
+const base = (process.env.SN_INSTANCE_URL || (() => { throw new Error('Set SN_INSTANCE_URL'); })());
 
 const browser = await chromium.connectOverCDP(process.env.PW_CDP ?? 'http://localhost:9222');
 const page = browser.contexts()[0].pages().find((p) => p.url().includes(new URL(base).host)) ?? browser.contexts()[0].pages()[0];

@@ -15,7 +15,7 @@ const { chromium } = createRequire(`${process.env.PLAYWRIGHT_MODULE_DIR ?? proce
 const [sysId, expectedHost] = process.argv.slice(2);
 if (!sysId || !expectedHost) throw new Error('usage: <alm_entitlement_asset sys_id> <expected allocated_to display value>');
 const dryRun = process.env.DRY_RUN !== '0';
-const base = process.env.SN_INSTANCE_URL ?? 'https://rlwap4.service-now.com';
+const base = (process.env.SN_INSTANCE_URL || (() => { throw new Error('Set SN_INSTANCE_URL'); })());
 const target = encodeURIComponent(`alm_entitlement_asset.do?sys_id=${sysId}`);
 
 const browser = await chromium.connectOverCDP(process.env.PW_CDP ?? 'http://localhost:9222');

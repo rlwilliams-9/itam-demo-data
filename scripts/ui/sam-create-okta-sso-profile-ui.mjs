@@ -13,7 +13,7 @@ const createSubs = args.includes('--create-subscriptions');
 const [name] = args.filter((a) => !a.startsWith('--'));
 if (!name) throw new Error('usage: "<display name>" [--create-subscriptions]');
 const browser = await chromium.connectOverCDP(process.env.PW_CDP ?? 'http://localhost:9222');
-const base = process.env.SN_INSTANCE_URL ?? 'https://rlwap4.service-now.com';
+const base = (process.env.SN_INSTANCE_URL || (() => { throw new Error('Set SN_INSTANCE_URL'); })());
 const page = browser.contexts()[0].pages().find((p) => p.url().includes('/now/softwareasset')) ?? browser.contexts()[0].pages()[0];
 await page.goto(`${base}/now/softwareasset/record/samp_sso_integration_profile/-1/params/query/profile_type%3Dokta`, { waitUntil: 'domcontentloaded' });
 await page.waitForTimeout(8000);

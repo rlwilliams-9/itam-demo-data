@@ -10,7 +10,7 @@
 import { createRequire } from 'node:module';
 const [parentName, childName, typeName] = process.argv.slice(2);
 if (!parentName || !childName || !typeName) throw new Error('usage: "<parent>" "<child>" "<relation type>"');
-const base = process.env.SN_INSTANCE_URL ?? 'https://rlwap4.service-now.com';
+const base = (process.env.SN_INSTANCE_URL || (() => { throw new Error('Set SN_INSTANCE_URL'); })());
 if ((process.env.DRY_RUN ?? '1') !== '0') {
   console.log(`DRY_RUN: would open a new relationship (cmdb_rel_ci), parent "${parentName}", child "${childName}", type "${typeName}", Save. created 1 / updated 0 / skipped 0`);
   process.exit(0);

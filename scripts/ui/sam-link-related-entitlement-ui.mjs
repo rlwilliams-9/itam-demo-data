@@ -14,7 +14,7 @@ import { createRequire } from 'node:module';
 const { chromium } = createRequire(`${process.env.PLAYWRIGHT_MODULE_DIR ?? process.cwd() + '/node_modules'}/`)('playwright');
 const [sa, base, rights, search] = process.argv.slice(2);
 if (!sa || !base || !rights || !search) throw new Error('usage: <SA license sys_id> <base license sys_id> <rights covered> <search text>');
-const host = process.env.SN_INSTANCE_URL ?? 'https://rlwap4.service-now.com';
+const host = (process.env.SN_INSTANCE_URL || (() => { throw new Error('Set SN_INSTANCE_URL'); })());
 
 const browser = await chromium.connectOverCDP(process.env.PW_CDP ?? 'http://localhost:9223');
 const page = browser.contexts()[0].pages().find((p) => p.url().includes(new URL(host).host + '/now')) ?? browser.contexts()[0].pages()[0];

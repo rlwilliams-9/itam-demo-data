@@ -1,6 +1,6 @@
 # Scripts index
 
-Instance release: n/a (index of repo files, no instance read) | Plugin versions: n/a | Verified: 2026-11-17 (script header comments only)
+Instance release: n/a (index of repo files, no instance read) | Plugin versions: n/a | Verified: 2026-12-02 (script header comments only)
 
 Every script in this folder is in one of the groups below. The filenames are the names the findings docs use, so they are not moved. Run order is by number prefix.
 
@@ -9,6 +9,8 @@ Every script in this folder is in one of the groups below. The filenames are the
 - **Cleanup / toggle**: a one-off removal or a switch that was flipped for a single run. Do not re-run as part of a normal build.
 - **Probe**: research, to find out how the platform behaves. Results go into the findings docs, not into the demo dataset. Do not run these to build a demo.
 - **Stand-in**: writes simulated input (not the real flow), so a later step has data to read. Flagged in the table; the real input comes from a connector, discovery or a user.
+
+**Shared numbers.** Most shared numbers are the two halves of one step (`NN-x.mjs` and `NN-x.server.js`). Two numbers hold two different steps; run them in the order the tables below list them: **08** (`08-hardware-contracts.mjs` creates the drafts, then `08-activate-contracts.server.js` takes them through approval) and **12** (`12-stockroom-models-rules.mjs`, then `12-stock-rules.server.js`).
 
 A `.server.js` file is a background script. It runs through the happy-platform MCP (`SN-Execute-Background-Script`) or another background-script runner, and it is paired with a `.mjs` file where one exists. The `.mjs` file is the REST-side part of the same step, or its verify.
 
@@ -218,4 +220,4 @@ Record arguments: the HAM drivers (`ham-flow-ui`, `ham-procurement-ui`, `transfe
 
 **Read-only (view or list):** `glas-view-download-ui.mjs`, `okta-list-assignments-ui.mjs`, `okta-list-user-apps-ui.mjs`, `sam-inspect-install-form-ui.mjs`, `sam-open-license-cost-ui.mjs`, `sam-verify-probe-f-ui.mjs` (Probe F records), `sam-view-oracle-reports-ui.mjs`, `sam-view-reclaim-suggestions-ui.mjs`, `sam-view-workbench-oracle-ui.mjs`.
 
-**Stale:** `sam-view-oracle-audit-reports-ui.mjs`. Its four audit reports were deleted on 2026-11-12 at the user's request. Do not run it until `scripts/111-sam-oracle-audit-reports.server.js` recreates them.
+**Stale:** `sam-view-oracle-audit-reports-ui.mjs`. Its four audit reports were deleted on 2026-11-12 at the user's request. It exits unless given `--force`: recreate the reports with `scripts/111-sam-oracle-audit-reports.server.js`, put their new sys_ids in the driver, then run it with `--force`.

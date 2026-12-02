@@ -25,7 +25,7 @@ const CARDS = {
 const number = process.argv[2];
 const card = CARDS[number];
 if (!card) throw new Error(`usage: <contract number>, one of ${Object.keys(CARDS).join(', ')}`);
-const base = process.env.SN_INSTANCE_URL ?? 'https://rlwap4.service-now.com';
+const base = (process.env.SN_INSTANCE_URL || (() => { throw new Error('Set SN_INSTANCE_URL'); })());
 
 const browser = await chromium.connectOverCDP(process.env.PW_CDP ?? 'http://localhost:9222');
 const page = browser.contexts()[0].pages().find((p) => p.url().includes(new URL(base).host)) ?? browser.contexts()[0].pages()[0];

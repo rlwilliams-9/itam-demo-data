@@ -15,7 +15,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const { chromium } = createRequire(`${process.env.PLAYWRIGHT_MODULE_DIR ?? process.cwd() + '/node_modules'}/`)('playwright');
-const BASE = (process.env.SN_INSTANCE_URL ?? 'https://rlwap4.service-now.com').replace(/\/+$/, '');
+const BASE = ((process.env.SN_INSTANCE_URL || (() => { throw new Error('Set SN_INSTANCE_URL'); })())).replace(/\/+$/, '');
 const CAPTURES = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../captures');
 const args = process.argv.slice(2);
 const order = args.includes('--order');

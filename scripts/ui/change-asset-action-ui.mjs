@@ -6,7 +6,7 @@ import { createRequire } from 'node:module';
 const { chromium } = createRequire(`${process.env.PLAYWRIGHT_MODULE_DIR ?? process.cwd() + '/node_modules'}/`)('playwright');
 const [number, value] = process.argv.slice(2);
 if (!number || !value) throw new Error('usage: <CHG number> <choice value>');
-const base = process.env.SN_INSTANCE_URL ?? 'https://rlwap4.service-now.com';
+const base = (process.env.SN_INSTANCE_URL || (() => { throw new Error('Set SN_INSTANCE_URL'); })());
 const browser = await chromium.connectOverCDP(process.env.PW_CDP ?? 'http://localhost:9222');
 const page = browser.contexts()[0].pages().find((p) => p.url().includes(new URL(base).host)) ?? browser.contexts()[0].pages()[0];
 await page.goto(`${base}/now/nav/ui/classic/params/target/${encodeURIComponent(`change_request.do?sysparm_query=number=${number}`)}`, { waitUntil: 'domcontentloaded' });

@@ -10,7 +10,7 @@
 // DRY_RUN defaults to on: the variables are set and read back, then it stops before Order Now. DRY_RUN=0 clicks Order Now and
 // prints one stable line for callers to parse:   ordered: <RITM number> <RITM sys_id>
 // Nothing here writes a stage or a computed field: the request, item, approval, price and the aged assets'
-// `refresh_request_line` are set by the platform. Only the target instance may be used (ITAM_TARGET_HOST, default rlwap4).
+// `refresh_request_line` are set by the platform. Only the target instance may be used (ITAM_TARGET_HOST, required).
 // Environment: SN_INSTANCE_URL, PW_CDP (default http://localhost:9222), PLAYWRIGHT_MODULE_DIR (node_modules holding playwright),
 // ITAM_TARGET_HOST, DRY_RUN. Variables of the item and how a later script finds the order: reference/flows/HAM_stage_ladders.md.
 
@@ -19,7 +19,7 @@ import { createRequire } from 'node:module';
 const BASE = (process.env.SN_INSTANCE_URL ?? '').replace(/\/+$/, '');
 const CDP = process.env.PW_CDP ?? 'http://localhost:9222';
 const DRY_RUN = process.env.DRY_RUN !== '0';
-const TARGET = process.env.ITAM_TARGET_HOST ?? 'rlwap4.service-now.com';
+const TARGET = (process.env.ITAM_TARGET_HOST || (() => { throw new Error('Set ITAM_TARGET_HOST'); })());
 const LIST = 'assets'; // list collector variable (type 21, list table alm_hardware) in the "Single model" variable set
 const { chromium } = createRequire(`${process.env.PLAYWRIGHT_MODULE_DIR ?? process.cwd() + '/node_modules'}/`)('playwright');
 

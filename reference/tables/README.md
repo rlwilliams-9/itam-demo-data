@@ -56,7 +56,12 @@ Naming: flat files here, product prefix first (`HAM_`, `SAM_`, `CMDB_`, `EAM_`, 
 | `SAM_SaaS_Microsoft365_Adobe_and_Integrations.md` | SAM | M365, Adobe, CrowdStrike, SSO, rlwap4 integration state |
 | `SAM_Microsoft_Copilot_E7_Licensing.md` | SAM | Microsoft 365 Copilot, E7, Agent 365 licensing model (2026), Software Assurance and From SA impact, E7 suite definition and SKUs in the content library (2026-11-30) |
 | `SAM_Publisher_Packs_Overview.md` | SAM | What a pack adds, activation, comparison of packs (demonstrable without integration or not) |
-| `SAM_Publisher_Packs_Oracle.md`, `_IBM.md`, `_SAP.md`, `_Microsoft.md`, `_Other.md` | SAM | Per-publisher input data, metrics, result tables, demo levers (Other: VMware, Red Hat, Citrix, engineering, virtualization adapters) |
+| `SAM_Publisher_Packs_Oracle.md` | SAM | Oracle pack: Database, options, management packs, WebLogic, Java; NUP and Per Processor inputs, metrics, demo levers |
+| `SAM_Publisher_Packs_IBM.md` | SAM | IBM pack: PVU, RVU, VPC, user-based, Cloud Paks; tables, feeds, reconciliation |
+| `SAM_Publisher_Packs_SAP.md` | SAM | SAP pack: tables, license types, feeds, optimization |
+| `SAM_Publisher_Packs_Microsoft.md` | SAM | Microsoft server products pack: SQL Server, Hyper-V, optimization, reports |
+| `SAM_Publisher_Packs_Other.md` | SAM | VMware, Red Hat, Citrix, engineering applications, virtualization adapters |
+| `SAM_Software_Assurance.md` | SAM | Microsoft Software Assurance: the licensing concept, what it grants, and how SAM records and reconciles it |
 
 SAM docs added 2026-10-28 (rlwap4, Australia patch 5a) from the public docs plus read-only instance checks. Counts drift because other builds ran on rlwap4 at the same time; re-read before relying on a number.
 
@@ -82,7 +87,6 @@ Checked against rlwap2 and fixed in place:
 - `rlwap2_Table_Schema_Reference.md` sec. 6.1 listed `name` as required on `alm_asset`. `alm_asset` has no `name` column; required fields are `model_category`, `model`, `quantity`. Corrected.
 - `alm_license_Table_Reference.md` listed `u_purchase_type` as inherited from `alm_asset`. It is defined on `alm_license`; only `u_eligible_for_a_new_laptop` is on `alm_asset`. Corrected.
 - `alm_license_Table_Reference.md` showed `cmdb` as the parent of `alm_asset`. `alm_asset` is a root table. Corrected.
-- The earlier suspicion that the overview misplaces `cmdb_ci_vm_instance` was wrong; it was never listed under the computer classes.
 
 Both older docs now carry the repo version stamp, marked partial. Only the items named in their headers and status notes were re-verified; the rest is UNVERIFIED against patch 5.
 

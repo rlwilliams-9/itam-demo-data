@@ -18,7 +18,7 @@
 // DRY_RUN defaults to on: submit and reclaim fill the form or dialog and read it back, then stop before Submit or OK.
 // DRY_RUN=0 clicks. Nothing here writes a stage, state or computed field: the order, its state and waitlist flag (set by the
 // producer script), the tasks, the asset reservation and every asset move are made by the platform.
-// Only the target instance may be used (ITAM_TARGET_HOST, default rlwap4).
+// Only the target instance may be used (ITAM_TARGET_HOST, required).
 // Environment: SN_INSTANCE_URL, PW_CDP (default http://localhost:9222), PLAYWRIGHT_MODULE_DIR (node_modules holding playwright),
 // ITAM_TARGET_HOST, DRY_RUN. Ladder, variables and traps: reference/flows/HAM_stage_ladders.md (Loaner).
 
@@ -29,7 +29,7 @@ import { fileURLToPath } from 'node:url';
 const BASE = (process.env.SN_INSTANCE_URL ?? '').replace(/\/+$/, '');
 const CDP = process.env.PW_CDP ?? 'http://localhost:9222';
 const DRY_RUN = process.env.DRY_RUN !== '0';
-const TARGET = process.env.ITAM_TARGET_HOST ?? 'rlwap4.service-now.com';
+const TARGET = (process.env.ITAM_TARGET_HOST || (() => { throw new Error('Set ITAM_TARGET_HOST'); })());
 const CAPTURES = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../captures');
 const ORDER_TABLE = 'sn_hamp_loaner_asset_order';
 const { chromium } = createRequire(`${process.env.PLAYWRIGHT_MODULE_DIR ?? process.cwd() + '/node_modules'}/`)('playwright');

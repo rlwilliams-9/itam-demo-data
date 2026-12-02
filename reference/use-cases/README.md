@@ -1,5 +1,7 @@
 # Use-case index
 
+Instance release: n/a (index of repo files, no instance read) | Plugin versions: n/a | Verified: 2026-12-02 (links checked against the folder)
+
 Demo stories, each a short recipe: the narrative to give the ITAM Demo Builder planner, what it builds, its prerequisites, what the platform shows afterwards and the traps. Table and flow docs explain how things work; these docs say which story a build serves.
 
 Name docs `<PRODUCT>_<story>.md` and add each one here.

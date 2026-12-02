@@ -63,7 +63,7 @@ Note: "Runs" are the rows currently present in `sys_flow_context`; the table may
 - `checkCandidateRequireAttentionObj` flags: missing install (installed software), missing subscription or SaaS plugin inactive (subscription), missing SAP user/type, missing eng app license or right to reclaim; and when `notify_user` is true: missing `user`, missing or non-positive `days_before_reclamation`, missing `assignment_group`, or an assignment group with no members.
 - BR `Check candidate ready for reclamation` (before insert/update when state is 12 or 14) aborts the save with an error message if the same validation fails.
 - 11 becomes 12 (if `notify_user`) or 14 (if not) in `ReclamationCandidateAPI.startWorkflowHelper`, called from the UI "reclaim" action (Ajax; the UI action itself was not read). Other state writers read: `UpdateReclamationCandidates` job sets 15 or 16 when installs/subscriptions disappear; BR `Handle non-stale reclamations` (on `samp_sw_subscription`) sets 17; the flow sets 13, 14, 15, 16, 18 and in one branch 17.
-- Where jobs create candidates directly in 12 or 14: `UNVERIFIED` (not read). BR `Set state to awaiting revocation` (blacklisted, insert) has an empty script.
+- Where jobs create candidates directly in 12 or 14: none do (verified 2026-10-27, open item 12 under "Run results on rlwap4"); the identify job creates them in 11. BR `Set state to awaiting revocation` (blacklisted, insert) has an empty script.
 
 ### Software Reclamation Flow, ordered steps
 
@@ -113,7 +113,7 @@ Timeout behaviour: on timeout with no response, the candidate is moved to Awaiti
 1. Work note. Custom action "Run orchestration" (script): for `applies_to` = subscription_software: needs plugin sn_sam_saas_int; bulk candidates revoke installs through CSD and are treated as hybrid; M365 candidates call `SampO365ReclamationUtil.reclaimSubscription` (may be async); other subscriptions call `SAMSaasIntegrationUtils.reclaimSubscription`. For installed software: for each `samp_m2m_candidate_install` with an install, `revokeInstallsUsingCSD` (needs sn_csd or the older client software distribution plugin and a provider for the install's discovery source; otherwise logs an error and writes `reclamation_error` on the candidate, and the script throws). SAP named user, DB options and Oracle CI branches are empty.
 2. If sync subscription software: work note and Set state Closed Complete.
 3. Else if async subscription: poll every 10 seconds up to 3600 seconds via "Check async reclamation status"; when complete set Closed Complete; if the check errors, set Closed Complete anyway; on 1 hour timeout note and set Closed Complete.
-4. Otherwise (installed software path) note "Reclamation completed". Note: no explicit state write in this branch as read (the final work note only); closure for installs relies on branch 2 conditions. `UNVERIFIED` how installed-software candidates reach state 15 in this subflow; the `UpdateReclamationCandidates` job sets 15 for state 14 candidates when installs disappear.
+4. Otherwise (installed software path) note "Reclamation completed". Note: no explicit state write in this branch as read (the final work note only); closure for installs relies on branch 2 conditions. Verified 2026-10-27 (open item 5 under "Run results on rlwap4"): the subflow leaves the candidate in 14, and the weekly job "SAM - Updating Existing Reclamation Candidates" sets 15 once the install is gone.
 5. Catch on orchestration error: work note, "Set error state" (state Error plus `reclamation_error`), call Error time out flow.
 
 After Closed Complete, BR `Updates on state change to complete` clears the link field (install, subscription, etc.) on the candidate. The flow does not delete install or subscription records; it asks CSD or the SaaS integration to revoke, and discovery/integration data later removes them. `UNVERIFIED` end state of install records.
@@ -283,15 +283,15 @@ Only conclusions supported by the reads above; runtime results were not executed
 1. Content of Software asset reclamation flow and line flow: no steps read. Find where the definition lives (possibly in a table not queried) or run with the flow's execution details. Check what the WAITING line-flow contexts are waiting on.
 2. Decision table rules (`Software asset reclamation flow`, `... line flow`, `Software End of Life Flow`): cases not read; confirm no alternate flow is returned.
 3. `global.SAMPremiumUtils` body not readable (empty script); confirm `triggerFlowAsyncronously` and `getFlowFromDecisionTable`.
-4. Group approval subflow: confirm the `state=17` write in the "Group approved" branch and the logic of the For Each branches (conditions read, effects not fully decoded).
-5. Installed-software completion path in Reclaim install subscription: confirm what moves such candidates to state 15.
+4. **Answered 2026-10-27** (see "Run results on rlwap4"). Group approval subflow: confirm the `state=17` write in the "Group approved" branch and the logic of the For Each branches (conditions read, effects not fully decoded).
+5. **Answered 2026-10-27.** Installed-software completion path in Reclaim install subscription: confirm what moves such candidates to state 15.
 6. Approval notifications for reclamation: query `sysevent_email_action` beyond the 25-row cap, including notifications on `sysapproval_approver` generated from approvals with `source_table=samp_sw_reclamation_candidate`; check outbound email configuration.
 7. Callers of the three sn_sam_playbook subflows (inspect `sys_pd_activity` inputs / activity definitions in the 7 playbooks and `sn_sam_workspace` UI).
 8. sn_sam_saas_int reclaim subflows (Microsoft 365 Reclaim Subscriptions, Jira Reclaim Subscription, Workplace Reclaim User Subscription): not analysed; they are SAM-specific and invoked from the reclaim script.
 9. Global SAM flows (UpdateCloseDateOnReclamations, Update M365 Subscriptions Assigned monthly flows, Recon Empty Publishers Fix, loader/unloader flows): outside the requested scopes; the name search was capped at 50 rows.
-10. Assignment of EOL tasks (who gets each `samp_sw_eol_task`) and what sets the request `stage` after the last step.
-11. Whether sn_csd is active on rlwap2 and whether discovery sources of demo installs have a CSD provider (affects the 14 path).
-12. Which jobs, if any, write candidates directly in state 12 or 14 (only the UI Ajax path `ReclamationCandidateAPI.startWorkflowHelper` was read).
+10. **Answered 2026-10-28.** Assignment of EOL tasks (who gets each `samp_sw_eol_task`) and what sets the request `stage` after the last step.
+11. **Partly answered:** `sn_csd` is active on rlwap4; the CSD provider question is still open. Whether sn_csd is active on rlwap2 and whether discovery sources of demo installs have a CSD provider (affects the 14 path).
+12. **Answered 2026-10-27: none.** Which jobs, if any, write candidates directly in state 12 or 14 (only the UI Ajax path `ReclamationCandidateAPI.startWorkflowHelper` was read).
 
 ## Oracle option usage job, and what it does to positions (verified 2026-11-12)
 
@@ -330,6 +330,5 @@ Walked for real through the UI and platform jobs (ladders: `SAM_stage_ladders.md
 - **Candidate creation by users works** (form route): the platform set state 11 on all 8 inserts (state is never written) and created the `samp_m2m_candidate_install` rows.
 - **Approvals** are `sysapproval_approver` rows created by the flow: first one for the candidate user, then one per group member. Reject comments are accepted by the form.
 - **Open item 10 (assignment of EOL tasks): ANSWERED.** Tasks are created with no assignment group and no assignee; nothing assigns them (no assignment rule fired on rlwap4). The request `stage` goes `draft` -> `open` -> `analysis` (flow context set); the request's `current_task` follows the open top-level task (`assess_architecture_impact`, then `assess_security_impact`). Later stages not yet walked.
-- **EOL (replaces the "blocked" note below):** unblocked 2026-10-28; request `SEOLREQ00001001` for Office 2021 walked to the security tree (`SAM_stage_ladders.md` section 3). The flow followed its definition: six architecture children including `assess_azure_migration` (publisher is Microsoft), parent closed by rule when all children were complete, security tree created, flow WAITING.
+- **EOL:** walked 2026-10-28 (a hung lifecycle-report job had blocked it the day before); request `SEOLREQ00001001` for Office 2021 walked to the security tree (`SAM_stage_ladders.md` section 3). The flow followed its definition: six architecture children including `assess_azure_migration` (publisher is Microsoft), parent closed by rule when all children were complete, security tree created, flow WAITING.
 - **Open items 1, 2, 3, 6, 7, 8, 9: still open.** The Software Reclamation Flow approval notifications and the two "Software asset reclamation" flows were not exercised (no `asset_reclamation_request` for software seeded).
-- (Superseded) End of Life was blocked on 2026-10-27 by a hung `samp_job_log` row for "SAM - Generate Software Lifecycle Report" (in progress since 2026-10-21) and an empty `sam_sw_product_lifecycle_report`; both cleared 2026-10-28.

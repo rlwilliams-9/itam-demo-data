@@ -12,7 +12,7 @@ import { createRequire } from 'node:module';
 const { chromium } = createRequire(`${process.env.PLAYWRIGHT_MODULE_DIR ?? process.cwd() + '/node_modules'}/`)('playwright');
 const [license, user, qty = '1'] = process.argv.slice(2);
 if (!license || !user) throw new Error('usage: <license sys_id> <sys_user sys_id> [quantity]');
-const base = process.env.SN_INSTANCE_URL ?? 'https://rlwap4.service-now.com';
+const base = (process.env.SN_INSTANCE_URL || (() => { throw new Error('Set SN_INSTANCE_URL'); })());
 const target = encodeURIComponent(`alm_entitlement_user.do?sys_id=-1&sysparm_query=licensed_by=${license}`);
 
 const browser = await chromium.connectOverCDP(process.env.PW_CDP ?? 'http://localhost:9223');
