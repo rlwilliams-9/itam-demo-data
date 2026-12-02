@@ -26,7 +26,7 @@ Which scheduled jobs read or write which tables. Use it to decide what a demo bu
 | `sn_ent_asset.sn_eam_eligible_for_refresh` | EAM - Calculate Asset Refresh Eligibility (weekly) | Bulk set true where `install_date` is older than model `useful_life` - 2 months; never clears |
 | `sn_ent_model.useful_life` | EAM - Calculate Asset Refresh Eligibility | Read |
 | `alm_asset` / `alm_hardware` / `sn_ent_asset` risk fields (`asset_risk_likelihood`, `asset_risk_impact`, `risk_score`) | EAM - Update model risk values to asset (on demand) | Write for assets of a model where `model_override_risk=false`; score = likelihood x impact |
-| `sn_eam_model_lifecycle.current_lifecycle_phase` | EAM - Daily Job (step 2) | Write; **fails daily on rlwap2** (business rule aborts) |
+| `sn_eam_model_lifecycle.current_lifecycle_phase` | EAM - Daily Job (step 2) | Write; **fails daily on the reference instance** (business rule aborts) |
 | `sn_eam_model_lifecycle` | EAM - Enterprise Lifecycles (weekly) | Insert / deactivate from `sn_eam_cd_lifecycle_definition` |
 | `sn_eam_asset_usage`, ITAM licensing summary table | EAM Populate Licensing Data (daily) | Delete and rewrite |
 | `sn_eam_user` | EAM User Check (daily) | Write licensed users from `sys_user_has_role` |

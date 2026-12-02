@@ -15,7 +15,7 @@ Related: `../tables/HAM_alm_hardware_Table_Reference.md`, `CMDB_Asset_Reconcilia
 | Asset (legacy) | `alm_asset` | `install_status` (State), `substatus` (Substate) | Choices below. `alm_hardware` defines no choices of its own |
 | CI (legacy) | `cmdb_ci` | `install_status`, `operational_status` | Install status for all CIs; operational status is independent |
 | Hardware CI (legacy) | `cmdb_ci_hardware` and children | `hardware_status`, `hardware_substatus` | Independent of the CI `install_status`: a change to one does not change the other (docs) |
-| CSDM | `alm_asset`, `cmdb_ci` | `life_cycle_stage`, `life_cycle_stage_status` | Present on rlwap4 but empty on all hardware assets and computer CIs; sync off (section 6) |
+| CSDM | `alm_asset`, `cmdb_ci` | `life_cycle_stage`, `life_cycle_stage_status` | Present on the target instance but empty on all hardware assets and computer CIs; sync off (section 6) |
 
 Per the docs, do not use the CI install-status substatus for hardware CIs; hardware CIs use `hardware_status` / `hardware_substatus` instead.
 
@@ -64,7 +64,7 @@ Transitions are drawn from the docs and the mapping tables; the state-change rul
 
 ## 3. Transfer order line stage to asset state
 
-Documented; applies to non-consumables. The 6 transfer orders on rlwap4 (Delivered 3, Shipment Preparation 2, Draft 1) were not compared to this table (`UNVERIFIED`).
+Documented; applies to non-consumables. The 6 transfer orders on the target instance (Delivered 3, Shipment Preparation 2, Draft 1) were not compared to this table (`UNVERIFIED`).
 
 | Transfer order line stage | Asset becomes |
 |---|---|
@@ -77,7 +77,7 @@ Documented; applies to non-consumables. The 6 transfer orders on rlwap4 (Deliver
 
 The asset's Active TO flag is set while it is on a transfer order, so it cannot join another one. For consumables the stock is split into two records.
 
-## 4. Asset state to CI status mappings (out of the box, rlwap4)
+## 4. Asset state to CI status mappings (out of the box, the target instance)
 
 Sync is done by the `AssetAndCISynchronizer` script include. Direction per row is `asset_to_ci`, `ci_to_asset` or `both`. All rows are active and out-of-box. Mapping rows are cumulative with the field mapping table `alm_asset_ci_field_mapping` (29 rows, not re-read here).
 
@@ -167,7 +167,7 @@ Documented behaviour (not tested on rlwap4):
 - Service Mapping ignores host CIs whose Operational status is not 1 or whose install status is 100.
 - Whenever the CI Status / Hardware status changes it is synchronized to the asset state, and the reverse.
 
-CI Lifecycle Management (operational state priorities, CI actions) is labelled legacy in the docs. Its tables (`cmdb_ci_lifecycle_mgmt_action`, `cmdb_ci_action_type`, `cmdb_ci_operational_state`, `cmdb_ci_op_state_priority`) do not exist on rlwap4 (checked by name; the real table names may differ, `UNVERIFIED`).
+CI Lifecycle Management (operational state priorities, CI actions) is labelled legacy in the docs. Its tables (`cmdb_ci_lifecycle_mgmt_action`, `cmdb_ci_action_type`, `cmdb_ci_operational_state`, `cmdb_ci_op_state_priority`) do not exist on the target instance (checked by name; the real table names may differ, `UNVERIFIED`).
 
 HAM asset actions: closing an incident or change request requires an asset action by default. Both `sn_hamp.enable_asset_action_validation_incident` and `..._change_request` are true on rlwap4. Asset tasks: Incident (Update/Repair, Swap, Retire), Change (Deploy, Retire), Field Service (Deploy). A retire task updates the CI, the asset, software allocations and maintenance contracts. Stockroom is filled on retire or swap from the asset location where a stockroom serves it.
 
@@ -175,7 +175,7 @@ HAM asset actions: closing an incident or change request requires an asset actio
 
 `life_cycle_stage` and `life_cycle_stage_status` are the standard replacement for the legacy values; `life_cycle_mapping` (202 rows), `life_cycle_stage` (12), `life_cycle_stage_status` (60) and `life_cycle_control` (168) exist on rlwap4.
 
-| Setting | rlwap4 |
+| Setting | The target instance |
 |---|---|
 | `csdm.lifecycle.migration.activated` | false |
 | `csdm.lifecycle.sync.between.ci.and.asset.activated` | false |
@@ -189,7 +189,7 @@ Documented behaviour:
 - Asset side mapping (docs): Ordered to Plan/Design; In stock to In use to Build/Deploy; In use and In maintenance to Consume/Operate; Pending disposal and Disposed to Retire.
 - The default `life_cycle_mapping` rows were not read; the docs mapping above is a summary, not the table.
 
-## 7. What the existing rlwap4 data shows
+## 7. What the existing target-instance data shows
 
 | Data | Combination | Rows |
 |---|---|---|

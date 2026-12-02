@@ -47,7 +47,7 @@ Cardinality in practice (rlwap4):
 | Several entitlements on a model | Rights add up per metric. Software assurance and maintenance entitlements for the same rights do not add extra rights (Visio and Project show 6 and 5 rights from a full plus an SA row, not 12 and 10) |
 | Enterprise agreements | Docs: agreement types such as Enterprise Agreement, ELA, ULA and SCE report Compliant despite unlicensed installs |
 
-## What it looks like on rlwap4 (read 2026-11-06)
+## What it looks like on the target instance (read 2026-11-06)
 
 Installs per software model, entitlement rights, and the latest reconciliation result.
 
