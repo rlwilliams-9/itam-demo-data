@@ -41,6 +41,8 @@ The 51 integrations (all active except Datadog): Adobe (124 product defs), Autod
 
 ## 3. Input tables (what a feed or a person writes)
 
+> Row counts in the headings below ("0 rows") are from the 2026-10-28 read, before any SaaS build. The Okta SSO build (2026-10-29) and the Microsoft 365 mock feed (2026-11-30) added rows since; current counts are in `../../manifests/software-asset-management.md`.
+
 ### samp_sw_subscription (Software Subscription, 0 rows on rlwap4)
 
 Own fields read on rlwap4 (not the 2026-10-22 rlwap2 list): `user`, `discovered_user`, `user_principal_name`, `external_user_id`, `display_name`, `product`, `publisher`, `software_model`, `licensable_software_model`, `licensable_software_model_source`, `assigned_software`, `assigned_software_identifier`, `subscription_identifier`, `subscription_integration`, `subscription_profile`, `instance_name` (choice, set to the profile), `state` (string, no choices), `active`, `source`, `sourced_from_integration` (yes/no), `user_source` (integration/manual), `last_activity`, `inactive_days`, `stale_license`, `edition`, `version`, `role`, `business_cost`, `external_created`, `number_of_installs`, platform flags `windows`, `mac`, `ios`, `android`, `windows_mobile` (integers), `inferred_suite`, `inferred_suite_product`, `inferred_suite_level`, `is_reconciled`, `is_allocated`, `allocation_needed`, `reconciliation_state`, `unlicensed_subscription`, `license_metric_result`, `product_result`, `software_model_result`, `custom_properties`.

@@ -4,7 +4,7 @@ Instance release: Australia patch 5a (glide-australia-02-11-2026__patch5aw42-10-
 
 > **Possibly stale (checked 2026-11-16):** rlwap4 now reports Australia patch 5b. This doc was verified on patch 5a. Re-verify before relying on it.
 
-Which scheduled jobs read or write which tables. Use it to decide what a demo build has to create itself and what a job will fill in afterwards. Full job descriptions are in `reference/instance-notes/rlwap2_{ham,itam_common,sam}_job_summaries.md`.
+Which scheduled jobs read or write which tables. Use it to decide what a demo build has to create itself and what a job will fill in afterwards. Full job descriptions are in `reference/instance-notes/rlwap2_job_summaries.md`.
 
 **Verified** means the table name appears in the job script or in a script include that was read. **Inferred** means taken from the job name or from populated table names; confirm before relying on it.
 

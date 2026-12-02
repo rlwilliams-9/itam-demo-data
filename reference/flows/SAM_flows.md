@@ -57,6 +57,8 @@ Note: "Runs" are the rows currently present in `sys_flow_context`; the table may
 
 ## Family: Software reclamation
 
+User steps to reach each candidate state: `SAM_stage_ladders.md` section 2. This section is the flow definition as read.
+
 ### Candidate lifecycle context (read from scripts)
 
 - A candidate is created by SAM jobs or by users in state 10 (Attention Required) or 11 (Ready). BR `Set state attn req if invalid insert` (before insert) sets 10 when `checkCandidateRequireAttentionObj` finds problems; `Set state ready when qualify` (before update, state=10) moves it to 11 when it passes.
@@ -168,6 +170,8 @@ The label cache (`label_cache` on the flow row) is consistent with that and name
 - Quirk: the master snapshot of "Software asset reclamation flow" (`54cf208e...`) is named "Software asset reclamation line", not the flow name.
 
 ## Family: Software End of Life
+
+User steps to reach each EOL stage: `SAM_stage_ladders.md` section 3. This section is the flow definition as read.
 
 ### Start
 

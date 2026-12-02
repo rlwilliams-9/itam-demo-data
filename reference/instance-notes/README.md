@@ -35,10 +35,7 @@ Instances: **rlwap4** is the build target. **rlwap2** is reference-only (fuller 
 | [`rlwap2_Table_Schema_Reference.md`](rlwap2_Table_Schema_Reference.md) | Table inventory and field overview for CMDB, HAM, SAM and CCM, generated on Patch 2 (moved from `tables/` 2026-12-02; mostly `UNVERIFIED`, the per-table docs are the source) |
 | [`rlwap2_population_state.md`](rlwap2_population_state.md) | Row counts |
 | [`rlwap2_scheduled_jobs.md`](rlwap2_scheduled_jobs.md) | ITAM scheduled jobs |
-| [`rlwap2_ham_job_summaries.md`](rlwap2_ham_job_summaries.md) | HAM (`sn_hamp`) job summaries |
-| [`rlwap2_itam_common_job_summaries.md`](rlwap2_itam_common_job_summaries.md) | ITAM Common (`sn_itam_common`) job summaries |
-| [`rlwap2_sam_job_summaries.md`](rlwap2_sam_job_summaries.md) | SAM job summaries |
-| [`rlwap2_eam_job_summaries.md`](rlwap2_eam_job_summaries.md) | EAM (`sn_eam`, `sn_ent`) job summaries |
+| [`rlwap2_job_summaries.md`](rlwap2_job_summaries.md) | What each HAM, ITAM Common, SAM and EAM scheduled job does, read from its script (merged from four per-product notes on 2026-12-02) |
 | [`rlwap2_patch5b_reverification.md`](rlwap2_patch5b_reverification.md) | Patch 5b re-verification of the HAM findings (2026-11-19) |
 
 ## rlwhtm

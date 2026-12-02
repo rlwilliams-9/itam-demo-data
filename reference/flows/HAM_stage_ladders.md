@@ -10,6 +10,9 @@ How to read each ladder: **Step** = what a user does; **Result** = what the plat
 
 Driver: `scripts/ui/ham-flow-ui.mjs` (attaches to the signed-in browser; `inspect`, `act`, `rowaction`, `attach`, `shot`). Seed scripts: `scripts/18-...`, `19-...` (server-side, run as background scripts).
 
+
+How each flow starts and what its definition does (triggers, steps, generated records): `HAM_flows.md`. This doc is the user steps only.
+
 ## How to ask for a build at a stage
 
 Request format: `Build a <workflow> at <stage>, <N> assets, <model / stockroom / user if it matters>, plus anything to leave open.` Example: "Build a disposal order in Transit, 3 Mac minis, Depart task left open."

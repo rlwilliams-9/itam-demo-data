@@ -6,7 +6,7 @@ Instance release: Australia patch 5 (glide-australia-02-11-2026__patch5w42-10-09
 
 **Instance:** rlwap2 (read-only checks)
 **Scope:** `sn_itam_common` (HAM and EAM extend it). One exception: `sn_itam_common_resale_order` is owned by scope `sn_eam`.
-**Sources:** `sys_db_object` (`super_class`, scope), `sys_dictionary` (own fields of each table, `mandatory`, `reference`), and `SN-Get-Table-Schema` for `asset_task`, `sn_itam_common_asset_order`, `sn_itam_common_asset_orderline`. Row counts are reused from `reference/instance-notes/rlwap2_population_state.md` (2026-10-21). Job context: `reference/relationships/job_to_table_map.md`, `reference/instance-notes/rlwap2_itam_common_job_summaries.md`. Cross-domain inventory: `rlwap2_Table_Schema_Reference.md` section 2.4.
+**Sources:** `sys_db_object` (`super_class`, scope), `sys_dictionary` (own fields of each table, `mandatory`, `reference`), and `SN-Get-Table-Schema` for `asset_task`, `sn_itam_common_asset_order`, `sn_itam_common_asset_orderline`. Row counts are reused from `reference/instance-notes/rlwap2_population_state.md` (2026-10-21). Job context: `reference/relationships/job_to_table_map.md`, `reference/instance-notes/rlwap2_job_summaries.md` (ITAM Common section). Cross-domain inventory: `rlwap2_Table_Schema_Reference.md` section 2.4.
 
 **What "mandatory" means here:** the dictionary flag on that table's own fields only. UI policies, client scripts and flow logic were not checked (`UNVERIFIED`). Fields inherited from a parent are listed once on the parent.
 

@@ -34,7 +34,7 @@ Primary key (built by a before-insert business rule): publisher + display name +
 
 - Uninstalled software is not removed automatically: delete rows with the Table API (role `sam_developer`), per CI or publisher.
 - **Exclude devices:** add boolean field (e.g. `u_exclude_from_sam`) to `cmdb_ci_hardware`, name it in property `com.snc.samp.exclude_device_flag` (empty on rlwap4), job "SAM - Adjust Installs for excluded CIs" excludes or restores their installs. Clear the property to bring everything back.
-- Retired-server cleanup runs as a job (see `rlwap2_sam_job_summaries.md`).
+- Retired-server cleanup runs as a job (see `rlwap2_job_summaries.md` (SAM section)).
 
 ## Reconciliation view of installs (view-install-usage)
 

@@ -8,6 +8,9 @@ Instance release: Australia patch 5a (glide-australia-02-11-2026__patch5aw42-10-
 
 Drivers: `scripts/ui/ham-flow-ui.mjs` (`inspect`, `act`; attaches to the signed-in browser on port 9222, sign-in stays with the person). Button ids on the candidate form: `#run_reclamation_workflow` (Reclaim), `#recc_close_skipped`; on the approval form `#approve`, `#reject`. Run with `PLAYWRIGHT_MODULE_DIR` pointing at the node_modules that hold playwright.
 
+
+How each flow starts and what its definition does (triggers, steps, generated records): `SAM_flows.md`. This doc is the user steps only.
+
 ## 1. License position (reconciliation)
 
 | Stage | How to reach it | Verified |

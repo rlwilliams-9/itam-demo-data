@@ -112,6 +112,6 @@ A CI is created on asset insert by the business rule "Create CI on insert" (`Ass
 
 - Manifests and scripts now exist for HAM (`manifests/hardware-asset-management.md`, scripts 01 to 10); these docs were their inputs. The two contract docs above were written from rlwap4 reads and the live builds, unlike the older docs here that were read on rlwap2.
 - Open `UNVERIFIED` items are marked inside each doc (about 130 across the set). Biggest gaps: choice values, flow-enforced mandatory rules, which jobs write the SAM result tables, `cmdb_rel_asset_ci` meaning, EAM linear segment link field, and about 20 `sn_ent_asset` rows not accounted for by its subclasses.
-- EAM jobs inventoried 2026-10-22 in `reference/instance-notes/rlwap2_eam_job_summaries.md`. Script includes, run history, flows, business rule counts and Now Assist content are covered there; flow and business-rule internals and `EAMEnterpriseNormalization` are unread.
+- EAM jobs inventoried 2026-10-22 in `reference/instance-notes/rlwap2_job_summaries.md` (EAM section). Script includes, run history, flows, business rule counts and Now Assist content are covered there; flow and business-rule internals and `EAMEnterpriseNormalization` are unread.
 - The four `sn_eam_cd_custom_*` tables and the work order plan tables are empty, so an EAM build must create that data itself.
 - Each new doc: version stamp at top, `UNVERIFIED` on anything not read from the instance, Mermaid for relationships. Update this index when adding a doc.

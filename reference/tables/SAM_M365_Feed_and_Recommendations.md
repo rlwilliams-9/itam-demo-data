@@ -6,6 +6,8 @@ Instance release: Australia patch 5a | Plugin versions: sn_sam_saas_int (version
 
 Source of everything below: script include `sn_sam_saas_int.SampO365Admin` (about 105 KB) and the jobs that call it. No Microsoft tenant is connected to rlwap4, so every M365 table is empty.
 
+
+> **Where Microsoft 365 is covered.** Microsoft's licensing model (Copilot, E7, Agent 365, SA): `SAM_Microsoft_Copilot_E7_Licensing.md`. How the M365 feed fills the tables and makes recommendations: `SAM_M365_Feed_and_Recommendations.md`. Profile, Graph permissions, job order and license types: `SAM_SaaS_Microsoft365_Adobe_and_Integrations.md`. Table fields: `SAM_SaaS_Data_Model.md`. The demo story and its build: `../use-cases/SAM_microsoft_copilot_e7.md`.
 ## 1. Where the data comes from
 
 ```mermaid
