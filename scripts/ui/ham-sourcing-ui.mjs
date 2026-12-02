@@ -9,6 +9,10 @@
 //      from the model's vendor catalog item, quantity, destination). "Consolidate PO line with open POs" is left as it is
 //      (unticked by default);
 //   4. Submit, then read the request item and fail unless it is sourced.
+// Classic Source Request page: on some instances (rlwap4 and a Brazil patch 2 instance seen) Source Request opens the classic
+// `$source_request.do` page instead of the workspace page. The driver then hands over to ham-procurement-ui.mjs (transfer, or
+// source for purchase), which drives that page; Consume has no driver there and stops with a message. With DRY_RUN on it stops
+// after reporting which page opened.
 // DRY_RUN defaults to on: steps 1 to 3 run and the filled row is printed, then it stops before Submit. Set DRY_RUN=0 to Submit.
 // Nothing here writes a stage or a computed field: the platform makes the transfer order line, purchase order or reservation,
 // closes the task and sets the item sourced. Only the target instance may be used (ITAM_TARGET_HOST must match SN_INSTANCE_URL).
@@ -63,7 +67,19 @@ try {
   const ok = form.getByRole('button', { name: 'OK', exact: true });
   if (await ok.count()) await ok.first().click();
   for (let i = 0; i < 40 && !page.url().includes('/source_request/'); i += 1) await page.waitForTimeout(1000);
-  if (!page.url().includes('/source_request/')) throw new Error('the Sourcing page did not open');
+  if (!page.url().includes('/source_request/')) {
+    const classic = page.url().includes('source_request.do') || page.url().includes('%24source_request.do') || page.frames().some((f) => f.url().includes('source_request.do?'));
+    if (!classic) throw new Error('the Sourcing page did not open');
+    console.log('the classic Source Request page opened (not the workspace Sourcing page)');
+    if (how === 'consume') throw new Error('Consume on the classic Source Request page has no driver; use the workspace Sourcing page (an instance that opens it) or source by transfer or purchase');
+    if (DRY_RUN) { console.log('DRY_RUN: stopped before handing over to ham-procurement-ui.mjs'); await browser.close(); process.exit(0); }
+    // The procurement driver opens the task itself and does Transfer or Purchase, then Submit.
+    const { execFileSync } = await import('node:child_process');
+    const procurement = fileURLToPath(new URL('./ham-procurement-ui.mjs', import.meta.url));
+    await browser.close();
+    execFileSync(process.execPath, [procurement, how === 'purchase' ? 'source' : 'transfer', task], { stdio: 'inherit', env: process.env });
+    process.exit(0);
+  }
   const card = page.getByRole('button', { name: CARDS[how], exact: true }).first();
   await card.waitFor({ timeout: 30000 });
   await page.waitForTimeout(3000);
