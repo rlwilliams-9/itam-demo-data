@@ -8,12 +8,12 @@
 // Real flow: only fields the license form takes are written; rights, allocations_available, maintenance flag, cost records are
 // left to the platform rules. Reconciliation is NOT run here (script 33 owns that); the probe models are not part of the demo.
 //
-//   source <env with SN_INSTANCE_URL, SN_CLIENT_ID, SN_CLIENT_SECRET>; node scripts/54-sam-entitlement-probe.mjs
+//   source <env with SN_INSTANCE_URL, SN_CLIENT_ID, SN_CLIENT_SECRET>; node scripts/probes/54-sam-entitlement-probe.mjs
 //   add DRY_RUN=0 and ITAM_TARGET_HOST=<host> to write
 //
 // Tag field and natural key: reference/instance-notes/source_tag_convention.md (alm_asset.comments; software model + tag)
 
-import { DRY_RUN, counts, query, insert, confirmInstance, sourceTag, printSummary } from './lib/servicenow.mjs';
+import { DRY_RUN, counts, query, insert, confirmInstance, sourceTag, printSummary } from '../lib/servicenow.mjs';
 
 const BUILD_VERSION = 'sam-probe-2026.10.28.1';
 const TAG = sourceTag(BUILD_VERSION);

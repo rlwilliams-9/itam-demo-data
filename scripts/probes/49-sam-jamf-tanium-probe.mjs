@@ -9,10 +9,10 @@
 //   Tanium:  existing ITD-LT-000017 (serial ITDLT000017) with Office Professional Plus 2021 16.0.14332.20300, source SG-TaniumAtlas
 // Natural key: host serial + display name + discovery source; found installs are skipped.
 //
-//   source <env with SN_INSTANCE_URL, SN_CLIENT_ID, SN_CLIENT_SECRET>; node scripts/49-sam-jamf-tanium-probe.mjs
+//   source <env with SN_INSTANCE_URL, SN_CLIENT_ID, SN_CLIENT_SECRET>; node scripts/probes/49-sam-jamf-tanium-probe.mjs
 //   add DRY_RUN=0 and ITAM_TARGET_HOST=<host> to write
 
-import { DRY_RUN, counts, query, post, confirmInstance, printSummary } from './lib/servicenow.mjs';
+import { DRY_RUN, counts, query, post, confirmInstance, printSummary } from '../lib/servicenow.mjs';
 
 const NOW_UTC = new Date().toISOString().replace('T', ' ').slice(0, 19);
 

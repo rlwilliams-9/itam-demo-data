@@ -8,7 +8,7 @@ Instance release: Australia patch 5 (glide-australia-02-11-2026__patch5w42-10-09
 **Parent table:** `alm_asset` (Asset)
 **Child tables:** none (sys_db_object query for `super_class.name=alm_hardware` returned only `alm_hardware` itself)
 **Rows on rlwap2:** 2,840 (population state, 2026-10-21); `alm_asset` total 29,683
-**Related docs:** `rlwap2_Table_Schema_Reference.md` sec. 2 and 6.2 (summary), `HAM_Stockroom_and_Transfer.md`, `HAM_Lifecycle_Refresh_Audit.md`, `HAM_RMA_and_Disposal.md`, `../relationships/CMDB_Asset_Reconciliation_Data_Quality.md`
+**Related docs:** `../instance-notes/rlwap2_Table_Schema_Reference.md` sec. 2 and 6.2 (summary), `HAM_Stockroom_and_Transfer.md`, `HAM_Lifecycle_Refresh_Audit.md`, `HAM_RMA_and_Disposal.md`, `../relationships/CMDB_Asset_Reconciliation_Data_Quality.md`
 
 How this was verified: `SN-Get-Table-Schema` on `alm_hardware` returns only the fields defined on the table itself (18 columns). The inherited `alm_asset` fields were read from `sys_dictionary` (`name=alm_asset`, 144 elements, collection rows excluded). Field labels, types, reference targets and the mandatory flag are as returned. Choice values, defaults and business-rule behaviour were NOT read and are marked `UNVERIFIED` where a description depends on them.
 
@@ -243,7 +243,7 @@ Derived from reference fields found in dictionary reads on this instance. Relate
 | Loaner orders | `sn_hamp_loaner_asset_order` | `asset` | `HAM_Lifecycle_Refresh_Audit.md` |
 | RMA request lines | `sn_hamp_rma_request_line` | `asset`, `replacement_asset` | `HAM_RMA_and_Disposal.md` |
 | Planned disposal assets | `sn_hamp_m2m_hw_asset_disposal` | `hardware` | `HAM_RMA_and_Disposal.md` |
-| Entitlement device allocations | `alm_entitlement_asset` | UNVERIFIED (field name not read) | `rlwap2_Table_Schema_Reference.md` sec. 2.2 |
+| Entitlement device allocations | `alm_entitlement_asset` | UNVERIFIED (field name not read) | `../instance-notes/rlwap2_Table_Schema_Reference.md` sec. 2.2 |
 
 ---
 

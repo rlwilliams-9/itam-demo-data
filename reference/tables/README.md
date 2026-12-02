@@ -6,7 +6,7 @@ Instance release: Australia patch 5 (glide-australia-02-11-2026__patch5w42-10-09
 
 ## Layout
 
-Table docs are split by product, plus one shared ITAM Common doc. `rlwap2_Table_Schema_Reference.md` stays as the cross-domain overview and table inventory; the product docs link to it instead of copying it.
+Table docs are split by product, plus one shared ITAM Common doc. The product docs are the source for each table. The older cross-domain inventory from rlwap2 (generated on Patch 2, mostly `UNVERIFIED`) moved to `../instance-notes/rlwap2_Table_Schema_Reference.md` on 2026-12-02; use it only to find which tables exist.
 
 Why split by product: builds, manifests and scripts are per product, and the overview (1,353 lines) cannot hold full field detail.
 
@@ -18,7 +18,6 @@ Naming: flat files here, product prefix first (`HAM_`, `SAM_`, `CMDB_`, `EAM_`, 
 
 | Doc | Product | Covers |
 |---|---|---|
-| `rlwap2_Table_Schema_Reference.md` | All | Overview and inventory for CMDB, HAM, SAM, CCM |
 | `CMDB_cmdb_ci_and_Classes.md` | CMDB | `cmdb_ci`, `cmdb_ci_computer`, `cmdb_ci_server`, `cmdb_ci_vm_instance` |
 | `CMDB_Models.md` | CMDB | `cmdb_model`, hardware and software product models |
 | `CMDB_Base_Data_Realism.md` | CMDB / SAM / HAM | Realistic targets for base (untagged) CIs: CPU/RAM profiles by class and make, OS by make, host environment and owner rules, what scripts 123-125 change (2026-11-17, rlwap4 dry runs) |
@@ -65,7 +64,7 @@ Naming: flat files here, product prefix first (`HAM_`, `SAM_`, `CMDB_`, `EAM_`, 
 
 SAM docs added 2026-10-28 (rlwap4, Australia patch 5a) from the public docs plus read-only instance checks. Counts drift because other builds ran on rlwap4 at the same time; re-read before relying on a number.
 
-rlwap4 restamp (2026-10-29): the older SAM table docs (`SAM_Content_Library`, `SAM_Entitlement_Allocations`, `SAM_License_Metrics`, `alm_license_Table_Reference`) were compared with the rlwap4 dictionary and carry the patch 5a stamp; each ends with a "Restamp notes" section listing what differs (counts, tables and fields absent on rlwap4, corrected references). Three older docs were merged into their newer counterparts the same day, keeping all newer content and moving every older fact that was still true into a clearly marked section: `SAM_Reconciliation_Results` into `SAM_Reconciliation_Position_Chain`, `SAM_Installs_and_Discovery` into `SAM_Discovery_Sources_and_Installs`, `SAM_Subscriptions_and_Usage` into `SAM_Reclamation_and_Usage` and `SAM_SaaS_Data_Model`. `rlwap2_Table_Schema_Reference.md` keeps its patch 5 stamp: only SAM table existence was checked on rlwap4 (178 of 202 present). Earlier rlwap4 facts (install and usage ACLs, `active` read-only default false, `instance_key` marker, result tables written by reconciliation, usage not reaching `samp_sw_usage`) are in `../instance-notes/rlwap4_sam_baseline.md` and `../../manifests/software-asset-management.md`.
+rlwap4 restamp (2026-10-29): the older SAM table docs (`SAM_Content_Library`, `SAM_Entitlement_Allocations`, `SAM_License_Metrics`, `alm_license_Table_Reference`) were compared with the rlwap4 dictionary and carry the patch 5a stamp; each ends with a "Restamp notes" section listing what differs (counts, tables and fields absent on rlwap4, corrected references). Three older docs were merged into their newer counterparts the same day, keeping all newer content and moving every older fact that was still true into a clearly marked section: `SAM_Reconciliation_Results` into `SAM_Reconciliation_Position_Chain`, `SAM_Installs_and_Discovery` into `SAM_Discovery_Sources_and_Installs`, `SAM_Subscriptions_and_Usage` into `SAM_Reclamation_and_Usage` and `SAM_SaaS_Data_Model`. `../instance-notes/rlwap2_Table_Schema_Reference.md` keeps its patch 5 stamp: only SAM table existence was checked on rlwap4 (178 of 202 present). Earlier rlwap4 facts (install and usage ACLs, `active` read-only default false, `instance_key` marker, result tables written by reconciliation, usage not reaching `samp_sw_usage`) are in `../instance-notes/rlwap4_sam_baseline.md` and `../../manifests/software-asset-management.md`.
 | `EAM_Asset_Classes.md` | EAM | `sn_ent_asset` and subclasses, linear assets, facilities, asset groups |
 | `EAM_Content_Library_and_Models.md` | EAM | `sn_eam_cd_*`, model lifecycle, imports |
 | `EAM_Tasks_and_Orders.md` | EAM | `sn_eam_asset_task` hierarchy, EAM orders |
@@ -84,11 +83,30 @@ rlwap4 restamp (2026-10-29): the older SAM table docs (`SAM_Content_Library`, `S
 ## Older docs: corrections made 2026-10-22
 
 Checked against rlwap2 and fixed in place:
-- `rlwap2_Table_Schema_Reference.md` sec. 6.1 listed `name` as required on `alm_asset`. `alm_asset` has no `name` column; required fields are `model_category`, `model`, `quantity`. Corrected.
+- `../instance-notes/rlwap2_Table_Schema_Reference.md` sec. 6.1 listed `name` as required on `alm_asset`. `alm_asset` has no `name` column; required fields are `model_category`, `model`, `quantity`. Corrected.
 - `alm_license_Table_Reference.md` listed `u_purchase_type` as inherited from `alm_asset`. It is defined on `alm_license`; only `u_eligible_for_a_new_laptop` is on `alm_asset`. Corrected.
 - `alm_license_Table_Reference.md` showed `cmdb` as the parent of `alm_asset`. `alm_asset` is a root table. Corrected.
 
 Both older docs now carry the repo version stamp, marked partial. Only the items named in their headers and status notes were re-verified; the rest is UNVERIFIED against patch 5.
+
+## Names that look right but do not exist (traps)
+
+Seen in third-party ITAM material and checked absent on rlwap4 on 2026-10-26 (`sys_db_object`, `sys_dictionary`, `sys_properties`). A script that uses them fails or writes nothing.
+
+| Wrong name | Real name or fact |
+|---|---|
+| `configuration_item` as the asset-to-CI link | `alm_asset.ci` and `cmdb_ci.asset` (`configuration_item` exists only on `cmdb_rel_asset_ci`) |
+| String `install_status` values (`in_stock`, `in_use`) | Integers: 1 In use, 2 On order, 3 In maintenance, 6 In stock, 7 Retired, 8 Missing, 9 In transit, 10 Consumed, 11 Build. Hardware CIs also use `hardware_status` / `hardware_substatus` |
+| `disposed`, `pre_allocated` as states | They are substates |
+| `retired_date` | `retirement_date` (scheduled) and `retired` (actual); assignment date is `assigned` |
+| `samp_software_model`, `samp_publisher`, `samp_m_license_position`, `samp_license_allocation`, `sam_sw_reclaim_candidate`, `samp_sw_removal_candidate`, `cmdb_sam_sw_suite_mbr`, `samp_sw_install` | `cmdb_software_product_model`, `samp_sw_publisher`, `samp_license_metric_result`, `alm_entitlement`, `samp_sw_reclamation_candidate`, `cmdb_sam_sw_install` |
+| `eam_work_order`, `cmdb_hardware`, `alm_asset_reservation`, `alm_asset_attestation`, `alm_stockroom_model`, `cmdb_data_source` | EAM uses `sn_eam_*`, `sn_ent_*`, `wm_order`; stockroom models are `alm_m2m_stockroom_model`; attestation is `sn_itam_common_asset_attestation` |
+| Entitlement mandatory fields `rights`, `license_type`, `cost` in cents | `purchased_rights` and `product_type` (see `alm_license_Table_Reference.md`) |
+| Properties `glide.asset.auto_create_ci`, `auto_update_ci`, `enable_ci_sync`, `glide.cmdb.ire.*`, any `glide.ham.*`, `sam.*`, `sampro.*`, `eam.*` | Only `glide.asset.create_ci_with_ire` and `glide.asset.procurement.sourcing.local_stock_transfer` exist (see `CMDB_cmdb_ci_and_Classes.md`) |
+| Plugin ids `com.snc.ham.pro`, `com.snc.samp.*` | Scopes `sn_hamp`, `sn_itam_common`, `sn_samp`, `sn_itam_samp`, `sn_sam_saas`, `sn_eam`, `sn_ent` |
+| Roles `asset_admin`, `sam_manager`, `cmdb_admin`, `sn.aia_admin`, `sn_hamp.hardware_asset_manager` | See `../instance-notes/rlwap4_roles.md` |
+
+A CI is created on asset insert by the business rule "Create CI on insert" (`AssetandCI.canCreateCIForAsset`), not only when the asset is deployed, and it ignores a pre-set `ci` (see `../relationships/CMDB_Asset_Reconciliation_Data_Quality.md`).
 
 ## Still open
 

@@ -8,10 +8,10 @@
 // "Load data" on the data source). Say so in any doc that uses this. Nothing computed is written by us.
 // Natural key: staging rows are found by u_resourceid and skipped on re-run. Order: identity row first, then software row.
 //
-//   source <env with SN_INSTANCE_URL, SN_CLIENT_ID, SN_CLIENT_SECRET>; node scripts/48-sam-sccm-sgc-probe.mjs
+//   source <env with SN_INSTANCE_URL, SN_CLIENT_ID, SN_CLIENT_SECRET>; node scripts/probes/48-sam-sccm-sgc-probe.mjs
 //   add DRY_RUN=0 and ITAM_TARGET_HOST=<host> to write
 
-import { DRY_RUN, counts, query, post, confirmInstance, printSummary } from './lib/servicenow.mjs';
+import { DRY_RUN, counts, query, post, confirmInstance, printSummary } from '../lib/servicenow.mjs';
 
 const BUILD_VERSION = 'sam-2026.10.28.1';
 const IDENTITY_TABLE = 'sn_sccm_integrate_sccm_2019_computer_id';

@@ -70,6 +70,8 @@ All seeded demo data replicates the real platform flow.
 | `reference/flows/` | Flow Designer flows, stage ladders, what each produces |
 | `reference/instance-notes/` | Roles, plugins, instance quirks |
 | `manifests/` | One dataset manifest per product |
-| `scripts/` | Idempotent build scripts, one per concern |
+| `scripts/` | Idempotent build scripts, one per concern (index: `scripts/README.md`) |
+| `scripts/probes/` | Probes and stand-ins: research behind the findings, not part of a build |
+| `scripts/archive/` | One-off cleanups, toggles and superseded build steps; kept for history, do not re-run |
 | `scripts/ui/` | Playwright drivers that move records through the real UI flow |
 | `captures/` | Playwright screenshots (gitignored) |

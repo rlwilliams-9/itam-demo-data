@@ -5,12 +5,12 @@
 // cleanup on 2026-10-28 ("anything left on the instance, go ahead and clean it up"). Order matters: group rows (their rule deletes member
 // rows), user allocations, upgrade links, related links, children (maintenance/upgrade/step-up) before parents, expense lines last.
 //
-//   source <env with SN_INSTANCE_URL, SN_CLIENT_ID, SN_CLIENT_SECRET>; node scripts/56-sam-probe-cleanup.mjs
+//   source <env with SN_INSTANCE_URL, SN_CLIENT_ID, SN_CLIENT_SECRET>; node scripts/archive/56-sam-probe-cleanup.mjs
 //   add DRY_RUN=0 and ITAM_TARGET_HOST=<host> to delete
 //
 // Verify: no tagged probe license, no row referencing them, and the demo licenses (scripts 32/43/45) untouched.
 
-import { DRY_RUN, counts, query, remove, confirmInstance, printSummary } from './lib/servicenow.mjs';
+import { DRY_RUN, counts, query, remove, confirmInstance, printSummary } from '../lib/servicenow.mjs';
 
 const BUILD_VERSION = 'sam-probe-cleanup-2026.10.28.1';
 // licenses made through the workspace form while testing sam-create-entitlement-ui.mjs (untagged: the form has no comments field)

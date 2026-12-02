@@ -6,13 +6,13 @@
 // Real flow: only form fields are written; rights, allocations_available, maintenance flag and member allocations are left to the rules/async job.
 // Allocation targets are chosen from existing users/CIs, never asked for.
 //
-//   source <env with SN_INSTANCE_URL, SN_CLIENT_ID, SN_CLIENT_SECRET>; node scripts/55-sam-entitlement-probe-links.mjs
+//   source <env with SN_INSTANCE_URL, SN_CLIENT_ID, SN_CLIENT_SECRET>; node scripts/probes/55-sam-entitlement-probe-links.mjs
 //   add DRY_RUN=0 and ITAM_TARGET_HOST=<host> to write
 //
 // Tag: source_tag_convention.md (alm_asset.comments ends probe:<id>); relation rows carry no tag field, found through the tagged licenses.
 
-import { DRY_RUN, counts, query, insert, confirmInstance, sourceTag, printSummary } from './lib/servicenow.mjs';
-import { pickGroup } from './lib/allocation-targets.mjs';
+import { DRY_RUN, counts, query, insert, confirmInstance, sourceTag, printSummary } from '../lib/servicenow.mjs';
+import { pickGroup } from '../lib/allocation-targets.mjs';
 
 const BUILD_VERSION = 'sam-probe-2026.10.28.2';
 const TAG = sourceTag(BUILD_VERSION);
