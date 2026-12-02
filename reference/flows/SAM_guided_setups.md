@@ -11,7 +11,7 @@ This is not the "Guided experiences (sn_sam_playbook)" family in `SAM_flows.md`;
 ## Where they are
 
 - Not in the legacy module `Guided Setup - Legacy`. The All menu only has `HAM Guided Setup` (module `$guided_setup.do#/content/2a89af97...`) plus ITSM, ITOM and other products. There is no SAM module there.
-- SAM setups live in **Adoption Services**: `/now/adoptionservices/home`, tab *All applications* (11 setups on rlwap4). Tab *In progress* showed "No pending configurations" for this user even while Windows Server read In Progress on the other tab.
+- SAM setups live in **Adoption Services**: `/now/adoptionservices/home`, tab *All applications* (11 setups on the target instance). Tab *In progress* showed "No pending configurations" for this user even while Windows Server read In Progress on the other tab.
 - **They are the `sn_sam_playbook` guided experiences.** The task URL carries `selected-playbook`, `selected-stage`, `selected-activity` ids, and `sys_pd_process_definition` (scope "Software Asset Management Guided Experiences") holds the definitions: `sam_guided_setup` (`5734bbb57f341210b25d94883d866545`), `microsoft_sql_server_license_management_guided_setup_1` (`23c7fac7a4925650f87772b1be5141e0`), `microsoft_m365` (`3ced62317f77021003b894c6dc866552`), `adobe_cloud_saas` (`728198eb7b17121021329b47248cb67a`). Lanes are in `sys_pd_lane`, activities in `sys_pd_activity` (types such as `external_links` and `iframe`). The process-definition and activity-definition sys_ids in the URLs are not the same ids as the setup route (`/setup/<id>` is the `help_guidance` id). The Windows Server definition did not match a name search for "Windows Server" (name not found). The task text lives in activity inputs; it was read in the UI, not decoded from these tables.
 - The step content is not in a table found by name: searches of `sys_db_object` by name and label (`guided`, `adoption`, `gs_`, `sn_ads`) and by the `Guided Setup` scope (`sn_ads_setup`) returned no content tables. The only guided-setup tables found are the legacy `gsw_*` family and `guided_setup_configuration*` (one row, "CI Guided Setup Config"). Read the steps in the UI.
 - Setup route: `/now/adoptionservices/setup/<setup id>` (Windows Server: `c38e90430f50f910ebd9579ac4767ee4`). Starting a section adds `/params/custom-id/<number>`. Starting a new one is `/now/adoptionservices/create-execution/<id>/params/prev-route/home`.
@@ -84,7 +84,7 @@ Three sections, 7 + 17 + 9 = 33 tasks. Every task is a "go and do it in the work
 
 ## Sam Guided Setup (generic onboarding)
 
-Playbook `sam_guided_setup`. Route `/now/adoptionservices/setup/db34bbb57f341210b25d94883d866543`. Multi-configuration: opening it from the list goes to `create-execution/<id>`, which asks for a **Configuration name** (required) and Description; **Next** creates the execution (the page then shows the name and description as its title). Each run is a separate configuration, so it can be repeated per product. On rlwap4 the configuration `itam-demo-data walkthrough` (description `source:itam-demo-data;build:sam-gs-walk-2026.10.29 ...`) was created for this walk and left in place.
+Playbook `sam_guided_setup`. Route `/now/adoptionservices/setup/db34bbb57f341210b25d94883d866543`. Multi-configuration: opening it from the list goes to `create-execution/<id>`, which asks for a **Configuration name** (required) and Description; **Next** creates the execution (the page then shows the name and description as its title). Each run is a separate configuration, so it can be repeated per product. On the target instance the configuration `itam-demo-data walkthrough` (description `source:itam-demo-data;build:sam-gs-walk-2026.10.29 ...`) was created for this walk and left in place.
 
 The overview has four categories, run in order; later ones show **Locked** until the earlier ones finish. Locked categories have a Preview button, which did nothing from the driver:
 
@@ -150,7 +150,7 @@ Several M365 and Adobe tasks have no link, only **Mark Complete**; the work is d
 
 ## Windows Server setup: tasks completed in the UI (2026-10-29)
 
-Driver `scripts/ui/sam-guided-setup-ui.mjs` (open the setup, press the section's Start/Resume button, click the task in the left list, press **Mark as complete**). Only tasks whose work is really in place on rlwap4 were completed; the rest were left In Progress / Not Started on purpose (the instance has no Discovery, no success goal, no installation conditions).
+Driver `scripts/ui/sam-guided-setup-ui.mjs` (open the setup, press the section's Start/Resume button, click the task in the left list, press **Mark as complete**). Only tasks whose work is really in place on the target instance were completed; the rest were left In Progress / Not Started on purpose (the instance has no Discovery, no success goal, no installation conditions).
 
 | Section | Completed | Why it is true |
 |---|---|---|

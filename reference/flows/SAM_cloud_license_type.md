@@ -8,11 +8,11 @@ How `cmdb_sam_sw_install.cloud_license_type` (choices BYOL, License Included) an
 
 ## Summary
 
-- The field is written only by the platform job **SAM - Stamp Cloud Installs** (`sysauto_script` `58b6af485330521061e6ddeeff7b1245`, weekly, active on rlwap4). It runs `sn_itam_samp.SamStampCloudInstalls.runJob()`.
+- The field is written only by the platform job **SAM - Stamp Cloud Installs** (`sysauto_script` `58b6af485330521061e6ddeeff7b1245`, weekly, active on the target instance). It runs `sn_itam_samp.SamStampCloudInstalls.runJob()`.
 - The job first clears `cloud_license_type` and `cloud_license_type_source` on Microsoft, Oracle and Red Hat installs whose source is **not** `third_party_integration`. Then it stamps again from the sources below.
 - The job skips while SAM software license reconciliation is running.
 - **Manual tags feed the field for some products only.** For Oracle Database on a cloud datacenter, the stamp uses discovery tags only. Manual tags apply to Oracle WebLogic and to Microsoft and Red Hat on the CI-or-manual route. See the table below.
-- Nothing in the repo or on rlwap4 has ever shown a stamped Oracle Database BYOL value. This doc records the rule; the stamping result on a real cloud account is `UNVERIFIED`.
+- Nothing in the repo or on the target instance has ever shown a stamped Oracle Database BYOL value. This doc records the rule; the stamping result on a real cloud account is `UNVERIFIED`.
 
 ## Stamp order (from `SamStampCloudInstalls`)
 
@@ -27,21 +27,21 @@ The script comments name four steps. The code calls these methods in this order:
 | Oracle WebLogic | `stampUsingAutomaticorManualTags` | Automatic or manual tags | Azure and AWS datacenters, IaaS |
 | Red Hat Enterprise Linux | `stampUsingAutomaticTags`, then `stampUsingCIorManualTags` | Automatic tags, then CI or manual tags | Each Microsoft-supported cloud provider |
 
-Source: `SamStampCloudInstalls` (`sn_itam_samp`), read on rlwhtm. The method bodies are in `SamCloudInstallUtil` (`sn_itam_samp.SamCloudInstallUtil`), which returned blank for the `script` field through the API on rlwhtm, so the tag-name rules inside it are `UNVERIFIED`.
+Source: `SamStampCloudInstalls` (`sn_itam_samp`), read on rlwhtm. The method bodies are in `SamCloudInstallUtil` (`sn_itam_samp.SamCloudInstallUtil`), which returned blank for the `script` field through the API on the Healthcare instance, so the tag-name rules inside it are `UNVERIFIED`.
 
 ## What the source choices mean
 
-`cloud_license_type_source` choices on rlwap4 (`sys_choice` for `cmdb_sam_sw_install`): `cloud_insights`, `third_party_integration`, `sn_discovery`, `defaulted_in_recon`, `manual_tags`. All are platform-set. Do not write them by hand (real-flow rule).
+`cloud_license_type_source` choices on the target instance (`sys_choice` for `cmdb_sam_sw_install`): `cloud_insights`, `third_party_integration`, `sn_discovery`, `defaulted_in_recon`, `manual_tags`. All are platform-set. Do not write them by hand (real-flow rule).
 
 ## Tags as stored (key-value table)
 
 - The tag rows are `cmdb_key_value` (form label "Key Value": `configuration_item`, `tag`, `key`, `value`). The Tag lookup is `svc_tag_names` ("CI tag key"). Tag categories are `svc_tag_categories`.
-- On rlwhtm, the rows are almost all discovery-created: Kubernetes labels (`app.kubernetes.io/...`, `controller-revision-hash`, `helm.sh/chart`), AWS CloudFormation keys (`aws:cloudformation:stack-name`, created by `mid.server`), and `CloudObs Organization` / `CloudObs Project` (created by `system`). None are BYOL keys. The `svc_tag_names` list there has Stage, App, Service, Application, environment, env, app_service, k8s-app and App-Service.
-- On rlwap4, the cloud host ITD-AZ-ORA01, the Oracle instance ORCLAZ1, the datacenter ITD-AZ-EASTUS and the subscription ITD-AZ-SUB-PROD have **0** key-value rows (read 2026-11-16). So the discovery-tag route for Oracle Database on Azure has no input on rlwap4.
+- On the Healthcare instance, the rows are almost all discovery-created: Kubernetes labels (`app.kubernetes.io/...`, `controller-revision-hash`, `helm.sh/chart`), AWS CloudFormation keys (`aws:cloudformation:stack-name`, created by `mid.server`), and `CloudObs Organization` / `CloudObs Project` (created by `system`). None are BYOL keys. The `svc_tag_names` list there has Stage, App, Service, Application, environment, env, app_service, k8s-app and App-Service.
+- On the target instance, the cloud host ITD-AZ-ORA01, the Oracle instance ORCLAZ1, the datacenter ITD-AZ-EASTUS and the subscription ITD-AZ-SUB-PROD have **0** key-value rows (read 2026-11-16). So the discovery-tag route for Oracle Database on Azure has no input on rlwap4.
 
 ## Trap: a manual tag does not make an Oracle Database install BYOL
 
-The Oracle Database path calls the discovery-tags method only. A manual tag on the cloud host or datacenter is not read for Oracle Database. Adding one would be a write with an expected result of "no change". The test on rlwap4 has not been run (it needs your confirmation; see the Oracle ladder). The rule above is read from the stamping script, not from a test.
+The Oracle Database path calls the discovery-tags method only. A manual tag on the cloud host or datacenter is not read for Oracle Database. Adding one would be a write with an expected result of "no change". The test on the target instance has not been run (it needs your confirmation; see the Oracle ladder). The rule above is read from the stamping script, not from a test.
 
 ## Evidence
 
@@ -56,7 +56,7 @@ The Oracle Database path calls the discovery-tags method only. A manual tag on t
 
 ## Open
 
-- `UNVERIFIED`: the tag-name rules inside `SamCloudInstallUtil` (not readable through the API on rlwhtm).
-- `UNVERIFIED`: whether `SamStampCloudInstalls` on rlwap4 matches the copy read on rlwhtm (same package, different release).
+- `UNVERIFIED`: the tag-name rules inside `SamCloudInstallUtil` (not readable through the API on the Healthcare instance).
+- `UNVERIFIED`: whether `SamStampCloudInstalls` on the target instance matches the copy read on rlwhtm (same package, different release).
 - `UNVERIFIED`: what a real Azure discovery run puts in the datacenter tags, and whether the stamp then sets BYOL. This needs cloud discovery, which is not on rlwap4.
 - `UNVERIFIED`: whether reconciliation infers `cloud_license_type` from the host on its own (the Oracle ladder's trap raises this).

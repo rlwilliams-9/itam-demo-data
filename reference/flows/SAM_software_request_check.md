@@ -2,7 +2,7 @@ Instance release: Australia patch 5b (glide-australia-02-11-2026__patch5bw46-11-
 
 # SAM: existing software check on a software catalog request
 
-While an employee fills in a software catalog item, the form checks what the person the request is for already has, and answers in one of four tiers. The platform has **no out-of-box check** like this on rlwap4 (no script include, catalog client script or flow step found that compares the requester's allocations or installs with the item, 2026-12-02). This is custom configuration (script 144) built only from SAM's own data.
+While an employee fills in a software catalog item, the form checks what the person the request is for already has, and answers in one of four tiers. The platform has **no out-of-box check** like this on the target instance (no script include, catalog client script or flow step found that compares the requester's allocations or installs with the item, 2026-12-02). This is custom configuration (script 144) built only from SAM's own data.
 
 ## Tiers
 

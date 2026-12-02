@@ -1,0 +1,19 @@
+# Instance record ids cited by the findings docs
+
+Instance release: n/a (ids copied from the findings docs, not re-read) | Plugin versions: n/a | Verified: 2026-12-02 (moved from the findings docs; each id was read on its instance on the date the citing doc gives)
+
+sys_ids of records an instance created (demo records, probe records, users), moved here from the findings docs on 2026-12-02 so the findings stay instance-neutral. The citing doc describes the record by name; use the id here to open it on that instance. Platform-shipped ids (flows, decision tables, jobs, content-library products) stay in the findings docs because they are the same on every instance.
+
+| Instance | Cited in | sys_id | Context (as it was in the doc) |
+|---|---|---|---|
+| rlwap4 | `../flows/HAM_AI_agents.md` | `a2f9844493105750cabdfe019803d61d` | …o Beth Anglin), execution plans 9099c8c0… (admin) and **this id** (beth.anglin).… |
+| rlwap4 | `../flows/HAM_AI_agents.md` | `9099c8c093105750cabdfe019803d6d2` | …troubleshoot task AT0010079 (Open, assigned to Beth Anglin), execution plans **this id** (admin) and (bet… |
+| rlwap4 | `../flows/SAM_Oracle_stage_ladder.md` | `499c80df49989310174f30c6667d7a0c` | …TCH on the existing VM01, so the IRE inserted a second ITD-WSV-VM01 (sys_id **this id**, tagged probe:E… |
+| rlwap4 | `../flows/SAM_Oracle_stage_ladder.md` | `9f9e00503b181750608ef0ae53e45ac2` | …he IRE inserted a second ITD-WSV-VM01 (tagged probe:E2-VM). Original VM01 (**this id**) unchanged /… |
+| rlwap4 | `../flows/SAM_Oracle_stage_ladder.md` | `ba6f04173b9c5310608ef0ae53e45ac3` | …30100764ddeeff7b12e7) by mistake; deleted 2026-11-06 on the user's OK (sys_id **this id**); the default-vi… |
+| rlwap4 | `../flows/SAM_Oracle_stage_ladder.md` | `72bf0c573b9c5310608ef0ae53e45a8f` | …mistake; deleted 2026-11-06 on the user's OK; the default-view element (sys_id **this id**) stays / The cla… |
+| rlwap4 | `../flows/SAM_Oracle_stage_ladder.md` | `697d58973b109310608ef0ae53e45ab3` | …LWSV1 on the Default view (sid, edition, version, tcp_port, cdb_yn NO), sys_id **this id**. The save went t… |
+| rlwap4 | `../flows/SAM_Oracle_stage_ladder.md` | `922274e493e81350cabdfe019803d69f` | …01 (9f9e0050…). Platform fields not written / Created **this id**, active false,… |
+| rlwap4 | `../flows/SAM_Oracle_stage_ladder.md` | `1754089393589310cabdfe019803d627` | …in the UI. Checked 2026-11-16 (read only, browser form read of discovery model **this id**, "Database Serve… |
+| rlwap4 | `../flows/SAM_Oracle_stage_ladder.md` | `a3756a4d3ba81750608ef0ae53e45a12` | …ISSING_MATCHING_ATTRIBUTES:** the stand-in WebLogic CI "ITD-WLS-01 WebLogic" (**this id**) has empty serv… |
+| rlwap4 | `../flows/SAM_Oracle_stage_ladder.md` | `3ea5ccd33b1c5310608ef0ae53e45aab` | …probe:D-PART, In use), one device allocation of 8 to ITD-ORA-LNX01 (sys_id **this id**, deleted 2026-11… |

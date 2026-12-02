@@ -11,7 +11,7 @@ Instance release: Australia patch 5b (glide-australia-02-11-2026__patch5bw48-11-
 
 ## 1. Summary: what works, what it needs
 
-| AI feature | Kind | Result on rlwap4 | Data it needs for a non-empty answer |
+| AI feature | Kind | Result on the target instance | Data it needs for a non-empty answer |
 |---|---|---|---|
 | Publisher compliance summarization | Skill, button **Summarize** on Publisher details | **RUN, works** | A reconciliation result for the publisher |
 | Product compliance summarization | Skill, **Summarize** on a product in Publisher details | **RUN, works** (installs and subscription products) | Product results; lifecycle report and health check add detail |
@@ -28,7 +28,7 @@ Gen AI usage is logged per call in `sys_gen_ai_usage_log`. Summaries are not sto
 
 ## 2. Prerequisites (verified 2026-11-30)
 
-| Item | State on rlwap4 |
+| Item | State on the target instance |
 |---|---|
 | Otto panel deployment "ServiceNow Otto panel - Platform (default)" active | Active (see `HAM_AI_agents.md`, "Enabling the panel") |
 | 8 skills in `sn_now_assist_sam`, switch rows in `sn_nowassist_skill_config_status` | All 8 `active=true`, `in_product_active=true`. Role gates: Publisher/Product summarization and Recommended actions `sam_user`; SaaS user resolution `sam_integrator`; the rest none |
@@ -59,7 +59,7 @@ Results 2026-11-30: Photoshop refused (usage 34 days old); Visio passed after sc
 
 **Trap: usage ages out.** Demo usage was fed once (script 38, 2026-10-28), so after 30 days every installed product fails step 2. Run `scripts/140-sam-now-assist-usage-refresh.server.js` shortly before a demo: it reports the in-use devices (no open candidate) as used 3 days ago through `SAMPSoftwareUsageDataSourceIntegration` and reruns the entity data job. Stale devices keep their candidates.
 
-**Trap: the 20% rule.** A product where many installs are candidates (Acrobat, Photoshop on rlwap4) is refused. Pick or build a product with at most 1 candidate per 5 installs.
+**Trap: the 20% rule.** A product where many installs are candidates (Acrobat, Photoshop on the target instance) is refused. Pick or build a product with at most 1 candidate per 5 installs.
 
 **Trap: subscriptions need activity in the last 7 days**, not 30. The Okta demo products (Slack, Asana, DocuSign, Smartsheet) carry activity dates from 2026-10/11 and are refused. `Find activity job status` reads the last run of "SAM - Refresh <profile> Activity" in `sam_saas_job_log`.
 
@@ -77,7 +77,7 @@ Agent: Software reclamation rule creation AI agent. Tools: Get products for recl
 | 4 | **Yes, the details look good** | Rule created (`samp_sw_reclamation_rule`, `source` = `reclamation_rule_creation_ai_agent`, work note "Reclamation rule has been created automatically by the Software reclamation rule creation AI agent for product <product>"), link in the panel |
 | 5 | Panel offers: "There are N other reclamation rules that don't have the VIP exclusion condition. Would you like to update them as well?" Answer yes | Each other rule gets `install_condition` `assigned_to.vip=false` and a work note "...updated automatically ... for excluding VIP users from the reclamation process" |
 
-Trap: with "create candidates" Yes, the next identify job makes candidates for every install of the product older than the threshold. On rlwap4 that would have hit the Windows Server demo servers, so the run set it to No.
+Trap: with "create candidates" Yes, the next identify job makes candidates for every install of the product older than the threshold. On the target instance that would have hit the Windows Server demo servers, so the run set it to No.
 
 ### 3.3 Help manage software requests (RUN, device path)
 
@@ -121,30 +121,30 @@ The Excel route: Create entitlement > **Import multiple entitlements from an Exc
 
 ### 3.7 Software normalization: skill works, automatic trigger blocked by the Prime tier
 
-- The skill is started by the business rule **"Resolve Ent Import Errors"** (`samp_bulk_import`, before update, when status changes to imported_with_errors or partially_completed, `processed_by_ai` false, import type standard). Its condition is: Zurich without `sn_ai_sam_ops`, **or `sn_ai_sam_advanced` active and `sn_ai_sam_prime` not active**. rlwap4 has both Advanced and Prime, so the rule does not fire and the import ends with "Import errors with AI suggestion 0".
+- The skill is started by the business rule **"Resolve Ent Import Errors"** (`samp_bulk_import`, before update, when status changes to imported_with_errors or partially_completed, `processed_by_ai` false, import type standard). Its condition is: Zurich without `sn_ai_sam_ops`, **or `sn_ai_sam_advanced` active and `sn_ai_sam_prime` not active**. The target instance has both Advanced and Prime, so the rule does not fire and the import ends with "Import errors with AI suggestion 0".
 - Probe (2026-11-30): calling the same method the rule calls, `SAMNormalizationSkillProcessor().resolveImportErrors(<import>, false)`, on a row with publisher "Adobe Sys. Inc" and product "Photo-shop CC" (fixture `scripts/ui/fixtures/ITD Entitlement Import - unnormalized names.xlsx`) produced `predicted_manufacturer` Adobe Systems, `predicted_product` Photoshop, `updated_by_ai` true, software model filled, the import's `import_errors_with_ai_suggestion` 1 and status completed_errors. The error form shows "AI has pre-populated recommendations for a few fields. Review the suggested values and proceed with entitlement import." with an AI badge, and an **Import** button. One gen AI call logged ("Software normalization"); Product match reviewer was not needed (it runs only when normalization finds no content match).
 - With Prime the processor's other branch auto-creates entitlements (`ai_automation_type` autonomous) and the home tile reads "Entitlement creation: Moved to AI specialist"; what starts that branch on a Prime instance was not found (`UNVERIFIED`). For a demo on a Prime instance, either show the contract extraction path (3.5) or run the probe call before the demo and present the suggestion.
 
 ### 3.8 SaaS user resolution (NOT RUN)
 
-Code `SAMPGenerateUserResolutionRule.prepareRuleCreation` (called after a profile's Download subscriptions job): if the skill is active and at least **10%** of the profile type's active subscriptions have an empty user, it starts "SAM - Generate user resolution rule : <profile type>" (log table `samp_user_resolution_rule_log`), samples UPNs, asks the LLM which `sys_user` string or email fields match, and writes a rule with Source "Now Assist" (AI badge); an inactive one shows "Review needed" on the home tile. On rlwap4 the only direct profile is the mocked Microsoft 365 profile (draft, no download job; the mock feed resolves every user, 0 of 956 unresolved) and one Manual rule exists. Showing it needs subscriptions whose UPNs do not match users (a real tenant, or a mock feed with unmatched UPNs, which would break the Copilot/E7 demo's per-user data).
+Code `SAMPGenerateUserResolutionRule.prepareRuleCreation` (called after a profile's Download subscriptions job): if the skill is active and at least **10%** of the profile type's active subscriptions have an empty user, it starts "SAM - Generate user resolution rule : <profile type>" (log table `samp_user_resolution_rule_log`), samples UPNs, asks the LLM which `sys_user` string or email fields match, and writes a rule with Source "Now Assist" (AI badge); an inactive one shows "Review needed" on the home tile. On the target instance the only direct profile is the mocked Microsoft 365 profile (draft, no download job; the mock feed resolves every user, 0 of 956 unresolved) and one Manual rule exists. Showing it needs subscriptions whose UPNs do not match users (a real tenant, or a mock feed with unmatched UPNs, which would break the Copilot/E7 demo's per-user data).
 
 ### 3.9 Error log summarization and resolution (NOT RUN)
 
-Started by **Troubleshoot** on a direct integration profile whose run failed; reads `sys_outbound_http_log`, `sys_flow_context`, action type definitions and the profile, then a second skill adds resolution steps with web search. No separate UI action record exists (the button is part of the profile page). rlwap4 has no failed direct integration run; the mocked M365 profile was not touched to avoid breaking the Copilot/E7 build. To show it: a throwaway direct profile with placeholder credentials, run it, then Troubleshoot.
+Started by **Troubleshoot** on a direct integration profile whose run failed; reads `sys_outbound_http_log`, `sys_flow_context`, action type definitions and the profile, then a second skill adds resolution steps with web search. No separate UI action record exists (the button is part of the profile page). The target instance has no failed direct integration run; the mocked M365 profile was not touched to avoid breaking the Copilot/E7 build. To show it: a throwaway direct profile with placeholder credentials, run it, then Troubleshoot.
 
 ## 4. AI activity log tile (home page)
 
-Counters: Reclamation rules (rules created / suggestions), Removal candidates (removals initiated / suggestions), SaaS user resolution, Software request, Contract analysis (entitlements created), Entitlement creation. The card shows "Last refreshed" (daily, 00:01 on rlwap4), so counts from a run appear the next day. Agent outcomes are logged through `sn_itam_aia.ITAMAIALogUtil`. `UNVERIFIED` which counters the 2026-11-30 runs move (read after the next refresh).
+Counters: Reclamation rules (rules created / suggestions), Removal candidates (removals initiated / suggestions), SaaS user resolution, Software request, Contract analysis (entitlements created), Entitlement creation. The card shows "Last refreshed" (daily, 00:01 on the target instance), so counts from a run appear the next day. Agent outcomes are logged through `sn_itam_aia.ITAMAIALogUtil`. `UNVERIFIED` which counters the 2026-11-30 runs move (read after the next refresh).
 
 ## 5. What to know before building demo data
 
 1. **Real flow:** agents act on records the normal flow creates; nothing here needs its own data except a software catalog item (script 141) and fresh usage (script 140).
 2. **Run script 140 within 30 days of the demo** (and before 22:30 the same day, or call the entity data job as it does).
-3. **Keep a product with at most 20% candidates and one Ready candidate** for Evaluate; keep a product with spend and no rule for Create rule (Windows Server now has a rule, so the suggestion list on rlwap4 will be empty until another product qualifies).
+3. **Keep a product with at most 20% candidates and one Ready candidate** for Evaluate; keep a product with spend and no rule for Create rule (Windows Server now has a rule, so the suggestion list on the target instance will be empty until another product qualifies).
 4. **Software request demo:** order quantity 1 as the requester, assign to Beth, start from the RITM's panel with the description phrase. A requester with two computers gets the device question (good for a demo); one computer is used automatically.
 5. **Contract extraction:** keep the PDF short and tabular; plan to set the software model and licence type in review.
-6. **Not showable on rlwap4 without more setup:** SaaS user resolution, error skills, Microsoft licence assignment, automatic import normalization (Prime tier).
+6. **Not showable on the target instance without more setup:** SaaS user resolution, error skills, Microsoft licence assignment, automatic import normalization (Prime tier).
 
 ## Open questions
 
