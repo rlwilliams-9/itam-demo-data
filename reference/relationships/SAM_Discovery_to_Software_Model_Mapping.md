@@ -52,9 +52,9 @@ Normalization runs at install insert time (result visible immediately), is re-ru
 | `samp_product_map` | `product_hash` (hash of the discovered publisher + product string), result `product` -> `samp_sw_product` | Exact string | No version in the key, so it can only reach **Partially Normalized** (publisher + product) |
 | `samp_package_map` | `version_hash` (hash of publisher + product + version string), result `sw_package` -> `samp_sw_package` | Exact string | The package carries product, version, edition, platform, language, so it can reach **Normalized** |
 | `samp_pattern_normalization_rule` / enhanced pattern | Pattern, one rule covers many strings | Pattern | Content or custom |
-| `samp_regex_normalization_rule` | `regex_pattern` per `product`, with `version_range_map`, `edition_map` (transform map), `edition_index`, `version_index` | Pattern | Read-only content. REST read returned 403 on rlwap4 (ACL); see Open items |
+| `samp_regex_normalization_rule` | `regex_pattern` per `product`, with `version_range_map`, `edition_map` (transform map), `edition_index`, `version_index` | Pattern | Read-only content. REST read returned 403 on the target instance (ACL); see Open items |
 | `samp_wide_net_map` | `wide_net_pattern` (mandatory) with `product_hash` | Broad | Only certain products; property `com.snc.samp.wide_net_normalization.enabled` |
-| ML (plugin) | Prediction on misses only | Fallback | Fields not in the rlwap4 dictionary |
+| ML (plugin) | Prediction on misses only | Fallback | Fields not in the target instance's dictionary |
 | Custom content | `samp_custom_sw_product` / `samp_custom_sw_publisher` | Customer | Use for invented products (see `../tables/SAM_Content_Library.md`) |
 
 The matched rule is recorded on the discovery model: `rule_table` (which table) and `normalization_rule` (document id of the row; can be empty for pattern-style rules). Hashes are SHA-256-looking 64-character hex (observed); the hash input and algorithm are UNVERIFIED, so do not try to generate map rows by hand: use strings the content library already knows.
@@ -114,7 +114,7 @@ Then reconciliation (weekly, Monday 09:00 UTC) copies the mapping onto the insta
 | Entitlement with a publisher part number | (content-driven) | Creates and links the model, copies DMAP, suites, lifecycles |
 | Downgrade rights | `Downgrade Rights` | Extra editions (for example Windows Server Enterprise, Datacenter Azure) |
 
-Automatic creation is **off** on rlwap4; the demo models were stamped by calling the platform class (script `31-sam-software-models.server.js`) and the Windows Server models by script `42`.
+Automatic creation is **off** on the target instance; the demo models were stamped by calling the platform class (script `31-sam-software-models.server.js`) and the Windows Server models by script `42`.
 
 ## Observed on the build instance (read 2026-11-06)
 
