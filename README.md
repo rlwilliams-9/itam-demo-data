@@ -16,7 +16,7 @@ Each finding records what was verified on a live instance: the entry point, the 
 | Check roles, plugins and instance quirks before building | [reference/instance-notes/](reference/instance-notes/) |
 | Run or add a build script | [scripts/](scripts/) |
 
-For a whole-instance table overview, see [reference/tables/rlwap2_Table_Schema_Reference.md](reference/tables/rlwap2_Table_Schema_Reference.md).
+The per-table docs in `reference/tables/` are the source for table structure. A whole-instance table inventory from the reference instance (generated on Patch 2, mostly `UNVERIFIED`) is in [reference/instance-notes/rlwap2_Table_Schema_Reference.md](reference/instance-notes/rlwap2_Table_Schema_Reference.md).
 
 ## Stage ladders
 

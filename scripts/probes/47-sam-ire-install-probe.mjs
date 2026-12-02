@@ -7,10 +7,10 @@
 // the result is recorded in reference/tables/SAM_Discovery_Sources_and_Installs.md.
 // Natural key: host + display name + version + data source; a re-run finds the install and skips.
 //
-//   source <env with SN_INSTANCE_URL, SN_CLIENT_ID, SN_CLIENT_SECRET>; node scripts/47-sam-ire-install-probe.mjs
+//   source <env with SN_INSTANCE_URL, SN_CLIENT_ID, SN_CLIENT_SECRET>; node scripts/probes/47-sam-ire-install-probe.mjs
 //   add DRY_RUN=0 and ITAM_TARGET_HOST=<host> to write
 
-import { DRY_RUN, counts, query, post, confirmInstance, printSummary } from './lib/servicenow.mjs';
+import { DRY_RUN, counts, query, post, confirmInstance, printSummary } from '../lib/servicenow.mjs';
 
 const BUILD_VERSION = 'sam-2026.10.28.1';
 const SOURCE = 'BigFix Inventory';

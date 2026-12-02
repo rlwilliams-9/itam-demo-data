@@ -12,7 +12,6 @@ Instances: **rlwap4** is the build target. **rlwap2** is reference-only (fuller 
 |---|---|
 | [`Connecting_to_an_instance.md`](Connecting_to_an_instance.md) | How to connect the scripts and browser drivers to a sandbox, and the safety rules for writes |
 | [`source_tag_convention.md`](source_tag_convention.md) | How demo records are tagged per table, and the exception for base-data fixes |
-| [`jarvis_mastery_gaps.md`](jarvis_mastery_gaps.md) | JARVIS ITAM material compared with the repo; the rows checked on rlwap4. Kept for reference; JARVIS is not used |
 
 ## rlwap4 (build target)
 
@@ -33,6 +32,7 @@ Instances: **rlwap4** is the build target. **rlwap2** is reference-only (fuller 
 | Doc | What it holds |
 |---|---|
 | [`rlwap2_plugin_inventory.md`](rlwap2_plugin_inventory.md) | ITAM plugin and app inventory |
+| [`rlwap2_Table_Schema_Reference.md`](rlwap2_Table_Schema_Reference.md) | Table inventory and field overview for CMDB, HAM, SAM and CCM, generated on Patch 2 (moved from `tables/` 2026-12-02; mostly `UNVERIFIED`, the per-table docs are the source) |
 | [`rlwap2_population_state.md`](rlwap2_population_state.md) | Row counts |
 | [`rlwap2_scheduled_jobs.md`](rlwap2_scheduled_jobs.md) | ITAM scheduled jobs |
 | [`rlwap2_ham_job_summaries.md`](rlwap2_ham_job_summaries.md) | HAM (`sn_hamp`) job summaries |

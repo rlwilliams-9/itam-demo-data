@@ -31,7 +31,7 @@ Source: `sys_user_role` on rlwap4 (read-only, via MCP instance `zboot`), filtere
 
 ## Checked and not present
 
-These role names appear in JARVIS material (see `jarvis_mastery_gaps.md`) or were looked for and do not exist on rlwap4: `asset_admin`, `sam_manager`, `software_asset_user`, `cmdb_admin`, `sn.aia_admin`, `sn_hamp.hardware_asset_manager`, `sn_hamp.asset_request_user`, any `sn_cm_gen_ai.*`, and the JARVIS HAM role names `asset_manager`, `stockroom_manager`, `ham_admin`.
+These role names appear in third-party ITAM material or were looked for and do not exist on rlwap4: `asset_admin`, `sam_manager`, `software_asset_user`, `cmdb_admin`, `sn.aia_admin`, `sn_hamp.hardware_asset_manager`, `sn_hamp.asset_request_user`, any `sn_cm_gen_ai.*`, and the JARVIS HAM role names `asset_manager`, `stockroom_manager`, `ham_admin`.
 
 ## UNVERIFIED
 

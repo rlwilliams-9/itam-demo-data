@@ -87,4 +87,4 @@ Update (same day): script 72 simulated Discovery on 18 CIs (profiles A, D, V1, V
 - `CMDB_cmdb_ci_and_Classes.md` (CI classes)
 - `SAM_CMDB_Success_Advisor.md` (which CI fields the advisor counts)
 - `SAM_Publisher_Packs_Overview.md`, `SAM_Windows_Server_Licensing.md` (what the calculators read)
-- `scripts/41-sam-winserver-hosts.server.js`, `scripts/70-sam-advisor-ci-attributes.server.js` (how hosts and CPU fields were seeded)
+- `scripts/archive/41-sam-winserver-hosts.server.js`, `scripts/70-sam-advisor-ci-attributes.server.js` (how hosts and CPU fields were seeded)

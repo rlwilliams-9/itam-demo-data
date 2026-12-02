@@ -148,11 +148,12 @@ Verified on rlwap4, 2026-10-26 (`sys_properties`, `sys_db_object`, read-only). T
 | `glide.identification_engine.multisource_enabled` | `false` |
 | `glide.identification_engine.multisource_cmdb_ci_enabled` | `true` |
 | `glide.asset.create_ci_with_ire` | `true` (assets create their CI through IRE) |
+| `glide.asset.procurement.sourcing.local_stock_transfer` | `false` (read 2026-10-26) |
 
 - Dynamic IRE is on, and its comparison table `cmdb_ire_output_comparison_item` exists. CIs created through IRE can therefore be identified without a class rule; how it treats the demo hardware CIs is `UNVERIFIED`.
 - CMDB Health tables `cmdb_health_result`, `cmdb_health_metric` and `cmdb_health_config` exist. `cmdb_health_config` had 0 rows, so no stale or orphan rule is configured there (default thresholds `UNVERIFIED`).
 - Not found as properties: `glide.cmdb.ire.*`, `glide.asset.auto_create_ci`, `auto_update_ci`, `enable_ci_sync`.
-- IRE API signature and payload shape were not tested. Writing to `cmdb_ci` classes by Table API bypasses IRE; that behavior is platform knowledge from JARVIS notes, `UNVERIFIED` on this instance.
+- IRE API signature and payload shape were not tested. Writing to `cmdb_ci` classes by Table API bypasses IRE; that behavior is general platform knowledge, `UNVERIFIED` on this instance.
 
 ## Which CI classes count as hardware (CIs with an asset are not all hardware)
 
@@ -194,4 +195,4 @@ CI classes with a populated `asset` on rlwap4, 2026-11-17:
 ## See also
 - CMDB_Models.md (`model_id`), CMDB_Relationships.md (`asset` link, `cmdb_rel_ci`), CMDB_Reference_Data.md (company, location, department, cost center, user).
 - `reference/relationships/CMDB_Asset_Reconciliation_Data_Quality.md` for dangling `asset` references.
-- `reference/tables/rlwap2_Table_Schema_Reference.md` for the full class inventory.
+- `reference/instance-notes/rlwap2_Table_Schema_Reference.md` for the class inventory on the reference instance (Patch 2, mostly `UNVERIFIED`).

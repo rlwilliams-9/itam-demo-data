@@ -95,7 +95,7 @@ The reconciliation also reads cost (`SamMicrosoftLicensingCostEvaluator`) to rec
 
 ## 5. Seeded scenarios on rlwap4 (2026-10-28, build `sam-2026.10.28.1`)
 
-Scripts: `41-sam-winserver-hosts.server.js` (CIs, relations, installs), `42-sam-winserver-models.server.js` (software models), `43-sam-winserver-licenses.server.js` (two deliberately wrong licenses), `44-sam-winserver-run-jobs.server.js` (reconciliation and the two Microsoft report jobs). All written live once; 41 wrote 40 records, 0 failed.
+Scripts: `scripts/archive/41-sam-winserver-hosts.server.js` (CIs, relations, installs), `42-sam-winserver-models.server.js` (software models), `scripts/archive/43-sam-winserver-licenses.server.js` (two deliberately wrong licenses), `44-sam-winserver-run-jobs.server.js` (reconciliation and the two Microsoft report jobs). All written live once; 41 wrote 40 records, 0 failed.
 
 | Scenario | CIs | Installs | License bought (wrong on purpose) |
 |---|---|---|---|

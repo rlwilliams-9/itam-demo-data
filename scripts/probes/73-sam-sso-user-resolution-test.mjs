@@ -7,11 +7,11 @@
 // directory_user.sys_user is left for the job to set.
 // Authorised by the user 2026-11-05 ("write however you need to"). Cleanup is separate (73 with CLEANUP=1 removes the rule and user, DRY_RUN applies).
 //
-//   source env (SN_INSTANCE_URL, SN_CLIENT_ID, SN_CLIENT_SECRET, ITAM_TARGET_HOST, PLAYWRIGHT_MODULE_DIR); node scripts/73-sam-sso-user-resolution-test.mjs
+//   source env (SN_INSTANCE_URL, SN_CLIENT_ID, SN_CLIENT_SECRET, ITAM_TARGET_HOST, PLAYWRIGHT_MODULE_DIR); node scripts/probes/73-sam-sso-user-resolution-test.mjs
 //   add DRY_RUN=0 to write
 
 import { createRequire } from 'node:module';
-import { DRY_RUN, counts, query, insert, update, remove, confirmInstance, printSummary } from './lib/servicenow.mjs';
+import { DRY_RUN, counts, query, insert, update, remove, confirmInstance, printSummary } from '../lib/servicenow.mjs';
 
 const BUILD_VERSION = 'sam-2026.11.05.1';
 const TAG = `itam-demo-data ${BUILD_VERSION}`;

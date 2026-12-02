@@ -7,13 +7,13 @@
 // Rights are chosen so reconciliation shows a mix: a shortfall (Office, Acrobat), a balanced product (Visio), spare rights
 // (Project, Photoshop). Installs per product: scripts/lib/software-set.mjs.
 //
-//   source <env with SN_INSTANCE_URL, SN_CLIENT_ID, SN_CLIENT_SECRET>; node scripts/32-sam-licenses.mjs
+//   source <env with SN_INSTANCE_URL, SN_CLIENT_ID, SN_CLIENT_SECRET>; node scripts/archive/32-sam-licenses.mjs
 //   add DRY_RUN=0 and ITAM_TARGET_HOST=<host> to write
 //
 // Tag field and natural key: reference/instance-notes/source_tag_convention.md (alm_asset.comments; software model + tag)
 // Expected result: manifests/software-asset-management.md
 
-import { DRY_RUN, counts, query, insert, update, confirmInstance, sourceTag, printSummary } from './lib/servicenow.mjs';
+import { DRY_RUN, counts, query, insert, update, confirmInstance, sourceTag, printSummary } from '../lib/servicenow.mjs';
 
 const BUILD_VERSION = 'sam-2026.10.27.3';
 const TAG = sourceTag(BUILD_VERSION);
