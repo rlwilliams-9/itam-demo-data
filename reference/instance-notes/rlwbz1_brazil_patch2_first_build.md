@@ -126,6 +126,21 @@ Result (read back from the platform):
 - The request item moved to Awaiting Delivery with `sourced` true and `quantity_sourced` 1; "Source Request Items" is Closed Complete; the stocked unit is In stock / Reserved for the requester. The platform made all of it; nothing was written by the build.
 - The same chain as the Australia patch 5a run in `HAM_AI_agents.md`. The workspace trace shows an ACL warning for 9 agents and 3 workflows; it did not stop the run.
 
+## 9. Stock order recipe (`ham-stock-order-transfer` 0.3.1) on this instance (2026-12-02)
+
+Run to stage `complete`: one Mac mini (M4) from Southern California Warehouse to San Diego South Warehouse. Completed, verify 5/5. Read back from the platform: the requested item Closed Complete with `sourced` true and quantity 1; transfer order and line created by the platform from the source stockroom to the destination; the unit now In stock / Reserved in the destination for the requester. The $800 request was approved by the platform's own rule, so the approval step was skipped. Four things had to change first, each found by the run:
+
+| Where it stopped | Cause on this instance | Change |
+|---|---|---|
+| Preflight, `source_stockroom` | A fresh instance has no distribution channels; the check looked for one that the building block creates, but only the `channel` check named the block as provider | Recipe 0.3.1: `source_stockroom` names `ham-distribution-channels` as provider |
+| Block `ham-distribution-channels` (script 26) | The plan names the nine demo stockrooms of the reference instance; this instance has four, and an absent stockroom was logged FAIL (5 rows created, 8 failed) | Script 26 reports a row naming an absent stockroom as a skip and verifies only rows that can exist; create and update failures stay FAIL. Rerun: 0 failed, 5 present |
+| Order step | The portal fallback of `ham-stock-order-ui.mjs` could not set reference variables | The driver sets variables through the form's `g_form` (found in an Angular scope); live run: model, quantity and stockroom read back and the order was placed |
+| Sourcing step (`ham-sourcing-ui.mjs`) | Source Request opens the **classic** `$source_request.do` page here (as on the other build instance), not the workspace Sourcing page the driver expects | The driver detects the classic page and hands over to `ham-procurement-ui.mjs` (transfer, or purchase); consume has no driver there. Live run: "sources offered: In Stock | 1 in stock", then sourced by transfer |
+
+- The transfer line tasks (Ready for fulfillment, Prepare for shipment, Ship with tracking, Receive, Deliver) were closed by `transfer-order-ui.mjs close|ship` and needed no change.
+- Distribution channels that exist after the run: the central warehouse supplying the destination, plus the other rows the plan could create for the three other stockrooms. Eight planned rows name stockrooms this instance does not have and were skipped.
+- Consume on the classic Source Request page is `UNVERIFIED` (no driver); purchase through the hand-over is `UNVERIFIED`.
+
 ## Open: how to place a refresh order on a redirected instance
 
 `UNVERIFIED` until walked. Candidates, in order of how much real flow they keep:
@@ -136,4 +151,4 @@ Result (read back from the platform):
 
 ## Left on the instance
 
-Tagged (source tag in notes or description): the four companies, the 22 models with costs, the vendor catalog items, one aged laptop assigned to a user, the Standard Laptop catalog item, the approval group and its two rules, the system property `glide.approval_engine.sc_request`, one stock unit top-up and the request it was sourced for. Untagged changes: the Apple company's Manufacturer flag; the admin user's Location; Auto-consume on one stockroom. The first request, placed before the approval engine property existed, stayed at Not Yet Requested; it and its single item were deleted on 2026-12-02 at the user's request (no tasks, approvals or flow contexts were attached). Three later requests remain: one sourced by the AI agent and two at `sourcing`. No refresh order exists. The ITAM Demo Builder run for the laptop refresh is marked failed at its order step; the standard hardware request run completed.
+Tagged (source tag in notes or description): the four companies, the 22 models with costs, the vendor catalog items, one aged laptop assigned to a user, the Standard Laptop catalog item, the approval group and its two rules, the system property `glide.approval_engine.sc_request`, one stock unit top-up and the request it was sourced for. Untagged changes: the Apple company's Manufacturer flag; the admin user's Location; Auto-consume on one stockroom. The first request, placed before the approval engine property existed, stayed at Not Yet Requested; it and its single item were deleted on 2026-12-02 at the user's request (no tasks, approvals or flow contexts were attached). Three later requests remain: one sourced by the AI agent and two at `sourcing`. The stock order run added: one Mac mini unit in the source stockroom, its request item (complete), a transfer order and line, and rows in the distribution channel table. No refresh order exists. The ITAM Demo Builder run for the laptop refresh is marked failed at its order step; the standard hardware request run completed.
