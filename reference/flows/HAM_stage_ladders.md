@@ -383,7 +383,7 @@ Notes and gaps:
 
 ## Refresh (`sn_hamp_hw_refresh_line`, tasks `sn_hamp_hw_refresh_line_task` and `sn_itam_common_pick_task`)
 
-> **Not re-verified on patch 5b:** this ladder was walked on patch 5a (2026-10-27). Only rung 0 (placing the refresh order from the catalog, "Catalog flows") was walked on patch 5b. Rungs 1 to 3 (plan, schedule, deploy) were re-walked on Brazil patch 2 (rlwbz1, 2026-12-03) with the same steps and button ids; there the line starts at `plan` because the stockroom has no pick task. Rungs 4 and 5 are not re-verified.
+> **Not re-verified on patch 5b:** this ladder was walked on patch 5a (2026-10-27). Only rung 0 (placing the refresh order from the catalog, "Catalog flows") was walked on patch 5b. Rungs 1 to 3 (plan, schedule, deploy) were re-walked on Brazil patch 2 (rlwbz1, 2026-12-03) with the same steps and button ids; there the line starts at `plan` because the stockroom has no pick task. Rungs 4 and 5 were re-walked there the same day with the same result (replacement In use for the aged asset's user, aged asset In stock / `pending_disposal`, RITM `complete`).
 
 Starts when the refresh order's replacement assets are **received** (step 3 above, via the rule "Create Refresh Line when PO is Received"): one line per received unit, stage `pick`, `replacement_asset` and `request_item` set, aged `asset` empty. Built: `HARL0001001` to `003`, order `RITM0010007` (3 aged Latitude 7450 replaced by 3 Dell Pro 14).
 
