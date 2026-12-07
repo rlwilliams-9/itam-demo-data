@@ -51,6 +51,7 @@ If a dedicated field is wanted later, change this doc and the scripts together; 
 | `item_option_new`, `io_set_item` | none | Found through the tagged variable set (`variable_set`); natural key set + variable name, set + item |
 | `cmdb_software_product_model` created through the UI | `description` | Script 145 tags the models the form created (Visio 2016 Standard, Lucidchart), as script 31 does |
 | `alm_entitlement_user`, `alm_entitlement_asset` | none | No free-text field. Found through the tagged entitlement (`licensed_by.comments`) |
+| `sys_user` (`title` only) | none (base data) | Script 148 (2026-12-07, live run, 586 rows written). Base users, no tag field: only empty titles (and a leftover `itam-demo-data` marker title) are written, so every changed row had no real title before. The change is listed in syslog (`TITLES SET <user_name> '<old>' -> '<new>'`). Scope is active people, not system or service accounts (filter in the script header) |
 | Other tables | not decided | Add a row here, after reading the table, before the first script that writes it |
 
 A script must not write a table that is not in this table.

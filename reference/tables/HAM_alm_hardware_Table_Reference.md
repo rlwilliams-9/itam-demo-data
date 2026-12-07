@@ -92,7 +92,7 @@ All are available on `alm_hardware` records. Types and targets from `sys_diction
 | Column Name | Label | Type | Reference Table | Mandatory | Description |
 |---|---|---|---|---|---|
 | `install_status` | State | integer | - | No | Asset state. Stored as integer; label "State". Per job map, 6 is used by the model-and-stockroom job as the "In stock" state. Full choice list `UNVERIFIED`. |
-| `substatus` | Substate | string | - | No | Substate (e.g. available, reserved, pending install, pending transfer per job map). Full list `UNVERIFIED`. |
+| `substatus` | Substate | string | - | No | Substate (e.g. available, reserved, pending install, pending transfer per job map). Full list `UNVERIFIED`. Set on insert with `install_status` = In stock, the platform keeps `available`, `defective`, `pending_repair` and `pending_disposal` as entered (verified on rlwap4, 2026-12-07, script 150: 100 inserts, none changed). |
 | `old_status` | Old status | string | - | No | Previous state. |
 | `old_substatus` | Old substatus | string | - | No | Previous substate. |
 | `life_cycle_stage` | Life Cycle Stage | reference | `life_cycle_stage` | No | Platform lifecycle stage (separate from HAM model lifecycle). |
