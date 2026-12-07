@@ -205,6 +205,7 @@ Fixes for base data (rows without the source tag), rules in `reference/tables/CM
 | `151-sam-enterprise-installs.server.js` | Stand-in | 876 installs of 12 products on the 149 devices, by department (discovery feed stand-in, as script 30). `PHASE` probe/full. |
 | `152-sam-enterprise-entitlements.mjs` | Build | 12 subscription entitlements sized for over/under/compliant positions, through the workspace UI (needs the signed-in browser). Dry run lists candidate models and entitlements already on them. |
 | `153-sam-enterprise-software-models.mjs` | Build | Seven software models for the enterprise set (Planner and Project, Creative Cloud, Zoom Workplace, Sales Cloud, Alteryx Designer, Box, AutoCAD) through the record form (`sam-create-software-model-ui.mjs`), tagged in `description`. Skips a product that already has a model. Needs the signed-in browser. Run before 152. |
+| `154-sam-enterprise-allocations.mjs` | Build | User allocations for the enterprise User Subscription entitlements (Creative Cloud, Sales Cloud, DocuSign, Slack, Box, Zoom), one form submit per user (`sam-allocate-user-license-ui.mjs`, about 17 s each). Users: owners of the devices with the product's installs, or US users by department; capped at the rights (users without a seat are logged). Needs the signed-in browser. |
 
 ## Shared helpers (`scripts/lib/`)
 
