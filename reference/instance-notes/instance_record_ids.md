@@ -27,3 +27,17 @@ sys_ids of records an instance created (demo records, probe records, users), mov
 | rlwap4 | `../tables/SAM_SaaS_Data_Model.md` | `999e9ab2931c5310cabdfe019803d61e` | …Execute Now on the job form):** created rule "ITAM Demo - Okta UPN to email" (**this id**, category sso,… |
 | rlwap4 | `../tables/SAM_SaaS_Data_Model.md` | `599e52f2931c5310cabdfe019803d6c9` | …to sys_user.email, source_table stays empty) and sys_user Rob Williams (**this id**, email and user_… |
 | rlwap4 | `../tables/SAM_Windows_Server_Licensing.md` | `b19e14d493d01b50cabdfe019803d644` | …-10-28):** a second license on the Standard model, Per Device, 3 rights (SW id **this id**, 972 each) again… |
+
+## Enterprise software models (script 153, build `sam-2026.12.07.3`, rlwap4, 2026-12-07)
+
+Created through the record form, tagged `source:itam-demo-data;build:sam-2026.12.07.3;purpose:enterprise <key>;` in `description`.
+
+| Key | Model | sys_id |
+|---|---|---|
+| project | Microsoft Planner and Project | `b600aec93b05db10608ef0ae53e45ac6` |
+| creativecloud | Adobe Systems Creative Cloud | `4930ae0d3b05db10608ef0ae53e45a98` |
+| zoom | Zoom Communications, Inc. Zoom Workplace | `4040224d3b05db10608ef0ae53e45a99` |
+| salesforce | salesforce.com Sales Cloud | `4340e24d3b05db10608ef0ae53e45aed` |
+| alteryx | Alteryx Designer | `1250a64d3b05db10608ef0ae53e45acd` |
+| box | Box Box | `65606a4d3b05db10608ef0ae53e45a7e` |
+| autocad | Autodesk AutoCAD | `f0702e4d3b05db10608ef0ae53e45a43` |

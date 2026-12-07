@@ -39,8 +39,8 @@ const START = day(-200), END = day(165);
 //   Tableau Desktop is not in the content library: Alteryx Designer carries the analytics story instead.
 // needsAllocations: consumption comes from user allocations (sam-allocate-user-license-ui.mjs), a separate step after this one.
 const LICENSES = [
-  { key: 'visio', find: 'Visio Plan 2', metric: 'Per User', consumers: 40, rights: 30, cost: 180, story: 'under by 10: installed without requests' },
-  { key: 'project', find: 'Project Plan', metric: 'Per User', consumers: 14, rights: 25, cost: 360, story: 'over by 11: programme ended' },
+  { key: 'visio', model: 'Microsoft Visio Online', find: 'Visio', metric: 'Per User', consumers: 40, rights: 30, cost: 180, story: 'under by 10: installed without requests' },
+  { key: 'project', find: 'Planner and Project', metric: 'Per User', consumers: 14, rights: 25, cost: 360, story: 'over by 11: programme ended' },
   { key: 'acrobat', model: 'Adobe Systems Acrobat', find: 'Acrobat', metric: 'Per User', consumers: 70, rights: 50, cost: 240, story: 'combined ~100 rights vs ~110 consumers: under by ~10' },
   { key: 'creativecloud', find: 'Creative Cloud', metric: 'User Subscription', consumers: 12, rights: 25, cost: 1080, story: 'over by 13: costly shelfware', needsAllocations: true },
   { key: 'zoom', find: 'Zoom', metric: 'Per User', consumers: 142, rights: 200, cost: 150, story: 'over by 58: right-size at renewal' },
