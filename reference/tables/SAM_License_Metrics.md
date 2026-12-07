@@ -49,3 +49,18 @@ Metrics and groups arrive with content (SAM content download; SAP license metric
 - `entitlement_type` values on the target instance: `other` 126, `workstation` 30, `user` 16.
 - "Per Core" appears four times on the target instance, not twice: values `per core`, `per core for redhat`, `per core for microsoft` and one with an empty value. Match on `value`, and note the workspace license form offers only `Per Core` and `Per Core (with CAL)` for a Windows Server model (see `../../manifests/software-asset-management.md`).
 - Own fields re-read and unchanged: `name`, `value`, `metric_group`, `entitlement_type`, `rank_allocated`, `rank_unallocated`, `description`, `script`.
+
+## Metrics the workspace entitlement form offers, by model publisher (rlwap4, patch 5b, 2026-12-07)
+
+Read on the Software Asset Workspace "Create entitlement" standard form, License type Subscription, by typing into License metric (nothing saved; probe in the session that built script 152). The list depends on the software model's publisher:
+
+| Model (publisher) | "Per" offers | "User" offers |
+|---|---|---|
+| Microsoft Visio Online (Microsoft) | Per Core, Per Device, Per Core (with CAL), Per Processor, Per User | User Subscription, User CAL |
+| Adobe Systems Acrobat (Adobe Systems) | Per Device, Per User | User Subscription |
+| Alteryx Designer (Alteryx), Autodesk AutoCAD (Autodesk) | Per Device, Per Core, Per Named Device, Per Named User, Per Processor, Per User | User CAL, User/Device CAL |
+| Zoom Workplace (Zoom Communications), Box (Box), Slack (salesforce.com) | none | User Subscription only |
+
+Trap: for SaaS-classified publishers (Zoom, Box, Slack here) the only metric is User Subscription, whose consumption comes from user allocations or a subscription integration (SSO, direct), never from installs. Installing their desktop clients does not consume an entitlement.
+
+Total cost on a Subscription entitlement is not rights x unit cost: Sales Cloud 55 x 1,980 showed 109,198.36, Alteryx 15 x 5,195 showed 78,138.49 (start 200 days before, end 165 days after the run). `UNVERIFIED` how the platform derives it (proration by days or currency rounding).

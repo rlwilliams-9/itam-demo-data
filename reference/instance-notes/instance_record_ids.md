@@ -41,3 +41,18 @@ Created through the record form, tagged `source:itam-demo-data;build:sam-2026.12
 | alteryx | Alteryx Designer | `1250a64d3b05db10608ef0ae53e45acd` |
 | box | Box Box | `65606a4d3b05db10608ef0ae53e45a7e` |
 | autocad | Autodesk AutoCAD | `f0702e4d3b05db10608ef0ae53e45a43` |
+
+## Enterprise entitlements (script 152, build `sam-2026.12.07.2`, rlwap4, 2026-12-07)
+
+Created in the Software Asset Workspace form (Save, Publish), tagged in `comments` with `purpose:enterprise <key>;`.
+
+| Key | Model | Metric | Rights | sys_id |
+|---|---|---|---|---|
+| visio | Microsoft Visio Online | Per User | 30 | `ab72ea813b45db10608ef0ae53e45a3a` |
+| project | Microsoft Planner and Project | Per User | 25 | `f8b2a2493b45db10608ef0ae53e45a8c` |
+| acrobat | Adobe Systems Acrobat | Per User | 50 | `4ee2aa0d3b45db10608ef0ae53e45a61` |
+| alteryx | Alteryx Designer | Per User | 15 | `9f13eec93b45db10608ef0ae53e45ac5` |
+| autocad | Autodesk AutoCAD | Per Device | 10 | `2053224d3b45db10608ef0ae53e45a1b` |
+| creativecloud | Adobe Systems Creative Cloud | User Subscription | 25 | `f983ea053b45db10608ef0ae53e45a49` |
+| salesforce | salesforce.com Sales Cloud | User Subscription | 55 | `0fb32e4d3b45db10608ef0ae53e45a5b` |
+| docusign | DocuSign DocuSign | User Subscription | 38 | `18f3e2013b85db10608ef0ae53e45a69` |
