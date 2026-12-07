@@ -37,18 +37,20 @@ const START = day(-200), END = day(165);
 //   position lands as `story` says. Acrobat's existing rights: 30 Per Device (40 old Mac installs) + 20 User Subscription.
 //   Creative Cloud: the desktop app is not licensable, so a User Subscription on the licensable "Creative Cloud" product, with allocations.
 //   Tableau Desktop is not in the content library: Alteryx Designer carries the analytics story instead.
+//   Zoom, Box, Slack: the form offers only User Subscription for these publishers (SAM_License_Metrics.md), so they are user
+//   subscriptions consumed through allocations (script 154), not through installs (user's decision, 2026-12-07).
 // needsAllocations: consumption comes from user allocations (sam-allocate-user-license-ui.mjs), a separate step after this one.
 const LICENSES = [
   { key: 'visio', model: 'Microsoft Visio Online', find: 'Visio', metric: 'Per User', consumers: 40, rights: 30, cost: 180, story: 'under by 10: installed without requests' },
   { key: 'project', find: 'Planner and Project', metric: 'Per User', consumers: 14, rights: 25, cost: 360, story: 'over by 11: programme ended' },
   { key: 'acrobat', model: 'Adobe Systems Acrobat', find: 'Acrobat', metric: 'Per User', consumers: 70, rights: 50, cost: 240, story: 'combined ~100 rights vs ~110 consumers: under by ~10' },
   { key: 'creativecloud', find: 'Creative Cloud', metric: 'User Subscription', consumers: 12, rights: 25, cost: 1080, story: 'over by 13: costly shelfware', needsAllocations: true },
-  { key: 'zoom', find: 'Zoom', metric: 'Per User', consumers: 142, rights: 200, cost: 150, story: 'over by 58: right-size at renewal' },
-  { key: 'slack', model: 'salesforce.com Slack', find: 'Slack', metric: 'Per User', consumers: 56, rights: 40, cost: 180, story: 'combined 50 rights vs 56: under by 6' },
+  { key: 'zoom', find: 'Zoom', metric: 'User Subscription', consumers: 142, rights: 200, cost: 150, story: 'over by 58: right-size at renewal', needsAllocations: true },
+  { key: 'slack', model: 'salesforce.com Slack', find: 'Slack', metric: 'User Subscription', consumers: 56, rights: 40, cost: 180, story: 'combined 50 rights; 56 users install it, allocations stop at the rights: 6 users without a seat', needsAllocations: true },
   { key: 'salesforce', find: 'Sales Cloud', metric: 'User Subscription', consumers: 52, rights: 55, cost: 1980, story: 'compliant, 3 spare', needsAllocations: true },
   { key: 'alteryx', find: 'Alteryx', metric: 'Per User', consumers: 15, rights: 15, cost: 5195, story: 'exactly compliant: next hire = a $5k true-up' },
   { key: 'docusign', model: 'DocuSign DocuSign', find: 'DocuSign', metric: 'User Subscription', consumers: 55, rights: 38, cost: 480, story: 'combined 40 rights vs 55: under by 15, biggest exposure', needsAllocations: true },
-  { key: 'box', find: 'Box', metric: 'Per User', consumers: 111, rights: 120, cost: 300, story: 'over by 9: modest shelfware' },
+  { key: 'box', find: 'Box', metric: 'User Subscription', consumers: 111, rights: 120, cost: 300, story: 'over by 9: modest shelfware', needsAllocations: true },
   { key: 'autocad', find: 'AutoCAD', metric: 'Per Device', consumers: 6, rights: 10, cost: 2030, story: 'over by 4: small engineering pocket' },
 ];
 

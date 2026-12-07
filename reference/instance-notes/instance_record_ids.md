@@ -56,3 +56,6 @@ Created in the Software Asset Workspace form (Save, Publish), tagged in `comment
 | creativecloud | Adobe Systems Creative Cloud | User Subscription | 25 | `f983ea053b45db10608ef0ae53e45a49` |
 | salesforce | salesforce.com Sales Cloud | User Subscription | 55 | `0fb32e4d3b45db10608ef0ae53e45a5b` |
 | docusign | DocuSign DocuSign | User Subscription | 38 | `18f3e2013b85db10608ef0ae53e45a69` |
+| zoom | Zoom Communications, Inc. Zoom Workplace | User Subscription | 200 | `ff8466813b85db10608ef0ae53e45a77` |
+| box | Box Box | User Subscription | 120 | `8dc4aac13b85db10608ef0ae53e45ae1` |
+| slack | salesforce.com Slack | User Subscription | 40 | `5ef4e6053b85db10608ef0ae53e45acd` |
