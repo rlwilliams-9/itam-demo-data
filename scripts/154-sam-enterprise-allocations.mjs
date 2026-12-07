@@ -17,7 +17,10 @@
 //   DRY_RUN=0 ITAM_TARGET_HOST=<host> [ONLY=<key>] [MAX=<n per key>] node scripts/154-sam-enterprise-allocations.mjs
 
 import { spawnSync } from 'node:child_process';
-import { DRY_RUN, counts, query, confirmInstance, printSummary } from './lib/servicenow.mjs';
+import { DRY_RUN, counts, query as rawQuery, confirmInstance, printSummary } from './lib/servicenow.mjs';
+
+// A long run (about 2 hours) met a dropped connection on a REST read (2026-12-07, "fetch failed: other side closed"); retry reads.
+const query = async (...a) => { for (let i = 1; ; i++) { try { return await rawQuery(...a); } catch (e) { if (i >= 4) throw e; await new Promise((r) => setTimeout(r, 5000 * i)); } } };
 
 const BUILD_VERSION = 'sam-2026.12.07.4'; // allocations carry no tag field; found through the tagged entitlement (source_tag_convention.md)
 const ENT_BUILD = 'sam-2026.12.07.2';
