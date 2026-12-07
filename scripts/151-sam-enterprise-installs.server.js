@@ -13,7 +13,8 @@
 // Expected consumption and rights: script 152 and manifests/software-asset-management.md.
 //
 // PHASE 'probe' writes one install per product (to check normalization lands each on a content-library product before the
-// full run); 'full' writes all. UNVERIFIED until the probe: the content-library product each display name normalizes to.
+// full run); 'full' writes all. Where each display name normalizes (probe 2026-12-07): reference/tables/SAM_Normalization_and_Software_Models.md.
+// Tableau and SAP GUI do not normalize on this content library: they stay as unrecognised titles on purpose.
 // Runs as: background script through the MCP SN-Execute-Background-Script tool (system context). ES5 only.
 // Output: syslog, message STARTSWITH ENTINST. Keep `var DRY_RUN` and `var PHASE` as top-level lines: callers replace them.
 
@@ -32,10 +33,13 @@ var PRODUCTS = [
   { key: 'creativecloud', publisher: 'Adobe Inc.', display_name: 'Adobe Creative Cloud', version: '6.4.0.361', users: [['Product Management', -1], ['Development', 8]], slots: [1], stale: 5 },
   { key: 'zoom', publisher: 'Zoom Video Communications, Inc.', display_name: 'Zoom Workplace (64-bit)', version: '6.3.1.53175', users: ALL, slots: [1], stale: 20 },
   { key: 'slack', publisher: 'Slack Technologies Inc.', display_name: 'Slack', version: '4.41.105', users: [['Development', -1], ['IT', -1], ['Product Management', -1]], slots: [1], stale: 0 },
-  { key: 'tableau', publisher: 'Tableau Software', display_name: 'Tableau 2024.3 (20243.24.1112.0334)', version: '2024.3.1', users: [['Finance', -1], ['Product Management', -1], ['Sales', 9]], slots: [1], stale: 0 },
+  // Tableau Desktop is not in the content library (probe 2026-12-07: not normalized). Kept as one unrecognised install (the probe's);
+  // the analytics licence story moved to Alteryx Designer (last entry, so the other products' consumer offsets do not change).
+  { key: 'tableau', publisher: 'Tableau Software', display_name: 'Tableau 2024.3 (20243.24.1112.0334)', version: '2024.3.1', users: [['Finance', 1]], slots: [1], stale: 0 },
   { key: 'box', publisher: 'Box, Inc.', display_name: 'Box', version: '2.42.213', users: [['Sales', -1], ['Development', -1], ['IT', -1], ['Product Management', -1], ['Finance', -1], ['HR', -1]], slots: [1], stale: 10 },
   { key: 'autocad', publisher: 'Autodesk, Inc.', display_name: 'Autodesk AutoCAD 2025', version: '25.0.58.0', users: [['IT', 3], ['Development', 3]], slots: [1], stale: 2 },
-  { key: 'sapgui', publisher: 'SAP', display_name: 'SAP GUI for Windows 8.00 (Patch 9)', version: '8.00.9', users: [['Finance', -1], ['Sales', 8]], slots: [1], stale: 0 }
+  { key: 'sapgui', publisher: 'SAP', display_name: 'SAP GUI for Windows 8.00 (Patch 9)', version: '8.00.9', users: [['Finance', -1], ['Sales', 8]], slots: [1], stale: 0 },
+  { key: 'alteryx', publisher: 'Alteryx, Inc.', display_name: 'Alteryx Designer', version: '2024.2.1.42', users: [['Finance', -1], ['Product Management', -1], ['Sales', 9]], slots: [1], stale: 0 }
 ];
 
 (function () {
