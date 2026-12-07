@@ -83,7 +83,7 @@ Inference rules (suite engine, runs in reconciliation; subscriptions first, then
 
 ## Where common desktop installs normalize (verified on rlwap4, patch 5b, 2026-12-07, script 151 probe)
 
-One raw install per product was written by `scripts/151-sam-enterprise-installs.server.js` (`PHASE='probe'`). The discovery model is created and normalized on insert; the install's own `norm_product` was filled at once only for Acrobat and AutoCAD (the rest show blank on the install right after insert: `UNVERIFIED` whether a later job fills them). Raw values and the result on `cmdb_sam_sw_discovery_model`:
+One raw install per product was written by `scripts/151-sam-enterprise-installs.server.js` (`PHASE='probe'`). The discovery model is created and normalized on insert; the install's own `norm_product` was filled at once only for Acrobat and AutoCAD (the rest show blank on the install right after insert, and were still blank after the 877-install full run five minutes later, although their discovery models read `Normalized` or `Partially Normalized`; Alteryx, partially normalized, was filled. `UNVERIFIED` which job fills them). Raw values and the result on `cmdb_sam_sw_discovery_model`:
 
 | Raw publisher / display name / version | Normalized product (publisher) | norm_edition / norm_version | norm_type | Existing software model on that product |
 |---|---|---|---|---|
