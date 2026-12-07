@@ -33,7 +33,7 @@ async function getToken() {
   return token;
 }
 
-async function api(method, path, body) {
+async function api(method, path, body, retried = false) {
   const res = await fetch(`${base()}${path}`, {
     method,
     headers: {
@@ -43,6 +43,8 @@ async function api(method, path, body) {
     },
     body: body ? JSON.stringify(body) : undefined,
   });
+  // The OAuth access token expires (seen after about an hour in a long UI run, 2026-12-07): get a new one once and retry.
+  if (res.status === 401 && !retried) { token = undefined; return api(method, path, body, true); }
   if (!res.ok) throw new Error(`${method} ${path.split('?')[0]} failed: HTTP ${res.status}`);
   if (res.status === 204) return null;
   return (await res.json()).result;
