@@ -347,3 +347,13 @@ Verify PASS; re-run skips all 18 steps.
 
 No requests placed. Positions not re-reconciled after the new entitlements.
 
+
+## Enterprise software set (scripts 151, 152, build `sam-2026.12.07.1`, 2026-12-07)
+
+Story: the 142 US users from HAM script 149 run a realistic desktop and SaaS estate whose positions differ by product (over-licensed, under-licensed, compliant, unrecognised). Consumers are picked by department (script 151 header).
+
+**Probe run done (live, 2026-12-07):** 14 tagged installs (`instance_key` = `source:itam-demo-data`), one per product (two for Microsoft Teams: laptop and desktop of a Development user), on `ITD-LT-`/`ITD-DT-` hosts from script 149. Where each normalizes: `reference/tables/SAM_Normalization_and_Software_Models.md`, section "Where common desktop installs normalize". Tableau and SAP GUI stay unnormalized on purpose (unrecognised titles); Alteryx Designer carries the analytics licence instead of Tableau.
+
+**Not yet run:** 151 `PHASE='full'` (plan: 876 + Alteryx 15 installs, 55 stale for reclamation; Tableau stays at 1), software models for the products that have none (Visio Plan 2, Project subscription, Creative Cloud, Zoom, Salesforce Sales Cloud, Alteryx, Box, AutoCAD), 152 entitlements (UI) and the allocations for Creative Cloud, Salesforce and DocuSign, then reconciliation.
+
+Planned positions (152): Microsoft 365 Apps no new entitlement (142 users against the existing 400 rights); Visio Plan 2 30 for 40 (under); Project 25 for 14 (over); Acrobat +50 Per User on the existing model, combined about 100 rights for about 110 consumers (under); Creative Cloud 25 User Subscription for 12 (over); Zoom 200 for 142 (over); Slack +40 on the Okta model, 50 for 56 (under); Salesforce 55 for 52 (compliant); Alteryx 15 for 15 (exactly compliant); DocuSign +38 on the existing model, 40 for 55 (under); Box 120 for 111 (over); AutoCAD 10 for 6 (over). UNVERIFIED: how reconciliation splits Acrobat consumption between its Per Device, User Subscription and Per User entitlements.

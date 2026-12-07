@@ -80,3 +80,25 @@ Inference rules (suite engine, runs in reconciliation; subscriptions first, then
 | What must exist to show a licensable result | a licensable normalized discovery model AND a software model matching it AND an entitlement on that model AND a reconciliation run | product/model/metric results |
 - `missed` models stay out of all results; keep demo strings recognisable or add custom products.
 - Parent-child product relationships and PPN swap: see `SAM_Content_Service_and_Publisher_Packs.md`.
+
+## Where common desktop installs normalize (verified on rlwap4, patch 5b, 2026-12-07, script 151 probe)
+
+One raw install per product was written by `scripts/151-sam-enterprise-installs.server.js` (`PHASE='probe'`). The discovery model is created and normalized on insert; the install's own `norm_product` was filled at once only for Acrobat and AutoCAD (the rest show blank on the install right after insert: `UNVERIFIED` whether a later job fills them). Raw values and the result on `cmdb_sam_sw_discovery_model`:
+
+| Raw publisher / display name / version | Normalized product (publisher) | norm_edition / norm_version | norm_type | Existing software model on that product |
+|---|---|---|---|---|
+| Microsoft Corporation / `Microsoft 365 Apps for enterprise - en-us` / 16.0.18227.20162 | Microsoft 365 (Microsoft) | Apps for enterprise / 2411 | licensable | `Microsoft Microsoft 365 Apps for enterprise` (platform-made, already carries entitlements), plus E5/E7 models on the same product |
+| Microsoft Corporation / `Microsoft Teams` / 24335.206.3315.1885 | Teams (Microsoft) | - / - | licensable | `Microsoft Teams` |
+| Microsoft Corporation / `Microsoft Visio - en-us` / 16.0.18227.20162 | Visio subscription product (Microsoft), **not** the perpetual Visio product | Plan 2 / 2411 | licensable | only `Microsoft Visio Online`; the perpetual `Microsoft Visio` model is on a different product |
+| Microsoft Corporation / `Microsoft Project - en-us` / 16.0.18227.20162 | Project subscription product (Microsoft), not the perpetual Project product | - / 2411 | licensable | none |
+| Adobe Inc. / `Adobe Acrobat (64-bit)` / 25.001.20432 | Acrobat (Adobe Systems) | - / DC 2025 | licensable | `Adobe Systems Acrobat` (version and edition "is anything", so it also takes these installs) |
+| Adobe Inc. / `Adobe Creative Cloud` / 6.4.0.361 | Creative Cloud (Adobe Systems) | - / 6.4 | **not licensable** (the desktop app manager is not a licence; Creative Cloud consumption needs the licensable apps or a user subscription) | none |
+| Zoom Video Communications, Inc. / `Zoom Workplace (64-bit)` / 6.3.1.53175 | Zoom (Zoom Communications, Inc.) | - / - | licensable | none |
+| Slack Technologies Inc. / `Slack` / 4.41.105 | Slack (salesforce.com) | - / 4.41 | licensable | `salesforce.com Slack` (the Okta SSO model) |
+| Box, Inc. / `Box` / 2.42.213 | Box (Box) | - / 2.42 | licensable | none |
+| Autodesk, Inc. / `Autodesk AutoCAD 2025` / 25.0.58.0 | AutoCAD (Autodesk) | - / 2025 | licensable | none |
+| Tableau Software / `Tableau 2024.3 (20243.24.1112.0334)` / 2024.3.1 | **not normalized** (no content-library match) | | | |
+| SAP / `SAP GUI for Windows 8.00 (Patch 9)` / 8.00.9 | **not normalized** (no content-library match) | | | |
+| Alteryx, Inc. / `Alteryx Designer` / 2024.2.1.42 | Designer (Alteryx) | - / - | licensable | none |
+
+Traps: a subscription (click-to-run) Visio or Project install does not count against a perpetual Visio or Project entitlement, because it lands on a different product. Tableau Desktop is not a product in this content library (only Tableau Cloud and connectors, read 2026-12-07), so a desktop Tableau story needs another analytics product (Alteryx Designer is used by script 151). An "is anything" software model (like `Adobe Systems Acrobat`) collects every install of its product, so new installs change that model's existing position.

@@ -31,17 +31,23 @@ const day = (n) => { const t = new Date(); t.setUTCDate(t.getUTCDate() + n); ret
 const START = day(-200), END = day(165);
 
 // consumers = expected from 151 (or allocations for SaaS); rights - consumers = the position. find = keyword for the model picker.
+// Mapping decided with the user after the 151 probe (2026-12-07):
+//   Microsoft 365 Apps: no new entitlement; the installs count against the platform's existing model (2 x 200 rights) = over-licensed.
+//   Acrobat, Slack, DocuSign: combined on the existing model (`model` pins it); rights here are what is ADDED so the combined
+//   position lands as `story` says. Acrobat's existing rights: 30 Per Device (40 old Mac installs) + 20 User Subscription.
+//   Creative Cloud: the desktop app is not licensable, so a User Subscription on the licensable "Creative Cloud" product, with allocations.
+//   Tableau Desktop is not in the content library: Alteryx Designer carries the analytics story instead.
+// needsAllocations: consumption comes from user allocations (sam-allocate-user-license-ui.mjs), a separate step after this one.
 const LICENSES = [
-  { key: 'm365apps', find: '365 Apps', metric: 'Per User', consumers: 142, rights: 160, cost: 144, story: 'over by 18: seats never harvested' },
-  { key: 'visio', find: 'Visio', metric: 'Per User', consumers: 40, rights: 30, cost: 180, story: 'under by 10: installed without requests' },
-  { key: 'project', find: 'Project', metric: 'Per User', consumers: 14, rights: 25, cost: 360, story: 'over by 11: programme ended' },
-  { key: 'acrobat', find: 'Acrobat', metric: 'Per User', consumers: 70, rights: 60, cost: 240, story: 'under by 10: signing grew faster than licences' },
-  { key: 'creativecloud', find: 'Creative Cloud', metric: 'Per User', consumers: 12, rights: 25, cost: 1080, story: 'over by 13: costly shelfware' },
+  { key: 'visio', find: 'Visio Plan 2', metric: 'Per User', consumers: 40, rights: 30, cost: 180, story: 'under by 10: installed without requests' },
+  { key: 'project', find: 'Project Plan', metric: 'Per User', consumers: 14, rights: 25, cost: 360, story: 'over by 11: programme ended' },
+  { key: 'acrobat', model: 'Adobe Systems Acrobat', find: 'Acrobat', metric: 'Per User', consumers: 70, rights: 50, cost: 240, story: 'combined ~100 rights vs ~110 consumers: under by ~10' },
+  { key: 'creativecloud', find: 'Creative Cloud', metric: 'User Subscription', consumers: 12, rights: 25, cost: 1080, story: 'over by 13: costly shelfware', needsAllocations: true },
   { key: 'zoom', find: 'Zoom', metric: 'Per User', consumers: 142, rights: 200, cost: 150, story: 'over by 58: right-size at renewal' },
-  { key: 'slack', find: 'Slack', metric: 'Per User', consumers: 56, rights: 50, cost: 180, story: 'under by 6: bottom-up growth' },
-  { key: 'salesforce', find: 'Sales Cloud', metric: 'User Subscription', consumers: 52, rights: 55, cost: 1980, story: 'compliant, 3 spare (needs allocations)' },
-  { key: 'tableau', find: 'Tableau', metric: 'Per User', consumers: 15, rights: 15, cost: 900, story: 'exactly compliant: next hire = true-up' },
-  { key: 'docusign', find: 'DocuSign', metric: 'User Subscription', consumers: 55, rights: 40, cost: 480, story: 'under by 15: biggest exposure (needs allocations)' },
+  { key: 'slack', model: 'salesforce.com Slack', find: 'Slack', metric: 'Per User', consumers: 56, rights: 40, cost: 180, story: 'combined 50 rights vs 56: under by 6' },
+  { key: 'salesforce', find: 'Sales Cloud', metric: 'User Subscription', consumers: 52, rights: 55, cost: 1980, story: 'compliant, 3 spare', needsAllocations: true },
+  { key: 'alteryx', find: 'Alteryx', metric: 'Per User', consumers: 15, rights: 15, cost: 5195, story: 'exactly compliant: next hire = a $5k true-up' },
+  { key: 'docusign', model: 'DocuSign DocuSign', find: 'DocuSign', metric: 'User Subscription', consumers: 55, rights: 38, cost: 480, story: 'combined 40 rights vs 55: under by 15, biggest exposure', needsAllocations: true },
   { key: 'box', find: 'Box', metric: 'Per User', consumers: 111, rights: 120, cost: 300, story: 'over by 9: modest shelfware' },
   { key: 'autocad', find: 'AutoCAD', metric: 'Per Device', consumers: 6, rights: 10, cost: 2030, story: 'over by 4: small engineering pocket' },
 ];
