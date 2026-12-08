@@ -360,8 +360,29 @@ Open finding: every discovery model is normalized (or partially normalized), but
 
 **Software models done (script 153, build `sam-2026.12.07.3`, live through the form, verify PASS, 2026-12-07):** 7 models created and tagged: Microsoft Planner and Project, Adobe Systems Creative Cloud, Zoom Workplace, salesforce.com Sales Cloud, Alteryx Designer, Box, Autodesk AutoCAD (ids in `reference/instance-notes/instance_record_ids.md`). Visio uses the platform's existing `Microsoft Visio Online` model (on the Visio subscription product, no entitlements before). The 152 dry run then resolved one model for each of its 11 products.
 
-**Entitlements (script 152, build `sam-2026.12.07.2`, live through the workspace form, 2026-12-07):** 8 of 11 created and published (In use), all Subscription 2026-05-21 to 2027-05-21: Visio Online 30 Per User, Planner and Project 25 Per User, Acrobat +50 Per User, Alteryx Designer 15 Per User, AutoCAD 10 Per Device, Creative Cloud 25 User Subscription, Sales Cloud 55 User Subscription, DocuSign +38 User Subscription (ids in `reference/instance-notes/instance_record_ids.md`). Then (user's decision) Zoom 200, Box 120 and Slack +40 created as User Subscription, since the form offers nothing else for those publishers (`reference/tables/SAM_License_Metrics.md`): 11 of 11 built. Consumption for the six User Subscription entitlements comes from script 154 (allocations through the UI). **Paused by the user on 2026-12-07** with: Creative Cloud 12/12, Sales Cloud 52/52, DocuSign 38/38 (17 users without a seat), Slack 40/40 (16 without a seat), Box 111/111 done; **Zoom 87 of 142** (55 left). Resume with `DRY_RUN=0 ONLY=zoom node scripts/154-sam-enterprise-allocations.mjs` (skips users already allocated). Reconciliation not run yet.
+**Entitlements (script 152, build `sam-2026.12.07.2`, live through the workspace form, 2026-12-07):** 8 of 11 created and published (In use), all Subscription 2026-05-21 to 2027-05-21: Visio Online 30 Per User, Planner and Project 25 Per User, Acrobat +50 Per User, Alteryx Designer 15 Per User, AutoCAD 10 Per Device, Creative Cloud 25 User Subscription, Sales Cloud 55 User Subscription, DocuSign +38 User Subscription (ids in `reference/instance-notes/instance_record_ids.md`). Then (user's decision) Zoom 200, Box 120 and Slack +40 created as User Subscription, since the form offers nothing else for those publishers (`reference/tables/SAM_License_Metrics.md`): 11 of 11 built. Consumption for the six User Subscription entitlements comes from script 154 (allocations through the UI). Done 2026-12-07 (after a pause): Creative Cloud 12, Sales Cloud 52, DocuSign 38 (17 more users without a seat), Slack 40 (16 more without a seat), Box 111, Zoom 142 = 395 allocations, verify PASS.
 
 **Not yet run (rest):** 152 entitlements (UI) and the allocations for Creative Cloud, Salesforce and DocuSign, then reconciliation.
 
 Planned positions (152): Microsoft 365 Apps no new entitlement (142 users against the existing 400 rights); Visio Plan 2 30 for 40 (under); Project 25 for 14 (over); Acrobat +50 Per User on the existing model, combined about 100 rights for about 110 consumers (under); Creative Cloud 25 User Subscription for 12 (over); Zoom 200 for 142 (over); Slack +40 on the Okta model, 50 for 56 (under); Salesforce 55 for 52 (compliant); Alteryx 15 for 15 (exactly compliant); DocuSign +38 on the existing model, 40 for 55 (under); Box 120 for 111 (over); AutoCAD 10 for 6 (over). UNVERIFIED: how reconciliation splits Acrobat consumption between its Per Device, User Subscription and Per User entitlements.
+
+### Positions after reconciliation `RR0001145` (scheduled run, 2026-12-08, after all builds)
+
+"SAM - Set 'assigned_to' Field on Licensable Install Records" and "SAM - Normalize discovery models using content library rules" were run first with Execute Now (UI). Results from `samp_software_model_result`:
+
+| Model | Status | True-up | Over-licensed | Matches plan? |
+|---|---|---|---|---|
+| Adobe Systems Acrobat | Not compliant | $6,692.00 | $1,443.94 | Yes: under-licensed (the over-licensed part is the older 20-right user subscription with 8 unused) |
+| Alteryx Designer | Compliant | 0 | 0 | Yes: exactly compliant |
+| Autodesk AutoCAD | Compliant | 0 | $8,142.25 | Yes: 4 of 10 unused |
+| Adobe Systems Creative Cloud | Compliant | 0 | $14,078.46 | Yes: 13 of 25 unused |
+| Zoom Workplace | Compliant | 0 | $8,723.84 | Yes: 58 of 200 unused |
+| Box | Compliant | 0 | $2,707.40 | Yes: 9 of 120 unused |
+| salesforce.com Sales Cloud | Compliant | 0 | $5,956.27 | Yes: 3 of 55 unused |
+| salesforce.com Slack | Compliant | 0 | $297.19 | Partly: allocations stop at the rights, so the 16 users without a seat do not show as a true-up |
+| DocuSign | Compliant | 0 | 0 | Partly: all 40 seats used; the 17 users without a seat do not show |
+| Microsoft Visio Online | Compliant | 0 | $5,414.79 (all) | **No**: planned under-licensed; installs ignored (`ignore_installs`), nothing consumes |
+| Microsoft Planner and Project | Compliant | 0 | $9,024.66 (all) | **No**: planned 11 unused; nothing consumes, same cause |
+| Microsoft 365 Apps for enterprise | Compliant | 0 | $57,600.00 | Over-licensed as planned, but from zero consumption, not from the 142 users |
+
+Open: how the Acrobat true-up of $6,692 splits between the Per Device (40 old Mac installs, 30 rights) and Per User (70 users, 50 rights) entitlements (`UNVERIFIED`).
