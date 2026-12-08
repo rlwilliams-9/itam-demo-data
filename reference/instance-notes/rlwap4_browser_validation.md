@@ -62,6 +62,9 @@ Detail in `reference/flows/SAM_guided_setups.md`. Method notes:
 - Read the result with REST through the MCP (`samp_reconciliation_result`, `samp_license_metric_result`, `syslog` on the message prefix). Interim rows are blank or 0 for the first few seconds; read again after the job reports completed, and after a second pass.
 - The shell used on 2026-11-12 had no `SN_INSTANCE_URL`, `SN_CLIENT_ID` or `SN_CLIENT_SECRET`, so drivers that call the repo's REST helper (`scripts/lib/servicenow.mjs`) cannot run from that shell until the variables are set. The MCP reads work without them.
 
+- **`sam-run-reconciliation-ui.mjs` closes the browser** (2026-12-07): it ends with `browser.close()`, which on a `connectOverCDP` connection to the `transfer-order-ui.mjs serve` Chromium shut the signed-in window, and the driver's REST polling then failed with a network error. The click may or may not have reached the workspace (no new reconciliation result appeared under the click's time); the scheduled daily run later produced the result. Run it last, and expect to sign in again afterwards.
+- **Long UI runs** (2026-12-07, script 154, about 400 form submits): the OAuth access token of the REST helper expired after about an hour (HTTP 401) and a REST read once failed with "other side closed". `scripts/lib/servicenow.mjs` now gets a new token on a 401, and script 154 retries reads.
+
 ## Ordering as an employee and impersonation (2026-12-02)
 
 - **Playwright copy:** two npx copies were on the machine. `~/.npm/_npx/9833c18b2d85bc59` is a 1.66 alpha whose Chromium (build 1255) was never downloaded, so `launchPersistentContext` failed with "Executable doesn't exist". `~/.npm/_npx/e41f203b7505f1fb` (Playwright 1.64.1) matches the installed `chromium-1248`; use it as `PLAYWRIGHT_MODULE_DIR`.

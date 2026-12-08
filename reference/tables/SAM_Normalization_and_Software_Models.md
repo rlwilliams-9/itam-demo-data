@@ -83,7 +83,7 @@ Inference rules (suite engine, runs in reconciliation; subscriptions first, then
 
 ## Where common desktop installs normalize (verified on rlwap4, patch 5b, 2026-12-07, script 151 probe)
 
-One raw install per product was written by `scripts/151-sam-enterprise-installs.server.js` (`PHASE='probe'`). The discovery model is created and normalized on insert; the install's own `norm_product` was filled at once only for Acrobat and AutoCAD (the rest show blank on the install right after insert, and were still blank after the 877-install full run five minutes later, although their discovery models read `Normalized` or `Partially Normalized`; Alteryx, partially normalized, was filled. `UNVERIFIED` which job fills them). Raw values and the result on `cmdb_sam_sw_discovery_model`:
+One raw install per product was written by `scripts/151-sam-enterprise-installs.server.js` (`PHASE='probe'`). The discovery model is created and normalized on insert; the install's own `norm_product` was filled at once only for Acrobat and AutoCAD (the rest stay blank on purpose: see "Products whose installs are ignored" below). Raw values and the result on `cmdb_sam_sw_discovery_model`:
 
 | Raw publisher / display name / version | Normalized product (publisher) | norm_edition / norm_version | norm_type | Existing software model on that product |
 |---|---|---|---|---|
@@ -102,3 +102,11 @@ One raw install per product was written by `scripts/151-sam-enterprise-installs.
 | Alteryx, Inc. / `Alteryx Designer` / 2024.2.1.42 | Designer (Alteryx) | - / - | licensable | none |
 
 Traps: a subscription (click-to-run) Visio or Project install does not count against a perpetual Visio or Project entitlement, because it lands on a different product. Tableau Desktop is not a product in this content library (only Tableau Cloud and connectors, read 2026-12-07), so a desktop Tableau story needs another analytics product (Alteryx Designer is used by script 151). An "is anything" software model (like `Adobe Systems Acrobat`) collects every install of its product, so new installs change that model's existing position.
+
+## Products whose installs are ignored (`samp_sw_product.ignore_installs`, verified on rlwap4, 2026-12-08)
+
+The business rule "Create a Software Normalization" (`cmdb_sam_sw_install`, before insert) and "Update install with product information" (`cmdb_sam_sw_discovery_model`, after update) copy `norm_product`, `norm_publisher` and `normalized_display_name` onto an install **only when the discovery model is licensable and its product has `ignore_installs` = false**. Otherwise they clear those fields. Running "SAM - Set 'assigned_to' Field on Licensable Install Records" and "SAM - Normalize discovery models using content library rules" does not change this.
+
+The content library sets `ignore_installs` = true on subscription products, read 2026-12-08: Microsoft 365, Visio Online, Planner and Project, Teams, Zoom Workplace, Slack, Box. It is false on Acrobat, AutoCAD, Designer (Alteryx).
+
+Consequence for demo data: installs of those products never consume an entitlement, whatever its metric. An entitlement on them shows fully over-licensed until consumption comes from user allocations (User Subscription) or a subscription integration (Microsoft 365, SSO). Pick a product with `ignore_installs` = false for an install-driven position.
