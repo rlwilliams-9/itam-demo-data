@@ -22,7 +22,7 @@ Why a separate folder: flows are product behaviour (start condition, steps, outc
 | `SAM_software_request_check.md` | SAM (custom configuration, script 144) | Existing software check on a software catalog request: same title blocked, previous version/edition or same-category software needs a justification, server re-check in the RITM work notes; four requesters walked on the portal (2026-12-02, rlwap4) |
 | `SAM_cloud_license_type.md` | SAM | Who stamps `cloud_license_type` on installs (SAM - Stamp Cloud Installs), which tags feed it per product, and why a manual tag does not make Oracle Database BYOL (rules read 2026-11-16, not yet tested on rlwap4) |
 | `EAM_flows.md` | `sn_eam`, `sn_eam_now_assist`, plus `sn_ent` helper classification | 22 flows, 7 subflows, 15 helper subflows |
-| `HAM_stage_ladders.md` | Walked end to end on rlwap4 (2026-10-27): disposal, RMA, loaner, reclamation, lease, plus the catalog flows as far as they go | For each workflow, the UI steps, required fields and platform results that reach each stage |
+| `HAM_stage_ladders.md` | Walked end to end on rlwap4 (2026-10-27): disposal, RMA, loaner, reclamation, lease, plus the catalog flows as far as they go. Repair walked end to end on rlwbz1 (Brazil patch 2, 2026-12-29) | For each workflow, the UI steps, required fields and platform results that reach each stage |
 | `HAM_AI_agents.md` | `sn_now_assist_ham`, `sn_itam_aia` | 2 HAM use cases, 6 agents, 3 triggers read; the repair use case run live twice |
 | `ITAM_Common_flows.md` | `sn_itam_common`, `sn_itam_aia` | 29 flows and subflows (10 are loader helpers); plus the contract approval path, the daily cost-processing jobs and the transfer order flows and stage handler, read and exercised on rlwap4 on 2026-10-27 |
 

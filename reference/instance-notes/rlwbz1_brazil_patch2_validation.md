@@ -1,4 +1,4 @@
-Instance release: Brazil patch 2 (glide-brazil-08-25-2026__patch2-10-22-2026_11-03-2026_2245) | Plugin versions: sn_hamp 16.0.1, sn_itam_common 16.0.0, sn_itam_workspace 9.0.2, sn_itam_samp 5.1.3, sn_itam_aia 5.1.0, sn_now_assist_ham 5.1.0, sn_now_assist_sam 13.0.0, sn_aia 9.1.9, now_assist_core 30.2.2 | Verified: 2026-12-29 (read-only checks, plus one repair agent run)
+Instance release: Brazil patch 2 (glide-brazil-08-25-2026__patch2-10-22-2026_11-03-2026_2245) | Plugin versions: sn_hamp 16.0.1, sn_itam_common 16.0.0, sn_itam_workspace 9.0.2, sn_itam_samp 5.1.3, sn_itam_aia 5.1.0, sn_now_assist_ham 5.1.0, sn_now_assist_sam 13.0.0, sn_aia 9.1.9, now_assist_core 30.2.2 | Verified: 2026-12-29 (read-only checks, plus one full repair agent run)
 
 # rlwbz1 (Brazil patch 2): do this repo's findings and scripts still hold?
 
@@ -17,7 +17,7 @@ The repo was built on rlwap4 (Australia patch 5b). This doc compares it with rlw
 | SAM reclamation data and AI skills | **Changed** (sections 3 and 4) |
 | Software Asset Workspace, SaaS License Management, SAM Playbooks, EAM, Oracle GLAS | **Not installed on rlwbz1**, so those findings and scripts cannot be used there |
 | HAM request sourcing agent | Works (run on this build on 2026-12-02) |
-| HAM repair agents | **Work** up to the first question to the user (run on 2026-12-29, section 7) |
+| HAM repair agents | **Work**: both agents run through to a completed repair order (2026-12-29, as admin, section 7) |
 | SAM agents | Configured, **not proven** on this instance (section 2) |
 
 ## 2. What the ITAM AI agents and agentic workflows need
@@ -153,16 +153,20 @@ The button ids the HAM drivers use for Close Task on a transfer task, Approve, O
 | 2 | Asset Repair on the Service Portal: stockroom San Diego South Warehouse, that asset, Submit | Repair order `AO0010002`, line `AOL0010001` (stage troubleshoot), task `AT0010017` with no assignee. No AI run |
 | 3 | Task form: Assigned to = admin, Update | Agent run created 7 seconds later by the trigger |
 | 4 | Nothing | Validation tool returned success with the assignee, model and manufacturer. The Evaluate asset agent ran a web search (26 seconds) and posted an evaluation plan for a Latitude 7450 |
-| 5 | Stopped here | The agent waits on "Did the troubleshooting steps help identify issues with the asset?" (Yes / No), about 70 seconds after the assignment |
+| 5 | In the Otto panel: "Did the troubleshooting steps help identify issues with the asset?" **Yes**, result **Repairable**, then one sentence describing the fault (battery) | The agent wrote the result and the fault to the task and closed it. The platform created repair task `AT0010018` with the same assignee, and the second agent run started 8 seconds after the close, with no assignment by hand |
+| 6 | Otto panel, conversation for `AT0010018`: "Did the repair steps help resolve issues with the asset?" **Yes**, result **Repaired** | The Repair asset agent had posted a battery replacement plan built from the described fault. It closed the task; the asset moved to Pending evaluation and evaluation task `AT0010019` was created |
+| 7 | Evaluation task form: result **To be disposed**, a work note, Close Task | Line and order completed; the asset and its CI returned to the disposal state they had before the test. No agent covers this step |
 
-- **To show it:** open the task, then the Otto icon. The conversation is listed as "AT0010017 - Help repair hardware assets".
+- **To show it:** open the task, then the Otto icon. Each task has its own conversation, listed in the chat history as "<task number> - Help repair hardware assets". About 70 seconds pass between the assignment and the first question.
+- **Describe a real fault in step 5.** The second agent builds its plan from that sentence.
+- The full walk took about 15 minutes, including retries. Ladder with fields and traps: `../flows/HAM_stage_ladders.md`, "Repair".
 - **The Assets field is empty unless the laptop qualifies:** In stock, Defective or Pending repair, in the chosen stockroom, no parent asset and not in another process.
 - The plan is AI-written from web results; read it before showing it to a customer.
-- **Left on the instance:** the order, line and task above (open, no source tag: the form has no field for one), the waiting agent run, and `ITD-HW-000005` at Pending repair.
+- **Left on the instance:** the completed order, its line and three closed tasks (the evaluation task carries the source tag in a work note; the others are untagged), and two completed agent runs. Nothing is open.
 
 ## 8. Not checked
 
-- The rest of the repair workflow: answering Yes or No, recording the troubleshoot result, closing the task, and the Repair asset agent.
+- The other answers in the repair workflow: No, Unrepairable, Redeployable.
 - A live run of any SAM workflow on Brazil.
 - Any screen or agent run as a non-admin user.
 - Flow step inputs, and the effect of the changed scripts in section 4.

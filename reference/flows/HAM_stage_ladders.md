@@ -167,6 +167,28 @@ Built: `ARR0001004` (drop_off, `ITD-HW-000013`, line `HARRL0001003`) and `ARR000
 
 Results read back: after Receive the asset is In stock (6), substatus `pending_repair`, in the return stockroom, `assigned_to` cleared (same as Ship). Evaluate `redeployable` set the drop-off asset to In stock / `available`; the pick-up asset stayed `pending_repair` after `needs_repair`. The drop-off request closed (state 3); the pick-up line lagged at `pending_evaluation` for under two minutes after Evaluate closed (flow retry), then went to `closed_complete` and `ARR0001005` to state 3. Final: `ITD-HW-000013` In stock / `available` in San Diego North - Pickup/Dropoff; `ITD-HW-000014` In stock / `pending_repair` in San Diego South Warehouse.
 
+## Repair (`sn_itam_common_repair_order`, lines `sn_itam_common_repair_orderline`, tasks `sn_itam_common_troubleshoot_task`, `sn_itam_common_repair_task`, `sn_itam_common_evaluate_task`)
+
+Walked end to end on rlwbz1 (Brazil patch 2, sn_itam_common 16.0.0, 2026-12-29) with one laptop, as admin. On rlwap4 only rungs 0 and 1 were walked (2026-10-27).
+
+**The asset must qualify first:** In stock, substate Defective or Pending repair, in the stockroom named on the order, no parent asset, not in another process. Otherwise the Assets field does not offer it. A spare laptop can be set to Pending repair on its asset form.
+
+| # | Line stage reached | Step (UI) | Result |
+|---|---|---|---|
+| 0 | `troubleshoot` | Catalog item **Asset Repair** (record producer): Stockroom, Asset(s), Submit | Order state 1, stage `draft`; one line per asset; one troubleshoot task with **no assignee** |
+| 1 | `troubleshoot` | Troubleshoot task: set Assigned to, Update | Starts the repair agent when the assignee can use it (`HAM_AI_agents.md`) |
+| 2 | `repair` | Troubleshoot task: result Repairable, issue and work notes, **Close Task**. Or answer the agent in the Otto panel; it closes the task | Order state 2, stage `inprogress`; repair task created with the **same assignee** and issue, which starts the agent again |
+| 3 | `evaluate` | Repair task: result Repaired and work notes, **Close Task**. Or answer the agent | Asset substate Pending evaluation; evaluation task created, same assignee, no agent |
+| 4 | `completed` | Evaluation task: result, Update; then a work note and **Close Task** together | Line and order `completed`, state 3. To be disposed: asset Pending disposal. Redeployable: asset Available (read from the code, not walked) |
+
+Only the agent route was walked for rungs 2 and 3; closing those two tasks by hand is read from the form messages (result and work notes required).
+
+**Traps**
+
+- **Close Task needs a work note typed in the same action.** A note saved earlier with Update does not count: "Enter the worknotes to close the task".
+- Unrepairable or Redeployable at rung 2 skips the repair task (flow read, not walked).
+- An open Otto panel covers the form buttons in a narrow window; close it before driving the form.
+
 ## Lease (`ast_contract` model Lease, lines `clm_m2m_contract_asset`, tasks `sn_hamp_contract_asset_task`)
 
 Seed: `scripts/126-lease-contract.server.js` makes a fresh Lease contract per build (contract number and covered assets are settings), because a contract that already went through lease planning can never start it again. The October walk used `ITD-CTR-LSE-001` = `CNTR0010004` from `scripts/08-hardware-contracts.mjs`, which is now used up. Nothing to insert: the process is started by a user clicking a **form link** (not a button) and the platform writes everything else. The flow only runs for an `active` Lease-model contract with covered assets, a contract administrator, `substate` not already `expiring`, and no earlier lease planning (the link is hidden otherwise, which is why a contract that already went through it cannot be started again).
@@ -406,6 +428,7 @@ The refresh RITM moves to stage `refresh` after the first line and stays open un
 | RMA line | `sn_hamp_rma_request_line` | `assess`, `repair` (on-site) or `ship`, `vendor_confirmation`, `receive` (off-site), `completed`, `cancelled` |
 | Loaner order | `sn_hamp_loaner_asset_order` | `new`, `prepare`, `deployed`, `completed`, `cancelled` (`waiting_for_approval` and `request_approved` were seen on patch 5a; they are not in `sys_choice` on patch 5b, UNVERIFIED whether the flow still sets them) |
 | Reclaim line | `sn_hamp_asset_reclaim_line` | `ready`, `pending_received`, `pending_evaluation`, `closed_complete`, `closed_skipped` |
+| Repair order line | `sn_itam_common_repair_orderline` | `troubleshoot`, `repair`, `evaluate`, `completed` (seen on rlwbz1; the code also names `inprogress`). The order itself: `draft`, `inprogress`, `completed` |
 | Lease contract asset | `clm_m2m_contract_asset` | `lease_planning`, then per action: `lease_extension`, `lease_extension_confirmation`; `lease_buyout`, `lease_buyout_confirmation`; `lease_collection`, `lease_preparation`, `lease_shipment`, `lease_return_confirmation`, `lease_return_settlement` (when a settlement is due); then `completed` or `cancelled` |
 | Requested item, Standard Hardware Asset Request | `sc_req_item` | `waiting_for_approval`, `awaiting_approval`, `fulfilment`, `awaiting_delivery`, `awaiting_pick`, `pick_complete`, `deployment`, `complete` |
 | Transfer order | `alm_transfer_order` | see `ITAM_Common_flows.md` and `../tables/HAM_Stockroom_and_Transfer.md` |
