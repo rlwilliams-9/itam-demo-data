@@ -146,6 +146,16 @@ Counters: Reclamation rules (rules created / suggestions), Removal candidates (r
 5. **Contract extraction:** keep the PDF short and tabular; plan to set the software model and licence type in review.
 6. **Not showable on the target instance without more setup:** SaaS user resolution, error skills, Microsoft licence assignment, automatic import normalization (Prime tier).
 
+## 6. Brazil patch 2 differences (read-only check, 2026-12-29)
+
+Read on rlwbz1 (sn_now_assist_sam 13.0.0, sn_itam_samp 5.1.3). No SAM workflow was run there: it has no entitlements or installs. Full list in `../instance-notes/rlwbz1_brazil_patch2_validation.md`.
+
+- **Section 3.1 changes.** `samp_reclaim_entity_analysis`, the job "SAM - Collect Reclamation Entity Data" and the class `SamReclamationEntityDataUtil` are gone. The agent reads `samp_sw_reclamation_summary` and `samp_sw_reclamation_entity`, and asks for a summary on subscription products. The 30-day, 7-day and 20% rules are unchanged.
+- **Script 140 does not work on this version.** The replacement class `sn_itam_samp.SampReclamationEntityDataUtil` works on one summary at a time, so the script needs a rewrite, not a rename.
+- **Sections 3.6 and 3.7 change.** Software normalization and Product match reviewer are replaced by five skills: Publisher and Product Search Tags Generation, Publisher and Product Match Review, and Product Resolution. The automatic rule is still blocked when `sn_ai_sam_prime` is active.
+- Section 3.4 and the suggestion chips need the Software Asset Workspace app; check that it is installed.
+- **Newer versions arrive switched off** (ServiceNow documentation, not seen on an instance): from 14.0.0, skills, agents and workflows are inactive by default on new installs.
+
 ## Open questions
 
 - What starts the Prime-tier import branch (autonomous entitlement creation) on an instance with `sn_ai_sam_prime`?

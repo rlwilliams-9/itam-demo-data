@@ -51,3 +51,4 @@ Instances: **rlwap4** is the build target. **rlwap2** is reference-only (fuller 
 | Doc | What it holds |
 |---|---|
 | [`rlwbz1_brazil_patch2_first_build.md`](rlwbz1_brazil_patch2_first_build.md) | First builds on Brazil patch 2: missing manufacturers, the classic catalog page redirecting to a portal, why a build-created asset cannot be offered on the refresh order, catalog request approval setup (group, rules, engine property), the portal order driver, and the AI agent sourcing run |
+| [`rlwbz1_brazil_patch2_validation.md`](rlwbz1_brazil_patch2_validation.md) | Whether this repo holds on Brazil patch 2 (read-only check, 2026-12-29): what the ITAM AI agents still need there, changed AI behaviour, apps not installed, flow and table differences, result per script |

@@ -146,6 +146,15 @@ Build rule for HAM, EAM and SAM sourcing demos: for every stockroom the agents s
 
 The sourcing workflow ran end to end on a new Brazil patch 2 instance from an Agent Studio manual test ("Help source RITM0010002"): plan Completed in about 90 seconds, the four tool calls (fetch the item, generate the auto source plan, auto consume, validate) ran in order, the "Source Request Items" task closed, the item went to Awaiting Delivery with one unit sourced and the stocked asset Reserved for the requester. It needed the same preconditions as above (a unit in the stockroom that serves the requester's location, Auto-consume on) plus catalog request approval, which a fresh instance did not have. Setup, the Agent Studio click path and the read-back: `../instance-notes/rlwbz1_brazil_patch2_first_build.md`, sections 5 to 8.
 
+### Brazil patch 2 differences (read-only check, 2026-12-29)
+
+Read from the configuration of sn_now_assist_ham 5.1.0 and sn_itam_aia 5.1.0 on rlwbz1; full list in `../instance-notes/rlwbz1_brazil_patch2_validation.md`.
+
+- **The sourcing agent refuses some requests.** Items ordered through Hardware Inventory Stock Order or Hardware Asset Refresh Order, and any catalog item with no model, are answered with "... is not supported by the Sourcing AI Agent". Use an ordinary hardware catalog item.
+- The transfer and purchase order agents offer stockrooms and vendors as choices instead of a text list.
+- The repair code shows no change that would fix "Task is not assigned". A live run on Brazil is `UNVERIFIED`.
+- **Newer versions arrive switched off** (ServiceNow documentation, not seen on an instance): from ServiceNow Otto for HAM 5.3.0 (Brazil patch 4) an admin must activate the workflows, their triggers and their agents in AI Agent Studio. Add this to the preflight.
+
 ## Open items
 
 - Why the validation tool sees no assignee inside the run (runtime context, scope or ACL).

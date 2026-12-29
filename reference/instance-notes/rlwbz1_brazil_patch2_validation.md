@@ -1,0 +1,122 @@
+Instance release: Brazil patch 2 (glide-brazil-08-25-2026__patch2-10-22-2026_11-03-2026_2245) | Plugin versions: sn_hamp 16.0.1, sn_itam_common 16.0.0, sn_itam_workspace 9.0.2, sn_itam_samp 5.1.3, sn_itam_aia 5.1.0, sn_now_assist_ham 5.1.0, sn_now_assist_sam 13.0.0, sn_aia 9.1.9, now_assist_core 30.2.2 | Verified: 2026-12-29 (read-only)
+
+# rlwbz1 (Brazil patch 2): do this repo's findings and scripts still hold?
+
+The repo was built on rlwap4 (Australia patch 5b). This doc compares it with rlwbz1, and uses rlwhtm (Brazil patch 1) as the control: something missing on rlwbz1 but present on rlwhtm is **not installed**, not removed by Brazil.
+
+**How it was checked:** GET requests only. Nothing was written, no background script was run, and **no screen was opened**. Scripts were run in dry run with every write blocked (`.mjs`), or read against the schema (`.server.js`). "Same" for a flow means the same list of steps; step inputs were not compared.
+
+## 1. Result
+
+| Area | Result on Brazil patch 2 |
+|---|---|
+| HAM tables, fields, states and stages | Hold. No core HAM value was found missing |
+| HAM flows | Hold. Same step list for every HAM flow except Asset Repair Flow (section 4) |
+| HAM scripts | Run, once their prerequisites exist (section 5) |
+| SAM core tables (entitlements, installs, reconciliation) | Hold |
+| SAM reclamation data and AI skills | **Changed** (sections 3 and 4) |
+| Software Asset Workspace, SaaS License Management, SAM Playbooks, EAM, Oracle GLAS | **Not installed on rlwbz1**, so those findings and scripts cannot be used there |
+| HAM request sourcing agent | Works (run on this build on 2026-12-02) |
+| HAM repair agents, all SAM agents | Configured, **not proven** on this instance (section 2) |
+
+## 2. What the ITAM AI agents and agentic workflows need
+
+### Already in place on rlwbz1
+
+- Otto panel deployment "ServiceNow Otto panel - Platform (default)": active. AI Search: on. Model calls were completing up to the day of the check.
+- Five published agentic workflows: Help manage hardware asset requests, Help repair hardware assets (HAM); Help manage software requests, Create software reclamation rule, Evaluate software removal candidate (SAM).
+- Repair triggers active. The hardware and software request triggers are inactive; they are not needed when a person starts the workflow.
+
+### What is missing, per workflow
+
+| Workflow | Still needed on rlwbz1 |
+|---|---|
+| Help manage hardware asset requests | An **available** unit of the requested model in the stockroom serving the requester (the only stocked Dell Pro 14 is Reserved). `RITM0010003` and `RITM0010004` are approved, at fulfilment, not sourced, with their sourcing tasks open, so stock is the only gap for the consume path. For automatic transfer or purchase, turn on `auto_transfer` or `auto_purchase` on the stockroom: both are off on all four. For requesters who are not at a stockroom's own address, add Service locations: there are none |
+| Help repair hardware assets | A repair order whose troubleshoot task is **assigned** to a user with `inventory_user`. No troubleshoot task exists. On the target instance this workflow ended with "Task is not assigned" (`HAM_AI_agents.md`); the Brazil code shows no change that fixes it, so test it before planning a demo on it |
+| Help manage software requests | Software models, entitlements with free rights, and an approved software request assigned to a `procurement_user`. None exist |
+| Create software reclamation rule | A product with installs, usage and spend but no rule. 0 installs, 0 entitlements |
+| Evaluate software removal candidate | Ready candidates, recent usage, and a **reclamation summary** (new in this version, section 3). None exist |
+| Publisher and product Summarize, suggestion chips | The **Software Asset Workspace** app (`sn_sam_workspace`), which is not installed |
+| Help manage / repair enterprise assets (EAM) | The EAM apps (`sn_eam`, `sn_eam_now_assist`), not installed |
+
+### Roles
+
+The agents and workflows check these roles through their access rules:
+
+| To use | Role |
+|---|---|
+| The Otto panel | `now_assist_panel_user` (contained in `itil` and `sam_user`) |
+| Hardware sourcing, transfer order and purchase order agents; software requests | `procurement_user` |
+| Repair workflow and its three agents | `inventory_user` |
+| Evaluate software removal candidate | `sam_user` |
+| Create software reclamation rule | `sam_admin` |
+
+- **No person on rlwbz1 holds `procurement_user`, `inventory_user`, `sam_user` or `sam_admin`**, directly or by inheritance; only service accounts do. The 2026-12-02 sourcing run worked because it was run as admin.
+- Shortest route to a demo persona: HAM = `asset` (contains `procurement_user` and `inventory_user`) plus `now_assist_panel_user`. SAM = `sam_admin` (contains `sam_user`, `procurement_user` and, through `sam_user`, the panel role).
+- The repo's usual persona for approvals and agent runs does not exist on rlwbz1.
+
+### Coming change: newer versions arrive switched off
+
+From ServiceNow's documentation (not seen on an instance):
+
+- HAM: from ServiceNow Otto for HAM 5.3.0 (December 2026, Brazil patch 4) the agentic workflows are **inactive by default**. An admin (`admin` or `sn_aia.admin`) activates the workflow, its triggers, its agents and their dependencies in AI Agent Studio.
+- SAM: from version 14.0.0 all skills, agents and workflows are **inactive by default on new installs**. Upgraded instances keep their settings.
+
+rlwbz1 is below both versions. Add "is it active?" to the preflight of any newer instance.
+
+### AI Specialists (new, hidden)
+
+Brazil ships a "SAM Operations AI Specialist" and a "HAM Operations AI Specialist". Query rules hide them from everyone but `maint`. The SAM one needs the feature flag `SAM-OPS-AI-SPECIALIST` (default false) as well as `sn_ai_sam_prime`. No admin switch was found and ServiceNow's pages that were read do not mention it, so treat both as unavailable. What gates the HAM one is `UNVERIFIED`.
+
+## 3. AI behaviour that changed
+
+| What | Change in Brazil patch 2 |
+|---|---|
+| Hardware sourcing agent | Its fetch tool now **refuses** request items from Hardware Inventory Stock Order and Hardware Asset Refresh Order, and any catalog item with no model ("... is not supported by the Sourcing AI Agent"). Demo it on an ordinary hardware catalog item such as Standard Laptop |
+| Transfer and purchase order agents | Offer stockrooms and vendors as choices in the panel instead of a text list |
+| Evaluate software removal candidate | Reads `samp_sw_reclamation_summary` and `samp_sw_reclamation_entity` instead of `samp_reclaim_entity_analysis`. For subscription products it asks for a reclamation summary first. The 30-day usage, 7-day activity and 20% limits are unchanged |
+| Software normalization, Product match reviewer (skills) | Replaced by Publisher and Product Search Tags Generation, Publisher and Product Match Review, and Product Resolution |
+| New SAM skills | Spend transaction software classification, Spend transaction software normalization |
+| SaaS user resolution (skill) | Absent on rlwbz1, present on rlwhtm |
+| Prime tier | Still blocks the automatic normalization rule on entitlement import errors (`SAM_Now_Assist.md`, section 3.7) |
+
+## 4. Tables, flows and logic
+
+- **Tables:** of the tables this repo names that exist on rlwap4, 284 are missing on rlwbz1. 282 of them exist on rlwhtm, so they are an install gap. Only `sg_tanium_atlas_hardware_software` and `sn_sam_workday_modules_master` are on neither Brazil instance.
+- **Field:** `samp_licenses_required_by.required_by_worker_category` is on neither Brazil instance.
+- **Apps not installed on rlwbz1:** `sn_sam_workspace`, `sn_sam_saas`, `sn_sam_saas_int`, `sn_sam_playbook`, `sn_samp_master_ws`, `sn_eam`, `sn_eamhc`, `sn_eam_now_assist`, `sn_itam_contlookup`, `sn_itom_pattern`, `sn_itom_oracleglas`.
+- **Flows that differ:**
+  - Asset Repair Flow: 23 steps instead of 21 (an extra Else If and End).
+  - Software Reclamation Flow and its subflows: a new step, "Regenerate reclamation summary".
+  - Initiate SAM Operations software request AI agent: now calls "Trigger SAM AI Worker".
+  - Assets onboarding flow and Review record list: absent on rlwbz1, present on rlwhtm.
+  - New: Software Reclamation AI Worker Flow (active), Software Entitlement Creation AI Worker Flow (inactive).
+- **Refresh line:** starts at `plan` when the receiving stockroom has no Pick Task Required (`rlwbz1_brazil_patch2_first_build.md`, section 10). The flow has the same steps as on rlwap4.
+- **Reclamation data:** the daily job "SAM - Collect Reclamation Entity Data" and its class `SamReclamationEntityDataUtil` are gone. `sn_itam_samp.SampReclamationEntityDataUtil` replaces them, works on one summary at a time (`generateEntityData(summaryId)`), and no scheduled script calls it.
+- **Changed code, effect not analysed:** 28 script includes and 8 business rules named in this repo have different scripts on Brazil. Treat code-level statements about them as `UNVERIFIED` on Brazil.
+- **Company sys_ids differ** between the instances (Microsoft, Adobe, Oracle, Dell, Lenovo). Look companies up by name.
+
+## 5. Scripts
+
+**Connection.** The scripts sign in with OAuth client credentials only (`SN_CLIENT_ID`, `SN_CLIENT_SECRET`). No OAuth client for rlwbz1 was configured for this check, so register one there before running any `.mjs` script against it.
+
+| Result | Scripts |
+|---|---|
+| Verify passes on the existing data | 01, 06, 142. 38 also reports PASS, but only because there is nothing there to check |
+| Dry run gives a sensible plan | 02, 03, 07, 12, 30, 33, 34, 36, 39, 46, 52, 57, 59, 65, 72, 131, 137, 152, 154 |
+| Needs its mode argument (`recon`, `allocate` or `report`); not tested further | 132 |
+| Stops on missing data, not on a Brazil change | 04, 05, 08, 09, 10, 13, 14, 61, 63, 67, 130, 136, 141, 143 to 147, 153 |
+| **Breaks: app not installed** | 68 and 134 (SaaS License Management). 64 and 133 plan normally but set subscription profile fields that do not exist there. `ui/sam-run-sso-job-ui.mjs`; probes 73, 105, 110, 115, 116, 118; archived 117 and 119 |
+| **Breaks: changed in Brazil** | 140: its class, table and job are gone. Not a rename; it has to be rewritten around reclamation summaries |
+| UI drivers | Classic catalog pages redirect to the portal here; the refresh and stock order drivers handle it (`rlwbz1_brazil_patch2_first_build.md`, sections 6, 9 and 10). The other drivers are `UNVERIFIED` |
+
+- The `.server.js` scripts were **not run**. Apart from the rows above, every class and table they use exists.
+- Probe 98 names `samp_sw_product_result`, which exists on neither instance.
+- **Safety:** 18, 19, 21, 22 and 23 have no `DRY_RUN` and write as soon as they run. 26, 28 and 29 say "DRY_RUN defaults to true" in their header, but the code sets it to `false`. 144 (server part) is also `false`. Check the flag before running any of these on another instance.
+
+## 6. Not checked
+
+- Any screen: Otto panel, AI Agent Studio, Hardware Asset Workspace, form layouts, the selectors in `scripts/ui/`.
+- A live run of the repair workflow, or of any SAM workflow, on Brazil.
+- Whether the web search used by the repair agents returns results.
+- Flow step inputs, and the effect of the changed scripts in section 4.
