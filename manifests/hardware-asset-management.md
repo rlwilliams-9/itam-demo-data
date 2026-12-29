@@ -234,6 +234,15 @@ These scripts change **untagged base CIs**, not the demo dataset, so the record 
 | `124-base-os-by-make.server.js` | Blank OS by class/make; real Macs showing Windows; wrong-manufacturer rows reported | 2 fills, 2 reported (an ASUS with make Apple, a storage switch), 0 Macs showing Windows; failed 0 |
 | `125-base-host-env-owner.server.js` | `environment` and `assigned_to` on install hosts, fill-only | 43 hosts / 65 installs get environment Production; 0 owner gaps; failed 0 |
 
+## New-instance setup (scripts 155, 156, build `base-2026.12.29.1`, written 2026-12-29, not run yet)
+
+For an instance that lacks what the builds look up (first seen on Brazil patch 2). They add setup records, not demo assets, so the counts in this manifest do not change. Both are idempotent and write only what is missing.
+
+| Script | What it adds | Scope of the change |
+|---|---|---|
+| `155-base-manufacturers.server.js` | Dell Inc., Apple, Lenovo, Hewlett-Packard, Cisco as manufacturer and vendor (up to 5 companies created or flagged) | Companies only |
+| `156-catalog-request-approval.server.js` | Approver group with one member, two approval rules, property `glide.approval_engine.sc_request` (up to 5 records). Nothing where the "Service Catalog Request" workflow exists | **Every catalog request on the instance** |
+
 ## Open decisions
 
 - Size and mix of the asset set and the states shown were chosen by Claude as defaults (40 assets; In use, In stock, Retired; no On order, In maintenance or Missing). Change `lib/hardware-set.mjs` and bump both build versions to alter them.

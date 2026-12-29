@@ -52,6 +52,9 @@ If a dedicated field is wanted later, change this doc and the scripts together; 
 | `cmdb_software_product_model` created through the UI | `description` | Script 145 tags the models the form created (Visio 2016 Standard, Lucidchart), as script 31 does |
 | `alm_entitlement_user`, `alm_entitlement_asset` | none | No free-text field. Found through the tagged entitlement (`licensed_by.comments`) |
 | `sys_user` (`title` only) | none (base data) | Script 148 (2026-12-07, live run, 586 rows written). Base users, no tag field: only empty titles (and a leftover `itam-demo-data` marker title) are written, so every changed row had no real title before. The change is listed in syslog (`TITLES SET <user_name> '<old>' -> '<new>'`). Scope is active people, not system or service accounts (filter in the script header) |
+| `core_company` | `notes` | Script 155 (written 2026-12-29, not run yet). Only companies the script creates are tagged; an existing company that only gets its Manufacturer or Vendor flag turned on is base data and gets no tag. Natural key: name |
+| `sys_user_group`, `sysrule_approvals`, `sys_properties` | `description` | Script 156 (written 2026-12-29, not run yet). Value is the tag plus `;purpose:<why>`. Natural keys: group name; rule name + table; property name |
+| `sys_user_grmember` | none | No free-text field. Found through the tagged group (script 156) |
 | Other tables | not decided | Add a row here, after reading the table, before the first script that writes it |
 
 A script must not write a table that is not in this table.
