@@ -152,7 +152,7 @@ Read from the configuration of sn_now_assist_ham 5.1.0 and sn_itam_aia 5.1.0 on 
 
 - **The sourcing agent refuses some requests.** Items ordered through Hardware Inventory Stock Order or Hardware Asset Refresh Order, and any catalog item with no model, are answered with "... is not supported by the Sourcing AI Agent". Use an ordinary hardware catalog item.
 - The transfer and purchase order agents offer stockrooms and vendors as choices instead of a text list.
-- The repair code shows no change that would fix "Task is not assigned". A live run on Brazil is `UNVERIFIED`.
+- The repair code shows no change that would fix "Task is not assigned". A live run on Brazil is `UNVERIFIED`. The repair run is limited to the role `inventory_user` (`sys_agent_access_role_configuration`, same on all three instances), but the read rules found do let that role read the task, so the cause is still open.
 - **Newer versions arrive switched off** (ServiceNow documentation, not seen on an instance): from ServiceNow Otto for HAM 5.3.0 (Brazil patch 4) an admin must activate the workflows, their triggers and their agents in AI Agent Studio. Add this to the preflight.
 
 ## Open items
