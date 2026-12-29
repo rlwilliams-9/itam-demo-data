@@ -4,7 +4,7 @@ Instance release: Brazil patch 2 (glide-brazil-08-25-2026__patch2-10-22-2026_11-
 
 The repo was built on rlwap4 (Australia patch 5b). This doc compares it with rlwbz1, and uses rlwhtm (Brazil patch 1) as the control: something missing on rlwbz1 but present on rlwhtm is **not installed**, not removed by Brazil.
 
-**How it was checked:** GET requests only. Nothing was written, no background script was run, and **no screen was opened**. Scripts were run in dry run with every write blocked (`.mjs`), or read against the schema (`.server.js`). "Same" for a flow means the same list of steps; step inputs were not compared.
+**How it was checked:** GET requests, then the main screens opened as admin in Playwright's Chromium (section 6). Nothing was written and no background script or agent was run; a read afterwards showed no ITAM, request or agent record updated that day. Scripts were run in dry run with every write blocked (`.mjs`), or read against the schema (`.server.js`). "Same" for a flow means the same list of steps; step inputs were not compared.
 
 ## 1. Result
 
@@ -52,7 +52,19 @@ The agents and workflows check these roles through their access rules:
 | Create software reclamation rule | `sam_admin` |
 
 - **No person on rlwbz1 holds `procurement_user`, `inventory_user`, `sam_user` or `sam_admin`**, directly or by inheritance; only service accounts do. The 2026-12-02 sourcing run worked because it was run as admin.
-- Shortest route to a demo persona: HAM = `asset` (contains `procurement_user` and `inventory_user`) plus `now_assist_panel_user`. SAM = `sam_admin` (contains `sam_user`, `procurement_user` and, through `sam_user`, the panel role).
+- **Each run is also limited to a fixed set of roles** (`sys_agent_access_role_configuration`, action `limit_to_roles`), the same on rlwap4, rlwbz1 and rlwhtm:
+
+| Workflow | Run limited to |
+|---|---|
+| Help manage hardware asset requests, and its sourcing agent | `procurement_user`, `itil` |
+| Its transfer order and purchase order agents | `procurement_user`, `itil`, `sn_request_write` |
+| Help repair hardware assets | `inventory_user` |
+| Help manage software requests | `procurement_user`, `itil`, `now_assist_panel_user` |
+| Create software reclamation rule | `sam_admin` |
+| Evaluate software removal candidate | `sam_user` |
+
+- Shortest route to a demo persona: HAM = `asset` (contains `procurement_user` and `inventory_user`) plus `itil` (contains `sn_request_write` and the panel role). SAM = `sam_admin` (contains `sam_user`, `procurement_user` and the panel role), plus `itil` for software requests. Read from the role setup; a run as a non-admin is `UNVERIFIED` here.
+- **"Task is not assigned" is still unexplained.** The tool re-reads the task with security on (`GlideRecordSecure`) while the run is limited to `inventory_user`, but the read rules found on the troubleshoot task and its parents let that role read it, and no field rule on the assignee was found.
 - The repo's usual persona for approvals and agent runs does not exist on rlwbz1.
 
 ### Coming change: newer versions arrive switched off
@@ -108,15 +120,31 @@ Brazil ships a "SAM Operations AI Specialist" and a "HAM Operations AI Specialis
 | Stops on missing data, not on a Brazil change | 04, 05, 08, 09, 10, 13, 14, 61, 63, 67, 130, 136, 141, 143 to 147, 153 |
 | **Breaks: app not installed** | 68 and 134 (SaaS License Management). 64 and 133 plan normally but set subscription profile fields that do not exist there. `ui/sam-run-sso-job-ui.mjs`; probes 73, 105, 110, 115, 116, 118; archived 117 and 119 |
 | **Breaks: changed in Brazil** | 140: its class, table and job are gone. Not a rename; it has to be rewritten around reclamation summaries |
-| UI drivers | Classic catalog pages redirect to the portal here; the refresh and stock order drivers handle it (`rlwbz1_brazil_patch2_first_build.md`, sections 6, 9 and 10). The other drivers are `UNVERIFIED` |
+| UI drivers | Classic catalog pages redirect to the portal here; the refresh and stock order drivers handle it (`rlwbz1_brazil_patch2_first_build.md`, sections 6, 9 and 10). Button ids match (section 6); the other drivers were not run |
 
 - The `.server.js` scripts were **not run**. Apart from the rows above, every class and table they use exists.
 - Probe 98 names `samp_sw_product_result`, which exists on neither instance.
 - **Safety:** 18, 19, 21, 22 and 23 have no `DRY_RUN` and write as soon as they run. 26, 28 and 29 say "DRY_RUN defaults to true" in their header, but the code sets it to `false`. 144 (server part) is also `false`. Check the flag before running any of these on another instance.
 
-## 6. Not checked
+## 6. Screens (opened as admin, 2026-12-29)
 
-- Any screen: Otto panel, AI Agent Studio, Hardware Asset Workspace, form layouts, the selectors in `scripts/ui/`.
+| Screen | Result |
+|---|---|
+| Otto panel | Opens from the header icon (label "Otto") and accepts input. No message was sent |
+| AI Agent Studio | `/now/agent-studio/create-manage` lists 58 workflows, including the five ITAM ones. Manual test is on the Testing tab (`/now/agent-studio/playground`). `/now/agent-studio/home` does not exist. A banner offers a new Studio layout; the old one still works. The list failed to load once ("Unable to load the list") and loaded on the next try |
+| Assistant Designer | Opens; the platform Otto panel assistant is listed |
+| Hardware Asset Workspace | Home and stockroom pages open with the tabs the drivers use (Details, Task timeline, Inventory insights). The stockroom form has a section **Sourcing by AI Agents** with Auto-consume, Auto-purchase and Auto-transfer |
+| Stockroom map | Shows "This page didn't load Google Maps correctly". Avoid the Details tab in a demo, or have an admin check the instance's Google Maps setup |
+| Source Request Items task | Classic form opens; Source Request (`#source_req`) and Close Task (`#close_sc_task`) are shown |
+| Standard Laptop order page | Opens on the Service Portal with Order Now and the $1,400 price |
+| Classic catalog item page | Still redirects to `/catalog` |
+| Software Asset Workspace | Page not found, as the app is not installed |
+
+The button ids the HAM drivers use for Close Task on a transfer task, Approve, Order, Receive, Source Request and Execute Now are defined the same way on rlwbz1 and rlwap4. The buttons that only show on open orders were not seen on screen, because every order there is closed.
+
+## 7. Not checked
+
 - A live run of the repair workflow, or of any SAM workflow, on Brazil.
+- Any screen as a non-admin user.
 - Whether the web search used by the repair agents returns results.
 - Flow step inputs, and the effect of the changed scripts in section 4.
