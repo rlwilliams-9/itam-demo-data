@@ -130,17 +130,17 @@ Brazil ships a "SAM Operations AI Specialist" and a "HAM Operations AI Specialis
 
 | Screen | Result |
 |---|---|
-| Otto panel | Opens from the header icon (label "Otto") and accepts input. No message was sent |
+| Otto panel | Opens from the header icon (label "Otto") and shows its prompt box. Nothing was typed or sent |
 | AI Agent Studio | `/now/agent-studio/create-manage` lists 58 workflows, including the five ITAM ones. Manual test is on the Testing tab (`/now/agent-studio/playground`). `/now/agent-studio/home` does not exist. A banner offers a new Studio layout; the old one still works. The list failed to load once ("Unable to load the list") and loaded on the next try |
 | Assistant Designer | Opens; the platform Otto panel assistant is listed |
 | Hardware Asset Workspace | Home and stockroom pages open with the tabs the drivers use (Details, Task timeline, Inventory insights). The stockroom form has a section **Sourcing by AI Agents** with Auto-consume, Auto-purchase and Auto-transfer |
-| Stockroom map | Shows "This page didn't load Google Maps correctly". Avoid the Details tab in a demo, or have an admin check the instance's Google Maps setup |
+| Stockroom map | Shows "This page didn't load Google Maps correctly". It is on the default Details tab, so have an admin check the instance's Google Maps setup before a demo |
 | Source Request Items task | Classic form opens; Source Request (`#source_req`) and Close Task (`#close_sc_task`) are shown |
 | Standard Laptop order page | Opens on the Service Portal with Order Now and the $1,400 price |
 | Classic catalog item page | Still redirects to `/catalog` |
 | Software Asset Workspace | Page not found, as the app is not installed |
 
-The button ids the HAM drivers use for Close Task on a transfer task, Approve, Order, Receive, Source Request and Execute Now are defined the same way on rlwbz1 and rlwap4. The buttons that only show on open orders were not seen on screen, because every order there is closed.
+The button ids the HAM drivers use for Close Task on a transfer task, Approve, Order, Receive, Source Request and Execute Now are defined the same way on rlwbz1 and rlwap4. The buttons that only show on open orders were not seen on screen: the one transfer task opened was already closed.
 
 ## 7. Not checked
 
