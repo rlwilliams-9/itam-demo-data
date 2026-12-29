@@ -152,13 +152,14 @@ Read from the configuration of sn_now_assist_ham 5.1.0 and sn_itam_aia 5.1.0 on 
 
 - **The sourcing agent refuses some requests.** Items ordered through Hardware Inventory Stock Order or Hardware Asset Refresh Order, and any catalog item with no model, are answered with "... is not supported by the Sourcing AI Agent". Use an ordinary hardware catalog item.
 - The transfer and purchase order agents offer stockrooms and vendors as choices instead of a text list.
-- The repair code shows no change that would fix "Task is not assigned". A live run on Brazil is `UNVERIFIED`. The repair run is limited to the role `inventory_user` (`sys_agent_access_role_configuration`, same on all three instances), but the read rules found do let that role read the task, so the cause is still open.
+- **The repair workflow ran on Brazil (rlwbz1, 2026-12-29).** Assigning the troubleshoot task to admin started it in 7 seconds, validation passed, the Evaluate asset agent ran a web search and posted a plan for the laptop model, then asked "Did the troubleshooting steps help identify issues with the asset?". Not answered, so the later steps are `UNVERIFIED`. Steps: `../instance-notes/rlwbz1_brazil_patch2_validation.md`, section 7.
+- **"Task is not assigned" did not recur**, and the repair code shows no change that explains why. The repair run is limited to the role `inventory_user` (`sys_agent_access_role_configuration`, same on all three instances), but the read rules found do let that role read the task, so the cause is still open.
 - **Newer versions arrive switched off** (ServiceNow documentation, not seen on an instance): from ServiceNow Otto for HAM 5.3.0 (Brazil patch 4) an admin must activate the workflows, their triggers and their agents in AI Agent Studio. Add this to the preflight.
 
 ## Open items
 
-- Why the validation tool sees no assignee inside the run (runtime context, scope or ACL).
-- Whether the Evaluate and Repair agents complete a task end to end, and what the web search returns on this instance (outbound call, Now Assist entitlement).
+- Why the validation tool saw no assignee on rlwap4 (2026-10-27, sn_itam_aia 4.1.0). It did see one on rlwbz1 (sn_itam_aia 5.1.0). Not re-tested on rlwap4 since its upgrade to 4.7.0.
+- Whether the Evaluate and Repair agents complete a task end to end. The Evaluate agent and its web search work up to its first question (rlwbz1, 2026-12-29); web search on rlwap4 is untested.
 - The sourcing use case end to end (plan generation, consume tasks, transfer and purchase creation) and whether starting it from the panel works with the trigger inactive.
 - Whether the trigger "Source hardware requested item" is inactive by design or because it needs the sourcing configuration above.
 - Versions: only the Asset Sourcing, Transfer order creation and Purchase order creation agents have `sn_aia_version` rows on this instance (all published, V1); the use cases and the other agents have none.

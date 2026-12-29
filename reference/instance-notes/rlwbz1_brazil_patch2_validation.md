@@ -1,10 +1,10 @@
-Instance release: Brazil patch 2 (glide-brazil-08-25-2026__patch2-10-22-2026_11-03-2026_2245) | Plugin versions: sn_hamp 16.0.1, sn_itam_common 16.0.0, sn_itam_workspace 9.0.2, sn_itam_samp 5.1.3, sn_itam_aia 5.1.0, sn_now_assist_ham 5.1.0, sn_now_assist_sam 13.0.0, sn_aia 9.1.9, now_assist_core 30.2.2 | Verified: 2026-12-29 (read-only)
+Instance release: Brazil patch 2 (glide-brazil-08-25-2026__patch2-10-22-2026_11-03-2026_2245) | Plugin versions: sn_hamp 16.0.1, sn_itam_common 16.0.0, sn_itam_workspace 9.0.2, sn_itam_samp 5.1.3, sn_itam_aia 5.1.0, sn_now_assist_ham 5.1.0, sn_now_assist_sam 13.0.0, sn_aia 9.1.9, now_assist_core 30.2.2 | Verified: 2026-12-29 (read-only checks, plus one repair agent run)
 
 # rlwbz1 (Brazil patch 2): do this repo's findings and scripts still hold?
 
 The repo was built on rlwap4 (Australia patch 5b). This doc compares it with rlwbz1, and uses rlwhtm (Brazil patch 1) as the control: something missing on rlwbz1 but present on rlwhtm is **not installed**, not removed by Brazil.
 
-**How it was checked:** GET requests, then the main screens opened as admin in Playwright's Chromium (section 6). Nothing was written and no background script or agent was run; a read afterwards showed no ITAM, request or agent record updated that day. Scripts were run in dry run with every write blocked (`.mjs`), or read against the schema (`.server.js`). "Same" for a flow means the same list of steps; step inputs were not compared.
+**How it was checked:** GET requests, then the main screens opened as admin in Playwright's Chromium (section 6). Those checks wrote nothing. Afterwards, with the user's OK, one repair request was submitted to test the repair agent (section 7); it is the only write. Scripts were run in dry run with every write blocked (`.mjs`), or read against the schema (`.server.js`). "Same" for a flow means the same list of steps; step inputs were not compared.
 
 ## 1. Result
 
@@ -17,7 +17,8 @@ The repo was built on rlwap4 (Australia patch 5b). This doc compares it with rlw
 | SAM reclamation data and AI skills | **Changed** (sections 3 and 4) |
 | Software Asset Workspace, SaaS License Management, SAM Playbooks, EAM, Oracle GLAS | **Not installed on rlwbz1**, so those findings and scripts cannot be used there |
 | HAM request sourcing agent | Works (run on this build on 2026-12-02) |
-| HAM repair agents, all SAM agents | Configured, **not proven** on this instance (section 2) |
+| HAM repair agents | **Work** up to the first question to the user (run on 2026-12-29, section 7) |
+| SAM agents | Configured, **not proven** on this instance (section 2) |
 
 ## 2. What the ITAM AI agents and agentic workflows need
 
@@ -32,7 +33,7 @@ The repo was built on rlwap4 (Australia patch 5b). This doc compares it with rlw
 | Workflow | Still needed on rlwbz1 |
 |---|---|
 | Help manage hardware asset requests | An **available** unit of the requested model in the stockroom serving the requester (the only stocked Dell Pro 14 is Reserved). `RITM0010003` and `RITM0010004` are approved, at fulfilment, not sourced, with their sourcing tasks open, so stock is the only gap for the consume path. For automatic transfer or purchase, turn on `auto_transfer` or `auto_purchase` on the stockroom: both are off on all four. For requesters who are not at a stockroom's own address, add Service locations: there are none |
-| Help repair hardware assets | A repair order whose troubleshoot task is **assigned** to a user with `inventory_user`. No troubleshoot task exists. On the target instance this workflow ended with "Task is not assigned" (`HAM_AI_agents.md`); the Brazil code shows no change that fixes it, so test it before planning a demo on it |
+| Help repair hardware assets | A laptop that is In stock with substate Defective or Pending repair, an Asset Repair request for it, and the troubleshoot task it creates **assigned** to a user with `inventory_user`. The "Task is not assigned" failure seen on rlwap4 did not happen here (section 7) |
 | Help manage software requests | Software models, entitlements with free rights, and an approved software request assigned to a `procurement_user`. None exist |
 | Create software reclamation rule | A product with installs, usage and spend but no rule. 0 installs, 0 entitlements |
 | Evaluate software removal candidate | Ready candidates, recent usage, and a **reclamation summary** (new in this version, section 3). None exist |
@@ -64,7 +65,7 @@ The agents and workflows check these roles through their access rules:
 | Evaluate software removal candidate | `sam_user` |
 
 - Shortest route to a demo persona: HAM = `asset` (contains `procurement_user` and `inventory_user`) plus `itil` (contains `sn_request_write` and the panel role). SAM = `sam_admin` (contains `sam_user`, `procurement_user` and the panel role), plus `itil` for software requests. Read from the role setup; a run as a non-admin is `UNVERIFIED` here.
-- **"Task is not assigned" is still unexplained.** The tool re-reads the task with security on (`GlideRecordSecure`) while the run is limited to `inventory_user`, but the read rules found on the troubleshoot task and its parents let that role read it, and no field rule on the assignee was found.
+- **"Task is not assigned" (rlwap4, 2026-10-27) is unexplained but did not recur here.** Both were tried as admin. The tool re-reads the task with security on (`GlideRecordSecure`) while the run is limited to `inventory_user`, but the read rules found on the troubleshoot task and its parents let that role read it, and no field rule on the assignee was found.
 - The repo's usual persona for approvals and agent runs does not exist on rlwbz1.
 
 ### Coming change: newer versions arrive switched off
@@ -120,7 +121,7 @@ Brazil ships a "SAM Operations AI Specialist" and a "HAM Operations AI Specialis
 | Stops on missing data, not on a Brazil change | 04, 05, 08, 09, 10, 13, 14, 61, 63, 67, 130, 136, 141, 143 to 147, 153 |
 | **Breaks: app not installed** | 68 and 134 (SaaS License Management). 64 and 133 plan normally but set subscription profile fields that do not exist there. `ui/sam-run-sso-job-ui.mjs`; probes 73, 105, 110, 115, 116, 118; archived 117 and 119 |
 | **Breaks: changed in Brazil** | 140: its class, table and job are gone. Not a rename; it has to be rewritten around reclamation summaries |
-| UI drivers | Classic catalog pages redirect to the portal here; the refresh and stock order drivers handle it (`rlwbz1_brazil_patch2_first_build.md`, sections 6, 9 and 10). Button ids match (section 6); the other drivers were not run |
+| UI drivers | Classic catalog pages redirect to the portal here; the refresh and stock order drivers handle it (`rlwbz1_brazil_patch2_first_build.md`, sections 6, 9 and 10). `ham-flow-ui.mjs` worked for the repair run (section 7). Button ids match for the rest (section 6), but the other drivers were not run in this check |
 
 - The `.server.js` scripts were **not run**. Apart from the rows above, every class and table they use exists.
 - Probe 98 names `samp_sw_product_result`, which exists on neither instance.
@@ -142,9 +143,26 @@ Brazil ships a "SAM Operations AI Specialist" and a "HAM Operations AI Specialis
 
 The button ids the HAM drivers use for Close Task on a transfer task, Approve, Order, Receive, Source Request and Execute Now are defined the same way on rlwbz1 and rlwap4. The buttons that only show on open orders were not seen on screen: the one transfer task opened was already closed.
 
-## 7. Not checked
+**Driver trap:** an open Otto panel stays open from page to page and, in a window about 1,000 px wide, covers the form's header buttons. `ham-flow-ui.mjs` then times out with "intercepts pointer events" and saves nothing. Close the panel or widen the window first.
 
-- A live run of the repair workflow, or of any SAM workflow, on Brazil.
-- Any screen as a non-admin user.
-- Whether the web search used by the repair agents returns results.
+## 7. Repair agent run (2026-12-29, as admin)
+
+| Step | What was done | What the platform did |
+|---|---|---|
+| 1 | Asset form of `ITD-HW-000005` (Latitude 7450, In stock): Substate Pending disposal to **Pending repair**, Update | CI moved to pending repair |
+| 2 | Asset Repair on the Service Portal: stockroom San Diego South Warehouse, that asset, Submit | Repair order `AO0010002`, line `AOL0010001` (stage troubleshoot), task `AT0010017` with no assignee. No AI run |
+| 3 | Task form: Assigned to = admin, Update | Agent run created 7 seconds later by the trigger |
+| 4 | Nothing | Validation tool returned success with the assignee, model and manufacturer. The Evaluate asset agent ran a web search (26 seconds) and posted an evaluation plan for a Latitude 7450 |
+| 5 | Stopped here | The agent waits on "Did the troubleshooting steps help identify issues with the asset?" (Yes / No), about 70 seconds after the assignment |
+
+- **To show it:** open the task, then the Otto icon. The conversation is listed as "AT0010017 - Help repair hardware assets".
+- **The Assets field is empty unless the laptop qualifies:** In stock, Defective or Pending repair, in the chosen stockroom, no parent asset and not in another process.
+- The plan is AI-written from web results; read it before showing it to a customer.
+- **Left on the instance:** the order, line and task above (open, no source tag: the form has no field for one), the waiting agent run, and `ITD-HW-000005` at Pending repair.
+
+## 8. Not checked
+
+- The rest of the repair workflow: answering Yes or No, recording the troubleshoot result, closing the task, and the Repair asset agent.
+- A live run of any SAM workflow on Brazil.
+- Any screen or agent run as a non-admin user.
 - Flow step inputs, and the effect of the changed scripts in section 4.
