@@ -12,6 +12,8 @@ Every script is in one of the groups below. Run order is by number prefix. Numbe
 - `scripts/ui/`: Playwright drivers, listed at the end.
 - `scripts/lib/`: shared helpers. Scripts in `probes/` and `archive/` import them as `../lib/`.
 
+**Brazil:** which scripts work, stop or break on Brazil patch 2, and which ones write without a dry run: [`rlwbz1_brazil_patch2_validation.md`](../reference/instance-notes/rlwbz1_brazil_patch2_validation.md), section 5.
+
 - **Build**: a reusable step of the demo build. Creates or updates demo records, idempotent by natural key. Run in number order.
 - **Verify**: read-only. Compares the instance with the manifest and the real flow. Safe to run any time.
 - **Cleanup / toggle**: a one-off removal or a switch that was flipped for a single run. Do not re-run as part of a normal build.
