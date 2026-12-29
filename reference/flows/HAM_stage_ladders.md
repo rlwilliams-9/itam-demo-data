@@ -27,7 +27,11 @@ Use the stage names in "Stage names at a glance" at the end of this doc. Prerequ
 
 Cannot be built on rlwap4: Zero touch request (no catalog item or flow), Consume sourcing, disposal cancel at Confirmation or later (see "Not walked"). For a stage not in this doc, walk it in the browser first and add the ladder here.
 
+> **Brazil status (2026-12-29).** Reclamation (all three methods to `closed_complete`), Lease (extend, buyout, return with settlement), Loaner, RMA (on-site, off-site repair, off-site replace), Disposal (to completed) and Repair were driven end to end on rlwbz1 (Brazil patch 2) and match these ladders. Differences: `reference/instance-notes/rlwbz1_brazil_patch2_validation.md`, section 8.
+
 ## Driver rules learned (apply to every ladder)
+
+- **The Close Task button has a different id per task table** (same on Australia patch 5b and Brazil patch 2): `#close_task` on disposal and reclamation tasks, `#close_asset_rma_task` on RMA tasks, `#asset_close_task` on loaner, lease, repair, pick and other asset tasks. A wrong id times out after 30 seconds; nothing is saved.
 
 - **Save, then close.** Close-style UI actions read the saved record, not the unsaved form. Set the fields, click Update (`#sysverb_update`), then click the close button. Setting fields and clicking Close in one go fails with "mandatory fields are not filled in" even when the form shows the values.
 - **Set fields one at a time** with `g_form.setValue` and a pause (the driver does this). Some fields are filled by client scripts (the RMA task stockroom defaults to the asset's own stockroom; setting a different one was discarded).
@@ -98,7 +102,7 @@ Request `state`: 1 Open, 2 Completed, 3 Cancelled (set by the platform from the 
 | 1b | `ship` (off-site) | Same with RMA action = Off-site | same | `shipment` task created |
 | 2a | `completed` (on-site) | Repair task: set vendor RMA number, Repair confirmation = Yes, Update, **Close Task** | vendor_rma_number when repaired; "No" requires an action change to off-site | Asset In stock / Available, process fields cleared; line `completed` |
 | 2b | `vendor_confirmation` (off-site) | Shipment task: vendor RMA number, tracking number, ship date, Update, **Close Task** | asset, vendor_rma_number, ship_date | Asset In transit (location cleared); line gets tracking, ship date; `vendor_rma_decision` task created |
-| 3 | `receive` | Vendor decision task: Vendor action = Repair or Replace, Update, **Close Task** | vendor_action | `receive` task created |
+| 3 | `receive` | Vendor decision task: Vendor action = Repair or Replace, Update, **Close Task** | vendor_action | `receive` task created, and a second shipment for the return leg (the replacement asset on Replace). It has no tracking number unless Vendor tracking number is filled in |
 | 4 | `completed` | Receive task: Asset received = Yes (replace also needs the replacement asset on the Receive tab), Update, **Close Task** | asset_received; replacement_asset for Replace (In stock, Available, no parent) | Repair: asset In stock / Available, back in the stockroom. Replace: asset Retired (`install_status` 7) substatus `vendor_credit`, replacement asset acquisition method `rma_replacement`; line `completed` |
 | 5 | Request `completed`, state 2 | Automatic when every line is completed or cancelled | | Request stage `completed` |
 
@@ -114,7 +118,7 @@ The flow waits until `start_date` minus `lead_time` (default 2 days) before it c
 
 | # | Order stage reached | Step (UI) | Needs | Result |
 |---|---|---|---|---|
-| 0a | `new` | Submit the producer with a start date more than 2 days out | location, model (loaner asset must exist), start, return, justification | Order `new`, state 0, no task yet |
+| 0a | `new` | Submit the producer (on the Service Portal where the classic form redirects; the driver does this itself) with a start date more than 2 days out | location, model (loaner asset must exist), start, return, justification | Order `new`, state 0, no task yet |
 | 0b | `prepare` | Submit with start date within 2 days (for example today + 2) | same | Order `prepare`, state 1, `prepare` task created |
 | 1 | `prepare` (asset chosen) | On the Prepare task set `loaner_order.asset` (dot-walked), Update, **Close Task** (`#asset_close_task`) | asset (Close fails with "mandatory fields: Asset") | Asset `pending_install`, `reserved_for` the requester, `process_table` = the order; `deploy` task created; order still `prepare` |
 | 2 | `deployed` (state 2) | Close the Deploy task (no fields) | none | Order `deployed`; asset In use (`install_status` 1), assigned to requester, stockroom emptied |
@@ -192,6 +196,8 @@ Only the agent route was walked for rungs 2 and 3; closing those two tasks by ha
 ## Lease (`ast_contract` model Lease, lines `clm_m2m_contract_asset`, tasks `sn_hamp_contract_asset_task`)
 
 Seed: `scripts/126-lease-contract.server.js` makes a fresh Lease contract per build (contract number and covered assets are settings), because a contract that already went through lease planning can never start it again. The October walk used `ITD-CTR-LSE-001` = `CNTR0010004` from `scripts/08-hardware-contracts.mjs`, which is now used up. Nothing to insert: the process is started by a user clicking a **form link** (not a button) and the platform writes everything else. The flow only runs for an `active` Lease-model contract with covered assets, a contract administrator, `substate` not already `expiring`, and no earlier lease planning (the link is hidden otherwise, which is why a contract that already went through it cannot be started again).
+
+**Trap where Contracts Core is installed (seen on rlwbz1, Brazil patch 2, 2026-12-29):** Begin lease expiration process and closing the Extension Confirmation task show a red error, "Read operation on table 'sn_cm_core_contract_request_m2m_contract_repository' from scope 'Hardware Asset Management' was denied". The step still takes effect. Read the record back instead of clicking again.
 
 ### Fresh lease contract per build (walked 2026-11-17 on rlwap4, Australia patch 5b)
 

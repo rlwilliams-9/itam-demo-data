@@ -15,6 +15,9 @@
 //        on a deployed order: clicks Reclaim, sets Asset returned = Yes, the functional state, the stockroom (typed slowly, the
 //        suggestion clicked) and Returned on, then OK. Prints:  reclaimed: <LAO number>
 //
+// Portal mode: when the classic item view redirects to a portal page (Brazil patch 2), `submit` fills and submits the same form
+// on the Service Portal and prints the same `ordered:` line (verified on rlwbz1, 2026-12-29). `inspect` stays classic only.
+//
 // DRY_RUN defaults to on: submit and reclaim fill the form or dialog and read it back, then stop before Submit or OK.
 // DRY_RUN=0 clicks. Nothing here writes a stage, state or computed field: the order, its state and waitlist flag (set by the
 // producer script), the tasks, the asset reservation and every asset move are made by the platform.
@@ -56,8 +59,83 @@ async function openItem(page, producer) {
   await page.waitForTimeout(8000);
   if (notSignedIn(page)) throw new Error(`Not signed in (${new URL(page.url()).pathname}); sign in and complete MFA in the debug browser first`);
   const frame = frameOf(page, 'com.glideapp.servicecatalog_cat_item_view.do') ?? page.mainFrame();
-  if (!(await frame.evaluate(() => typeof g_form !== 'undefined'))) throw new Error(`catalog item form not found (page is ${page.url()})`);
+  if (!(await frame.evaluate(() => typeof g_form !== 'undefined'))) {
+    if (page.frames().some((f) => /[?&]id=sc_cat_item/.test(f.url()))) return null; // redirected to a portal page
+    throw new Error(`catalog item form not found (page is ${page.url()})`);
+  }
   return frame;
+}
+
+// Portal mode: sets one variable (or reads it, when value is undefined) through the portal form's own g_form, which sits in an
+// Angular scope. Returns { ok, back }.
+const portalVar = (page, name, value) => page.evaluate(([n, v]) => {
+  const isForm = (o) => o && typeof o === 'object' && typeof o.setValue === 'function' && typeof o.getValue === 'function';
+  for (const el of document.querySelectorAll('.ng-scope, .ng-isolate-scope')) {
+    for (const sc of [angular.element(el).scope(), angular.element(el).isolateScope()]) {
+      if (!sc) continue;
+      for (const k of Object.keys(sc)) {
+        if (k[0] === '$') continue;
+        const form = isForm(sc[k]) ? sc[k] : (sc[k] && isForm(sc[k].g_form) ? sc[k].g_form : null);
+        if (form) { if (v !== null) form.setValue(n, v); return { ok: true, back: String(form.getValue(n) ?? '') }; }
+      }
+    }
+  }
+  return { ok: false, back: '' };
+}, [name, value ?? null]);
+
+async function submitOnPortal(page, producer, location, model, start, ret, justification) {
+  console.log('classic item view is not available (redirected to a portal page): submitting on the Service Portal');
+  await page.goto(`${BASE}/sp?id=sc_cat_item&sys_id=${producer}`, { waitUntil: 'domcontentloaded' });
+  const submit = page.getByRole('button', { name: 'Submit', exact: true }).first();
+  const welcome = page.getByRole('button', { name: 'Got it' }).first();
+  for (let i = 0; i < 60 && !(await submit.isVisible().catch(() => false)); i += 1) {
+    if (await welcome.isVisible().catch(() => false)) await welcome.click().catch(() => {});
+    await page.waitForTimeout(1000);
+  }
+  await page.waitForTimeout(3000);
+  if (await welcome.isVisible().catch(() => false)) await welcome.click().catch(() => {});
+  const get = (path) => page.evaluate(async (u) => (await (await fetch(u, { headers: { 'X-UserToken': window.g_ck, Accept: 'application/json' } })).json()).result, path);
+  const set = async (k, v) => {
+    for (let attempt = 1; attempt <= 3; attempt += 1) {
+      const r = await portalVar(page, k, v);
+      if (!r.ok) throw new Error('portal mode: no g_form found on the page');
+      await page.waitForTimeout(1500);
+      if ((await portalVar(page, k)).back === v) return;
+    }
+    throw new Error(`${k} did not hold on the portal form`);
+  };
+  await set('location', location); // first: the Model qualifier depends on it
+  // g_form accepts a model outside the qualifier silently, so ask the field itself: search it and require a match.
+  const name = (await get(`/api/now/table/cmdb_model/${model}?sysparm_fields=display_name`))?.display_name; // the field searches display names, from the start
+  await page.locator('#s2id_sp_formfield_model').first().click();
+  await page.keyboard.type(name, { delay: 40 });
+  await page.waitForTimeout(3000);
+  const hit = page.locator('.select2-result-selectable:visible').first();
+  if (!(await hit.count())) throw new Error(`model ${name} is not offered: only models with a loaner asset at the location are listed (script 20 flags them)`);
+  console.log(`Model offers: ${(await hit.innerText()).trim()}`);
+  await hit.click();
+  await page.waitForTimeout(1500);
+  if ((await portalVar(page, 'model')).back !== model) throw new Error('the model picked is not the one asked for');
+  const format = await page.evaluate(() => window.g_user_date_format || 'yyyy-MM-dd');
+  const userDate = (d) => { const [y, m, dd] = d.split('-'); return format.replace('yyyy', y).replace('MM', m).replace('dd', dd); };
+  await set('start_date', userDate(start));
+  await set('return_date', userDate(ret));
+  await set('justification', justification);
+  await page.screenshot({ path: path.join(CAPTURES, 'loaner-portal-filled.png') });
+  if (DRY_RUN) { console.log('DRY_RUN: stopped before Submit'); return; }
+  const latest = async () => (await get(`/api/now/table/${ORDER_TABLE}?sysparm_query=sys_created_by=javascript:gs.getUserName()^ORDERBYDESCsys_created_on&sysparm_limit=1&sysparm_fields=sys_id,number,stage,state`))?.[0];
+  const before = (await latest())?.sys_id;
+  await submit.click();
+  for (let i = 0; i < 30; i += 1) {
+    await page.waitForTimeout(1500);
+    const order = await latest().catch(() => null); // the page reloads after Submit
+    if (order && order.sys_id !== before) {
+      console.log(`order ${order.number}: stage ${order.stage}, state ${order.state}`);
+      console.log(`ordered: ${order.number} ${order.sys_id}`);
+      return;
+    }
+  }
+  throw new Error('Submitted, but no new order opened by this user was found; read the newest sn_hamp_loaner_asset_order before submitting again.');
 }
 
 // The order is given by number or as sys_id:<id> (record numbers can repeat on an instance; recipes pass sys_id).
@@ -109,6 +187,7 @@ const page = await browser.contexts()[0].newPage();
 try {
   if (cmd === 'inspect') {
     const frame = await openItem(page, args[0]);
+    if (!frame) throw new Error('the classic item view redirects to a portal page here; inspect reads the classic form only');
     const info = await frame.evaluate(() => {
       const vars = {};
       for (const n of ['request_type', 'requested_for', 'location', 'model', 'start_date', 'return_date', 'justification', 'lead_time']) {
@@ -120,6 +199,8 @@ try {
   } else if (cmd === 'submit') {
     const [producer, location, model, start, ret, ...why] = args;
     const frame = await openItem(page, producer);
+    if (!frame) await submitOnPortal(page, producer, location, model, start, ret, why.join(' '));
+    else {
     const who = await frame.evaluate(() => window.g_user?.userName ?? 'unknown');
     console.log(`signed in as ${who}`);
     // Location first: the Model qualifier offers only models that have a loaner asset at that location.
@@ -170,6 +251,7 @@ try {
       console.log(`order ${number}: stage ${order.stage}, state ${order.state}`);
       if (/waitlist/i.test(messages)) console.log(`waitlisted: ${number}`);
       console.log(`ordered: ${number} ${order.sysId}`);
+    }
     }
   } else {
     const [number, stockroom, returnedOn, functional = 'functional'] = args;

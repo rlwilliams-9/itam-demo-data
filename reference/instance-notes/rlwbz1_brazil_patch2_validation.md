@@ -1,17 +1,17 @@
-Instance release: Brazil patch 2 (glide-brazil-08-25-2026__patch2-10-22-2026_11-03-2026_2245) | Plugin versions: sn_hamp 16.0.1, sn_itam_common 16.0.0, sn_itam_workspace 9.0.2, sn_itam_samp 5.1.3, sn_itam_aia 5.1.0, sn_now_assist_ham 5.1.0, sn_now_assist_sam 13.0.0, sn_aia 9.1.9, now_assist_core 30.2.2 | Verified: 2026-12-29 (read-only checks, plus one full repair agent run)
+Instance release: Brazil patch 2 (glide-brazil-08-25-2026__patch2-10-22-2026_11-03-2026_2245) | Plugin versions: sn_hamp 16.0.1, sn_itam_common 16.0.0, sn_itam_workspace 9.0.2, sn_itam_samp 5.1.3, sn_itam_aia 5.1.0, sn_now_assist_ham 5.1.0, sn_now_assist_sam 13.0.0, sn_aia 9.1.9, now_assist_core 30.2.2 | Verified: 2026-12-29 (read-only checks, plus one full repair agent run and five HAM workflows run live)
 
 # rlwbz1 (Brazil patch 2): do this repo's findings and scripts still hold?
 
 The repo was built on rlwap4 (Australia patch 5b). This doc compares it with rlwbz1, and uses rlwhtm (Brazil patch 1) as the control: something missing on rlwbz1 but present on rlwhtm is **not installed**, not removed by Brazil.
 
-**How it was checked:** GET requests, then the main screens opened as admin in Playwright's Chromium (section 6). Those checks wrote nothing. Afterwards, with the user's OK, one repair request was submitted to test the repair agent (section 7); it is the only write. Scripts were run in dry run with every write blocked (`.mjs`), or read against the schema (`.server.js`). "Same" for a flow means the same list of steps; step inputs were not compared.
+**How it was checked:** GET requests, then the main screens opened as admin in Playwright's Chromium (section 6). Those checks wrote nothing. Afterwards, with the user's OK, one repair request was submitted to test the repair agent (section 7) and five HAM workflows were run live (section 8); those are the only writes. Scripts were run in dry run with every write blocked (`.mjs`), or read against the schema (`.server.js`). "Same" for a flow means the same list of steps; step inputs were not compared.
 
 ## 1. Result
 
 | Area | Result on Brazil patch 2 |
 |---|---|
 | HAM tables, fields, states and stages | Hold. No core HAM value was found missing |
-| HAM flows | Hold. Same step list for every HAM flow except Asset Repair Flow (section 4) |
+| HAM flows | Hold. Same step list for every HAM flow except Asset Repair Flow (section 4). **Run live to completion:** disposal, RMA, loaner, reclamation, lease (section 8), repair (section 7), stock order by transfer and laptop refresh (`rlwbz1_brazil_patch2_first_build.md`) |
 | HAM scripts | Run, once their prerequisites exist (section 5) |
 | SAM core tables (entitlements, installs, reconciliation) | Hold |
 | SAM reclamation data and AI skills | **Changed** (sections 3 and 4) |
@@ -123,7 +123,10 @@ Brazil ships a "SAM Operations AI Specialist" and a "HAM Operations AI Specialis
 | **Breaks: changed in Brazil** | 140: its class, table and job are gone. Not a rename; it has to be rewritten around reclamation summaries |
 | UI drivers | Classic catalog pages redirect to the portal here; the refresh and stock order drivers handle it (`rlwbz1_brazil_patch2_first_build.md`, sections 6, 9 and 10). `ham-flow-ui.mjs` worked for the repair run (section 7). Button ids match for the rest (section 6), but the other drivers were not run in this check |
 
-- The `.server.js` scripts were **not run**. Apart from the rows above, every class and table they use exists.
+- Of the `.server.js` scripts, 18, 19, 28, 126 and 128 were **run live** for section 8 and work. The rest were not run; apart from the rows above, every class and table they use exists.
+- **Persona:** 18 looks up the usual demo approver by a hard-coded user name and creates nothing where that user is missing, as here (it was run from a copy with `admin`). 126 takes the approver and vendor as settings; its defaults do not exist here either.
+- **`ham-loaner-ui.mjs`** has a portal mode since 2026-12-29, used only when the classic form redirects. Its classic path was not re-run after the change.
+- **Running a server script through Happy platform:** `SN-Execute-Background-Script` creates the job, then updates it. If the job has already run, the call fails with 404 although the script ran, and an update that lands late could run it twice. Check syslog for the script's summary line before running it again.
 - Probe 98 names `samp_sw_product_result`, which exists on neither instance.
 - **Safety:** 18, 19, 21, 22 and 23 have no `DRY_RUN` and write as soon as they run. 26, 28 and 29 say "DRY_RUN defaults to true" in their header, but the code sets it to `false`. 144 (server part) is also `false`. Check the flag before running any of these on another instance.
 
@@ -164,7 +167,30 @@ The button ids the HAM drivers use for Close Task on a transfer task, Approve, O
 - The plan is AI-written from web results; read it before showing it to a customer.
 - **Left on the instance:** the completed order, its line and three closed tasks (the evaluation task carries the source tag in a work note; the others are untagged), and two completed agent runs. Nothing is open.
 
-## 8. Not checked
+## 8. Five HAM workflows run live (2026-12-29, as admin)
+
+Reclamation, lease, loaner, RMA and disposal were walked to completion with the ladders in `../flows/HAM_stage_ladders.md`. Stages, tasks, required fields and asset results matched the ladders at every step. Afterwards: 28 flow runs, all Complete; no open asset task; asset and CI states agree.
+
+| Workflow | Records | What was covered | End state |
+|---|---|---|---|
+| Reclamation | `ARR0001001` to `ARR0001003` | Ship, drop-off and pick-up, evaluated Redeployable | Requests closed; laptops In stock / Available. Only Ship makes a shipment |
+| Lease | `CNTR0010001` (`ITD-CTR-LSE-BZ1`) | Review, approval, Begin lease expiration, then extend, buyout, and return with settlement (purchase orders `PO0010004` to `PO0010006`) | All three assets completed; extension contract `CNTR0010002` created as a draft; substate cleared |
+| Loaner | `LAO0001001` | Portal request, prepare, deploy, Reclaim | Completed; laptop Available |
+| RMA | `RMAO0001001` | On-site repair, off-site repair, off-site replace | Request completed; replaced laptop Retired / vendor credit, replacement marked `rma_replacement` |
+| Disposal | `HWDIS0001001` | Verify to Documentation, with the certificate attached | Completed; laptop Retired / Disposed |
+
+**What differed from the target instance**
+
+- **Lease shows an access error, and still completes.** "Read operation on table 'sn_cm_core_contract_request_m2m_contract_repository' from scope 'Hardware Asset Management' was denied." It appeared on **Begin lease expiration process** and on closing the **Extension Confirmation** task. Cause: the Contracts Core business rule "Contract Repo Process permission changes" on `ast_contract`, which HAM's code triggers without access. The table exists on both Brazil instances and not on the target instance, so it follows the Contracts Core app; whether Australia with that app shows it is `UNVERIFIED`.
+  - `ham-flow-ui.mjs act` reports these two clicks as refused. Read the record back before retrying: the click took effect.
+  - The platform logged a restricted caller access request (HAM to Contracts Core, read, status Requested). It was **left unapproved**: allowing it is a security decision for the instance's admin. An audience would see the red message, so have that decided before demoing a lease.
+- **Loaner request form redirects to the portal**, like the other catalog items. `ham-loaner-ui.mjs submit` stopped with "catalog item form not found"; it now submits on the Service Portal (section 5).
+
+**Created on the instance:** eight Latitude 7450 laptops, `ITD-HW-000009` to `ITD-HW-000016`, and the records above. The laptops, the lease contract, the RMA request, the disposal order and the loaner justification carry the source tag; the reclamation requests, tasks, purchase orders, shipments and the extension contract do not. `ITD-HW-000010`, `000015` and `000016` are Available for the next demo.
+
+**Not covered:** the cancel paths, loaner waitlist, on-site RMA "not repaired", and reclamation evaluated as Needs repair or Dispose.
+
+## 9. Not checked
 
 - The other answers in the repair workflow: No, Unrepairable, Redeployable.
 - A live run of any SAM workflow on Brazil.
