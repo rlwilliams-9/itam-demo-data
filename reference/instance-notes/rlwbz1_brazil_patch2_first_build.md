@@ -168,3 +168,15 @@ Observed: Order was placed as the signed-in admin; no Checkout dialog opened; th
 ## Left on the instance
 
 Tagged (source tag in notes or description): the four companies, the 22 models with costs, the vendor catalog items, one aged laptop assigned to a user (now Eligible for refresh true and on refresh order RITM0010006, received, with refresh line HARL0001001 at plan), the Standard Laptop catalog item, the approval group and its two rules, the system property `glide.approval_engine.sc_request`, one stock unit top-up and the request it was sourced for. Untagged changes: the Apple company's Manufacturer flag; the admin user's Location; Auto-consume on one stockroom. The first request, placed before the approval engine property existed, stayed at Not Yet Requested; it and its single item were deleted on 2026-12-02 at the user's request (no tasks, approvals or flow contexts were attached). Three later requests remain: one sourced by the AI agent and two at `sourcing`. The stock order run added: one Mac mini unit in the source stockroom, its request item (complete), a transfer order and line, and rows in the distribution channel table. One refresh order exists (RITM0010006, received; its purchase order PO0010001 received; refresh line HARL0001001 at plan; one new In-stock Dell Pro 14 asset). The earlier failed laptop refresh run stays marked failed at its order step.
+
+## Base-data fixes from the builder's check step (2026-12-30, approved by the user)
+
+| Script | Run | Change |
+|---|---|---|
+| `155-base-manufacturers.server.js` | `20261230150826-45452ce2` | Vendor turned on for the company Apple (the hand fix in section 1 had set Manufacturer only). 4 other manufacturers already right |
+| `124-base-os-by-make.server.js`, `ADD_CHOICES = true`, `SCOPE = 'base'` | `20261230152640-00f53e77` | 2 choices added to `cmdb_ci_computer.os`: Windows 11 Enterprise (`785c2ce893ad1f549cfffc082603d621`) and macOS Golden Gate 27 (`a95cace893ad1f549cfffc082603d62d`). `os` and `os_version` filled on 13 computers: 12 Dell laptops (Windows 11 Enterprise) and the Mac mini ITDSTK000003 (macOS Golden Gate 27) |
+
+- The 13 computers count as base data for the script: their CIs do not carry the source tag in `comments`.
+- 3 retired computers still have no OS, on purpose: script 124 leaves retired CIs alone.
+- Which update set took the two choices was not read.
+- After both runs all 16 checks of the builder were clean, with no queued flows.

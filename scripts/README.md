@@ -179,7 +179,7 @@ Fixes for base data (rows without the source tag), rules in `reference/tables/CM
 | Script | Group | Notes |
 |---|---|---|
 | `123-base-cpu-ram.server.js` | Build (base data) | Fill-only CPU and RAM fields on servers and install hosts, deterministic profiles by class, CPU maker and make. Log prefix `BDCPU`. |
-| `124-base-os-by-make.server.js` | Build (base data) | Fills a blank OS by class and make; corrects real Macs showing Windows; reports wrong-manufacturer rows. The OS phase of 50 without deletes. Log prefix `BDOS`. |
+| `124-base-os-by-make.server.js` | Build (base data) | Fills a blank OS by class and make; corrects real Macs showing Windows; reports wrong-manufacturer rows. With `ADD_CHOICES = true` it first adds the OS choices those rows need (a new Brazil instance lacks them). The OS phase of 50 without deletes. Log prefix `BDOS`. |
 | `125-base-host-env-owner.server.js` | Build (base data) | Fill-only `environment` (name rule) and `assigned_to` (asset, owner, server owner, next free user) on install hosts. Log prefix `BDHOST`. |
 | `126-lease-contract.server.js` | Build | One fresh Lease contract as a draft over chosen assets (settings: contract number, tags, day offsets); activation and lease expiration are UI steps. |
 | `127-stock-top-up.server.js` | Build (fallback) | One `ITD-HW-` asset of a model, In stock / Available, in a stockroom with no available unit, so a catalog order can be sourced by Consume or Transfer. Idempotent per `TOP_UP_KEY`; skips when the stockroom has stock. Log prefix `STOCKTOPUP`. Declares `real-flow: initial-values install_status,substatus on insert`: it sets the new asset's state as on the asset form and updates nothing. |
