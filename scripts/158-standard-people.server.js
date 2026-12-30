@@ -30,7 +30,7 @@
 
 var DRY_RUN = true;
 var BUILD_VERSION = 'std-2026.12.30.1';
-var PEOPLE = 'active=true^web_service_access_onlyISEMPTY^ORweb_service_access_only=false^internal_integration_userISEMPTY^ORinternal_integration_user=false^user_nameNOT LIKEsvc^user_nameNOT LIKEadmin^user_nameNOT LIKEagent-^user_nameNOT LIKE@';
+var PEOPLE = 'active=true^web_service_access_onlyISEMPTY^ORweb_service_access_only=false^internal_integration_userISEMPTY^ORinternal_integration_user=false^user_nameNOT LIKEsvc^user_nameNOT LIKEadmin^user_nameNOT LIKEagent-^user_nameNOT LIKE@^emailISNOTEMPTY'; // no email: a job or service account (rlwbz1 has six that no other term catches)
 var HOME = '815 E Street, San Diego,CA';
 var HUB = '615 North Bush Street, Santa Ana,CA';
 var DEPARTMENTS = [
@@ -112,6 +112,13 @@ var LAST = ['Okonkwo', 'Lindqvist', 'Ferreira', 'Hargrove', 'Tanaka', 'Whitlock'
     }
     return labels[id];
   }
+  // A reference to a record that was removed shows as blank on the form, so it counts as blank here.
+  var there_ = {};
+  function alive(table, id) {
+    if (!id) return '';
+    if (there_[id] === undefined) there_[id] = new GlideRecord(table).get(id);
+    return there_[id] ? id : '';
+  }
   function byName(table, name) {
     var g = new GlideRecord(table);
     g.addQuery('name', name);
@@ -163,8 +170,8 @@ var LAST = ['Okonkwo', 'Lindqvist', 'Ferreira', 'Hargrove', 'Tanaka', 'Whitlock'
   // ---- everyone who counts as a person ----
   var people = [], byUser = {}, inDept = {};
   function keep(g) {
-    var p = { id: g.getUniqueValue(), user: g.getValue('user_name'), dept: g.getValue('department') || '', loc: g.getValue('location') || '',
-      mgr: g.getValue('manager') || '', mark: (g.getValue('employee_number') || '').indexOf(MARK) === 0 };
+    var p = { id: g.getUniqueValue(), user: g.getValue('user_name'), dept: alive('cmn_department', g.getValue('department')), loc: alive('cmn_location', g.getValue('location')),
+      mgr: alive('sys_user', g.getValue('manager')), mark: (g.getValue('employee_number') || '').indexOf(MARK) === 0 };
     people.push(p);
     byUser[p.user] = p;
     return p;
@@ -191,7 +198,7 @@ var LAST = ['Okonkwo', 'Lindqvist', 'Ferreira', 'Hargrove', 'Tanaka', 'Whitlock'
     c.query();
     while (c.next()) {
       copies++;
-      var id = c.getUniqueValue(), hit = { id: id, head: c.getValue('dept_head') || '', people: inDept[id] || 0 };
+      var id = c.getUniqueValue(), hit = { id: id, head: alive('sys_user', c.getValue('dept_head')), people: inDept[id] || 0 };
       deptName[id] = d.name;
       labels[id] = d.name;
       if (!best || (hit.head && !best.head) || (!!hit.head === !!best.head && hit.people > best.people)) best = hit;
@@ -307,7 +314,7 @@ var LAST = ['Okonkwo', 'Lindqvist', 'Ferreira', 'Hargrove', 'Tanaka', 'Whitlock'
 
   var runner = new GlideRecord('sys_user');
   if (runner.get(gs.getUserID()) && !byUser[runner.getValue('user_name')]) {
-    var runnerName = runner.getValue('user_name'), runnerPlace = runner.getValue('location') || '';
+    var runnerName = runner.getValue('user_name'), runnerPlace = alive('cmn_location', runner.getValue('location'));
     if (!runnerPlace) {
       if (update('sys_user', runner.getUniqueValue(), { location: place[HOME] }, runnerName)) log(verb(false) + runnerName + ' (you): location blank -> "' + HOME + '"');
     } else if (runnerPlace !== place[HOME]) report('you are signed in as ' + runnerName + ', located at ' + text(label('cmn_location', runnerPlace, 'name')) +

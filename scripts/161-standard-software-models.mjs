@@ -30,14 +30,14 @@ const TAG = sourceTag(BUILD_VERSION);
 const ONLY = process.env.ONLY?.toLowerCase();
 const DRIVER = path.resolve(path.dirname(fileURLToPath(import.meta.url)), 'ui/sam-create-software-model-ui.mjs');
 
-// publisher: how its name starts in the content library. products: names to try, the preferred one first (names differ between library versions).
+// publisher: how its name starts in the content library (Slack moved to salesforce.com in newer libraries). products: names to try, the preferred one first (names differ between library versions).
 const PRODUCTS = [
-  { key: 'acrobat', label: 'Adobe Acrobat', publisher: 'Adobe', products: ['Acrobat'] },
-  { key: 'creativecloud', label: 'Adobe Creative Cloud', publisher: 'Adobe', products: ['Creative Cloud'] },
-  { key: 'zoom', label: 'Zoom Workplace', publisher: 'Zoom', products: ['Zoom Workplace', 'zoom.us'] },
-  { key: 'slack', label: 'Slack', publisher: 'Slack', products: ['Slack'] },
-  { key: 'box', label: 'Box', publisher: 'Box', products: ['Box'] },
-  { key: 'alteryx', label: 'Alteryx Designer', publisher: 'Alteryx', products: ['Alteryx Designer', 'Designer'] },
+  { key: 'acrobat', label: 'Adobe Acrobat', publisher: ['Adobe'], products: ['Acrobat'] },
+  { key: 'creativecloud', label: 'Adobe Creative Cloud', publisher: ['Adobe'], products: ['Creative Cloud'] },
+  { key: 'zoom', label: 'Zoom Workplace', publisher: ['Zoom'], products: ['Zoom Workplace', 'zoom.us'] },
+  { key: 'slack', label: 'Slack', publisher: ['Slack', 'salesforce'], products: ['Slack'] },
+  { key: 'box', label: 'Box', publisher: ['Box'], products: ['Box'] },
+  { key: 'alteryx', label: 'Alteryx Designer', publisher: ['Alteryx'], products: ['Alteryx Designer', 'Designer'] },
 ];
 
 const report = (m) => console.log(`REPORT  ${m}`);
@@ -45,9 +45,10 @@ const fail = (m) => { counts.failed++; console.log(`FAIL    ${m}`); };
 const models = (product) => query('cmdb_software_product_model', `product=${product}`, ['sys_id', 'display_name'], 20);
 
 async function findProduct(p) {
-  const rows = await query('samp_sw_product', `publisher.nameSTARTSWITH${p.publisher}^prod_nameIN${p.products.join(',')}`,
+  const rows = await query('samp_sw_product', `${p.publisher.map((n) => `publisher.nameSTARTSWITH${n}`).join('^OR')}^prod_nameIN${p.products.join(',')}`,
     ['sys_id', 'prod_name', 'publisher.name', 'publisher.manufacturer'], 20);
-  return p.products.map((name) => rows.find((r) => r.prod_name === name)).find(Boolean);
+  // The same product can be listed under two publisher records ("Box" and "Box, Inc." on rlwbz1): take the one linked to a company.
+  return p.products.map((name) => rows.find((r) => r.prod_name === name && r['publisher.manufacturer']) ?? rows.find((r) => r.prod_name === name)).find(Boolean);
 }
 
 async function company(name, linked) {
