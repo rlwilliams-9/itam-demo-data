@@ -5,14 +5,14 @@
 // (build 26100); ESX 8.0 U3 is still shipped, 9.x exists (naming unverified, so ESX hosts are left at ESX 8.0.3); Ubuntu 26.04 LTS was released 2026-04-23.
 // Choices added (only the families the demo devices use): macOS Golden Gate 27, macOS Tahoe 26, macOS Sequoia 15, macOS Sonoma 14,
 // Windows 11 Pro, Windows 10 Enterprise (support ended 2025-10-14, realistic for a lagging fleet), Windows Server 2025 / 2022 / 2019.
-// "Windows 11 Enterprise" already exists. Existing choices are untouched.
+// "Windows 11 Enterprise" exists on rlwap4 but not on a new Brazil instance (rlwbz1, rlwhtm, 2026-12-30), so it is added too. Existing choices are untouched.
 // Values on demo CIs (asset tag ITD-HW-*, only where script 50 wrote them): Apple -> about 70% Golden Gate 27.0, rest Tahoe 26.7 (a fleet lags);
 // Windows laptops -> about 70% 25H2 (10.0.26200), rest 24H2 (10.0.26100); PowerEdge servers -> Windows Server 2025 (10.0.26100).
 // The split is deterministic (last digits of the asset tag), so a re-run changes nothing. Legacy base-data Apple CIs and the Windows Server scenario hosts are not touched.
 // Background script via MCP SN-Execute-Background-Script. Output: syslog, messageSTARTSWITHSAMOSCH. DRY_RUN defaults to true.
 var DRY_RUN = true;
-var BUILD_VERSION = 'sam-2026.10.28.3';
-var CHOICES = ['macOS Golden Gate 27', 'macOS Tahoe 26', 'macOS Sequoia 15', 'macOS Sonoma 14', 'Windows 11 Pro', 'Windows 10 Enterprise', 'Windows Server 2025', 'Windows Server 2022', 'Windows Server 2019'];
+var BUILD_VERSION = 'sam-2026.12.30.1';
+var CHOICES = ['macOS Golden Gate 27', 'macOS Tahoe 26', 'macOS Sequoia 15', 'macOS Sonoma 14', 'Windows 11 Pro', 'Windows 10 Enterprise', 'Windows Server 2025', 'Windows Server 2022', 'Windows Server 2019', 'Windows 11 Enterprise'];
 var counts = { created: 0, updated: 0, skipped: 0, failed: 0 };
 function log(m) { gs.info('SAMOSCH ' + m); }
 
