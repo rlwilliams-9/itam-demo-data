@@ -16,7 +16,7 @@
 // Tag: Meta on the request item; vendor items have no free-text field and are found by Product ID (<model number>-VC).
 // Background script, global scope (Demo Builder, or the MCP SN-Execute-Background-Script tool). Output: syslog, messageSTARTSWITHSTDCAT.
 // DRY_RUN defaults to true: it only reads and logs. A live run needs the user's confirmation.
-// UNVERIFIED: written 2026-12-30; tested against an in-memory stand-in only, not run on an instance.
+// Run on rlwbz1 (Brazil patch 2) 2026-12-30, where all three records were in place. UNVERIFIED on an instance: creating them.
 
 var DRY_RUN = true;
 var BUILD_VERSION = 'std-2026.12.30.1';

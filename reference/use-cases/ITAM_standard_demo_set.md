@@ -1,6 +1,6 @@
 # ITAM: the standard demo set
 
-Instance release: Brazil patch 1 (rlwhtm) and patch 2 (rlwbz1), read 2026-12-30 | Plugin versions: on rlwbz1 sn_sam_workspace 12.0.2, sn_hamp 16.0.1, sn_itam_common 16.0.0; on rlwhtm sn_sam_workspace 12.0.2 | Verified: 2026-12-30 (reads only). **UNVERIFIED: scripts 157 to 161 have not run on an instance.**
+Instance release: Brazil patch 1 (rlwhtm) and patch 2 (rlwbz1), read 2026-12-30 | Plugin versions: on rlwbz1 sn_sam_workspace 12.0.2, sn_hamp 16.0.1, sn_itam_common 16.0.0; on rlwhtm sn_sam_workspace 12.0.2 | Verified: 2026-12-30 (loaded once on rlwbz1 through the ITAM Demo Builder; every part verified, Adobe Acrobat's model needed its tag written afterwards). **UNVERIFIED:** scripts 155 and 160 found everything in place there, so adding those records has not been seen on an instance.
 
 One list of people, places, hardware, partners and software that every demo story uses, so a story never stops on a missing value. Loading it adds what an instance lacks and changes what differs. The ITAM Demo Builder loads it with one button (step 2, "Load the standard set"); it can also be run script by script in the order below.
 

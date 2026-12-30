@@ -16,7 +16,7 @@
 // Tag: company notes. Carriers and locations have no free-text field, so they are found by name (source_tag_convention.md).
 // Background script, global scope (Demo Builder, or the MCP SN-Execute-Background-Script tool). Output: syslog, messageSTARTSWITHSTDPART.
 // DRY_RUN defaults to true: it only reads and logs. A live run needs the user's confirmation.
-// UNVERIFIED: written 2026-12-30; tested against an in-memory stand-in only, not run on an instance.
+// Run on rlwbz1 (Brazil patch 2) 2026-12-30.
 
 var DRY_RUN = true;
 var BUILD_VERSION = 'std-2026.12.30.1';
