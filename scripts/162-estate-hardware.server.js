@@ -29,7 +29,7 @@
 // Runs as: an admin on System Definition > Scripts - Background (global scope). ES5 only. Output: syslog, message STARTSWITH ESTALL, ESTLAP, ESTDESK or
 // ESTSTOCK (by PART, so that the log of one part is never read as the next one's): one line per group (not per asset), the plan "in short",
 // a verify line and a summary line.
-// UNVERIFIED: written 2026-12-30; tested against an in-memory stand-in only, not run on an instance.
+// Run on rlwbz1 (Brazil patch 2) 2026-12-30 with the default settings: 266 assets. UNVERIFIED: other sizes (in-memory stand-in only).
 
 var DRY_RUN = true;
 var PART = 'all';
