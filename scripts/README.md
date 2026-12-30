@@ -1,6 +1,6 @@
 # Scripts index
 
-Instance release: n/a (index of repo files, no instance read) | Plugin versions: n/a | Verified: 2026-12-02 (script header comments only)
+Instance release: n/a (index of repo files, no instance read) | Plugin versions: n/a | Verified: 2026-12-30 (script header comments only)
 
 Every script is in one of the groups below. Run order is by number prefix. Numbers are never reused, so a gap means the script moved to a subfolder (or was never written).
 
@@ -210,6 +210,11 @@ Fixes for base data (rows without the source tag), rules in `reference/tables/CM
 | `154-sam-enterprise-allocations.mjs` | Build | User allocations for the enterprise User Subscription entitlements (Creative Cloud, Sales Cloud, DocuSign, Slack, Box, Zoom), one form submit per user (`sam-allocate-user-license-ui.mjs`, about 17 s each). Users: owners of the devices with the product's installs, or US users by department; capped at the rights (users without a seat are logged). Needs the signed-in browser. |
 | `155-base-manufacturers.server.js` | Build (base data) | Finds or creates the five manufacturers script 01 looks up by exact name (Dell Inc., Apple, Lenovo, Hewlett-Packard, Cisco) and turns on Manufacturer and Vendor where they are off. For a new instance. Log prefix `BASEMFR`. `UNVERIFIED`: not run on an instance yet. |
 | `156-catalog-request-approval.server.js` | Build (base data, instance-wide) | Approver group, two approval rules and the property `glide.approval_engine.sc_request`, only where the instance has no approval workflow and only what is missing. Applies to every catalog request on the instance: a live run needs the user's confirmation. Log prefix `CATAPPR`. `UNVERIFIED`: not run on an instance yet. |
+| `157-standard-partners-places.server.js` | Build (standard set) | Trellwood Asset Recovery and Tidemark Leasing (made up; Vendor on, Manufacturer off), carriers UPS and FedEx, the three San Diego region addresses. Log prefix `STDPART`. `UNVERIFIED`: not run on an instance yet. See `reference/use-cases/ITAM_standard_demo_set.md`. |
+| `158-standard-people.server.js` | Build (standard set, base data) | The 17 named people, seven departments with heads and groups, blanks filled on other people, departments topped up to about 150 people, access for two people, the approver of requests over $1,000. Bulk update on base users: a live run needs the user's confirmation. Log prefix `STDPEOP`. `UNVERIFIED`: not run on an instance yet. |
+| `159-standard-stockrooms.server.js` | Build (standard set, base data) | Three stockrooms: address, manager, Auto-consume/transfer/purchase, inbound channels. Log prefix `STDROOM`. `UNVERIFIED`: not run on an instance yet. |
+| `160-standard-laptop-catalog.server.js` | Build (standard set) | Vendor catalog items for `PC14250` and `MBA13-M4` and the "Standard Laptop" request item (the records of 23 and 142, by the same natural keys); turns the plain "Standard Laptop" off. Log prefix `STDCAT`. `UNVERIFIED`: not run on an instance yet. |
+| `161-standard-software-models.mjs` | Build (standard set) | Software models for Acrobat, Creative Cloud, Zoom, Slack, Box and Alteryx through the record form, found by name (153 uses sys_ids of one instance). Needs the signed-in browser. `UNVERIFIED`: not run on an instance yet. |
 
 ## Shared helpers (`scripts/lib/`)
 

@@ -9,7 +9,7 @@
 
 import { DRY_RUN, counts, query, insert, update, confirmInstance, sourceTag, printSummary } from './lib/servicenow.mjs';
 
-const BUILD_VERSION = 'ham-2026.10.22.4';
+const BUILD_VERSION = 'ham-2026.12.30.1';
 const TABLE = 'cmdb_hardware_product_model';
 const TAG = sourceTag(BUILD_VERSION);
 const USEFUL_LIFE_MONTHS = 36; // cmdb_hardware_product_model.useful_life, in months
@@ -42,7 +42,20 @@ const MODELS = [
   { manufacturer: 'Cisco',            name: 'Catalyst 9610R Chassis',      model_number: 'C9610R',       category: 'Network Gear', short_description: 'Cisco Catalyst 9610 Series 10-slot modular core/aggregation chassis' },
   { manufacturer: 'Cisco',            name: 'CW9172I Wi-Fi 7 Access Point', model_number: 'CW9172I',     category: 'Network Gear', short_description: 'Cisco CW9172I Wi-Fi 7 tri-radio indoor access point' },
   { manufacturer: 'Cisco',            name: 'Secure Firewall 4215',        model_number: 'FPR4215-NGFW-K9', category: 'Network Gear', short_description: 'Cisco Secure Firewall 4215 next-generation firewall, 65 Gbps' },
+  // Added 2026-12-30 for the standard demo set: older models, so a refresh and a disposal start from a device that is really old.
+  { manufacturer: 'Dell Inc.',        name: 'Latitude 7430',               model_number: 'LAT-7430',     category: 'Computer',    short_description: 'Dell Latitude 7430 14-inch business laptop, 2022' },
+  { manufacturer: 'Dell Inc.',        name: 'OptiPlex 7090 Micro',         model_number: 'OPT-7090-MFF', category: 'Computer',    short_description: 'Dell OptiPlex 7090 Micro small form factor desktop, 2021' },
 ];
+
+// What differs from the plan, as "field old -> new" for the log. A row that only carries an older build stamp is left as it is: the stamp
+// records the build that last changed the row.
+const differences = (found, m, cat) => [
+  ['name', found.name, m.name],
+  ['short description', found.short_description, m.short_description],
+  ['category', found['cmdb_model_category.name'], m.category, found.cmdb_model_category !== cat],
+  ['useful life', found.useful_life, String(USEFUL_LIFE_MONTHS)],
+  ['source tag', 'old form', 'current form', found.description.startsWith(LEGACY_TAG_PREFIX)],
+].filter(([, was, want, differs]) => differs ?? was !== want).map(([field, was, want]) => `${field} "${was}" -> "${want}"`);
 
 const byName = async (table, names, extra = '') => {
   const rows = await query(table, `nameIN${[...new Set(names)].join(',')}${extra}`, ['sys_id', 'name']);
@@ -64,7 +77,8 @@ async function build() {
     }
 
     const [found] = await query(TABLE, `manufacturer=${mfr}^model_number=${m.model_number}`,
-      ['sys_id', 'name', 'short_description', 'description', 'cmdb_model_category', 'useful_life']);
+      ['sys_id', 'name', 'short_description', 'description', 'cmdb_model_category', 'cmdb_model_category.name', 'useful_life']);
+    const diff = found ? differences(found, m, cat) : [];
 
     const fields = {
       name: m.name,
@@ -84,8 +98,8 @@ async function build() {
     } else if (!found.description.startsWith('source:itam-demo-data') && !found.description.startsWith(LEGACY_TAG_PREFIX)) {
       counts.skipped++;
       console.log(`SKIP    ${label}: exists without the source tag (not demo data, left alone)`);
-    } else if (found.description !== TAG || found.name !== m.name || found.short_description !== m.short_description || found.cmdb_model_category !== cat || String(found.useful_life) !== String(USEFUL_LIFE_MONTHS)) {
-      console.log(`${DRY_RUN ? 'WOULD UPDATE' : 'UPDATE'}  ${label}`);
+    } else if (diff.length) {
+      console.log(`${DRY_RUN ? 'WOULD UPDATE' : 'UPDATE'}  ${label}: ${diff.join('; ')}`);
       if (!DRY_RUN) {
         try { await update(TABLE, found.sys_id, fields); counts.updated++; } catch (e) { counts.failed++; console.log(`FAIL    ${label}: ${e.message}`); }
       } else counts.updated++;
@@ -107,8 +121,8 @@ async function verify() {
   console.log(`\nVerify: ${rows.length} tagged rows on ${TABLE}, manifest expects ${MODELS.length}`);
   if (missing.length) console.log(`  missing: ${missing.join(', ')}`);
   if (extra.length) console.log(`  not in manifest: ${extra.join(', ')}`);
-  if (otherBuild) console.log(`  ${otherBuild} row(s) carry a different build stamp`);
-  if (!missing.length && !extra.length && !otherBuild) return DRY_RUN ? 'PASS (already built; nothing to do)' : 'PASS';
+  if (otherBuild) console.log(`  ${otherBuild} row(s) carry an earlier build stamp (nothing about them has changed since)`);
+  if (!missing.length && !extra.length) return DRY_RUN ? 'PASS (already built; nothing to do)' : 'PASS';
   return DRY_RUN ? `NOT YET BUILT (dry run; ${missing.length} missing, ${extra.length} extra)` : 'FAIL';
 }
 

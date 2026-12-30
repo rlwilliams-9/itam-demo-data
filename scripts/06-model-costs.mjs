@@ -12,7 +12,7 @@
 
 import { DRY_RUN, counts, query, update, confirmInstance, printSummary } from './lib/servicenow.mjs';
 
-const BUILD_VERSION = 'ham-2026.10.26.1';
+const BUILD_VERSION = 'ham-2026.12.30.1';
 const TABLE = 'cmdb_hardware_product_model';
 const TAG_FILTER = 'descriptionSTARTSWITHsource:itam-demo-data';
 const BENCHMARK_MULTIPLIER = 1.8;
@@ -42,6 +42,8 @@ const COSTS = [
   { manufacturer: 'Cisco',           model_number: 'C9610R',          cost: 30000 },
   { manufacturer: 'Cisco',           model_number: 'CW9172I',         cost: 1100 },
   { manufacturer: 'Cisco',           model_number: 'FPR4215-NGFW-K9', cost: 25000 },
+  { manufacturer: 'Dell Inc.',       model_number: 'LAT-7430',        cost: 1969 }, // launch price, 2022
+  { manufacturer: 'Dell Inc.',       model_number: 'OPT-7090-MFF',    cost: 750 },  // estimate
 ].map((c) => ({ ...c, benchmark: Math.round(c.cost * BENCHMARK_MULTIPLIER) }));
 
 const key = (m, n) => `${m}|${n}`;

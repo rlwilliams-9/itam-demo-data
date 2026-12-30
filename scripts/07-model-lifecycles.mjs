@@ -19,7 +19,7 @@
 
 import { DRY_RUN, counts, query, insert, update, confirmInstance, sourceTag, printSummary } from './lib/servicenow.mjs';
 
-const BUILD_VERSION = 'ham-2026.10.26.2';
+const BUILD_VERSION = 'ham-2026.12.30.1';
 const MODEL_TABLE = 'cmdb_hardware_product_model';
 const TABLE = 'cmdb_hardware_model_lifecycle';
 const LIB_TABLE = 'sn_hamp_lifecycle_definition';
@@ -63,6 +63,8 @@ const GA_DATES = [
   { manufacturer: 'Cisco',           model_number: 'C9610R',          rule: 'cisco',   ga: '2024-09-01', basis: 'estimate' },
   { manufacturer: 'Cisco',           model_number: 'CW9172I',         rule: 'cisco',   ga: '2024-06-01', basis: 'estimate' },
   { manufacturer: 'Cisco',           model_number: 'FPR4215-NGFW-K9', rule: 'cisco',   ga: '2024-04-01', basis: 'estimate' },
+  { manufacturer: 'Dell Inc.',       model_number: 'LAT-7430',        rule: 'pc',      ga: '2022-04-01', basis: 'web' },       // announced for spring 2022; the day is an estimate
+  { manufacturer: 'Dell Inc.',       model_number: 'OPT-7090-MFF',    rule: 'pc',      ga: '2021-05-11', basis: 'web' },       // announced May 2021; reseller and press pages, not Dell
 ];
 
 const key = (m, n) => `${m}|${n}`;
@@ -106,6 +108,7 @@ async function plan() {
 }
 
 const describe = (p) => `${TAG};basis:${p.basis}`;
+const basisOf = (description) => /;basis:(.*)$/s.exec(description)?.[1] ?? '';
 const FIELDS = ['sys_id', 'model', 'lifecycle_phase', 'start_date', 'risk', 'description', 'lifecycle_type'];
 
 async function build(rows, problems) {
@@ -128,10 +131,13 @@ async function build(rows, problems) {
     } else if (!found.description.startsWith('source:itam-demo-data')) {
       counts.skipped++;
       console.log(`SKIP    ${label}: an Internal row exists without the source tag (not demo data, left alone)`);
-    } else if (found.start_date !== p.start_date || found.risk !== p.risk || found.description !== describe(p)) {
-      console.log(`${DRY_RUN ? 'WOULD UPDATE' : 'UPDATE'}  ${label}`);
+    } else if (found.start_date !== p.start_date || found.risk !== p.risk || basisOf(found.description) !== p.basis) {
+      // An older build stamp alone is no reason to write: the stamp records the build that last changed the row.
+      console.log(`${DRY_RUN ? 'WOULD UPDATE' : 'UPDATE'}  ${label}: was ${found.start_date || 'no date'}, risk ${found.risk || 'none'} (${basisOf(found.description) || 'no basis'})`);
       if (!DRY_RUN) {
-        try { await update(TABLE, found.sys_id, fields); counts.updated++; } catch (e) { counts.failed++; console.log(`FAIL    ${label}: ${e.message}`); }
+        // `active` is left out: these rows are found whether or not they are active, and the Demo Builder's bridge refuses that field.
+        const { active, ...changes } = fields;
+        try { await update(TABLE, found.sys_id, changes); counts.updated++; } catch (e) { counts.failed++; console.log(`FAIL    ${label}: ${e.message}`); }
       } else counts.updated++;
     } else {
       counts.skipped++;

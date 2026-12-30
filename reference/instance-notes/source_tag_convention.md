@@ -55,6 +55,13 @@ If a dedicated field is wanted later, change this doc and the scripts together; 
 | `core_company` | `notes` | Script 155 (written 2026-12-29, not run yet). Only companies the script creates are tagged; an existing company that only gets its Manufacturer or Vendor flag turned on is base data and gets no tag. Natural key: name |
 | `sys_user_group`, `sysrule_approvals`, `sys_properties` | `description` | Script 156 (written 2026-12-29, not run yet). Value is the tag plus `;purpose:<why>`. Natural keys: group name; rule name + table; property name |
 | `sys_user_grmember` | none | No free-text field. Found through the tagged group (script 156) |
+| `sys_user` (standard set) | none (`employee_number` prefix `ITD-P-`) | Script 158 (written 2026-12-30, not run yet). People it adds carry an employee number starting `ITD-P-`. Base people it changes get no marker: every change is a syslog line with the old value (`STDPEOP CHANGED ...`). Natural key: `user_name` |
+| `cmn_department` | `description` | Script 158 (not run yet), only on a department it adds; its groups use `sys_user_group.description`. Natural key: name |
+| `sys_user_has_role` | none | Script 158 (not run yet): two people, listed in the script. Natural key: user + role |
+| `cmn_location`, `sn_itam_common_shipping_carrier` | none | Script 157 (not run yet; carriers also script 22). Natural key: name |
+| `alm_stockroom` | `description` | Script 159 (not run yet), only on a stockroom it adds. Natural key: name |
+| `sn_itam_common_m2m_stockroom_channel` | none | Scripts 26 and 159. Natural key: base stockroom + channel stockroom + inbound |
+| `pc_vendor_cat_item` | none (`product_id` ends `-VC`) | Scripts 23 and 160. Natural key: model + vendor |
 | Other tables | not decided | Add a row here, after reading the table, before the first script that writes it |
 
 A script must not write a table that is not in this table.
