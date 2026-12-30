@@ -1,6 +1,6 @@
 # ITAM: the standard demo set
 
-Instance release: Brazil patch 1 (field names, stockrooms, departments and content-library products read on rlwhtm, 2026-12-30) | Plugin versions: sn_sam_workspace 12.0.2 on rlwhtm, none on rlwbz1; others not read | Verified: 2026-12-30 (reads only). **UNVERIFIED: scripts 157 to 161 have not run on an instance.**
+Instance release: Brazil patch 1 (rlwhtm) and patch 2 (rlwbz1), read 2026-12-30 | Plugin versions: on rlwbz1 sn_sam_workspace 12.0.2, sn_hamp 16.0.1, sn_itam_common 16.0.0; on rlwhtm sn_sam_workspace 12.0.2 | Verified: 2026-12-30 (reads only). **UNVERIFIED: scripts 157 to 161 have not run on an instance.**
 
 One list of people, places, hardware, partners and software that every demo story uses, so a story never stops on a missing value. Loading it adds what an instance lacks and changes what differs. The ITAM Demo Builder loads it with one button (step 2, "Load the standard set"); it can also be run script by script in the order below.
 
@@ -57,4 +57,6 @@ Headcounts: Sales 45, Customer Support 39, Development 34, IT 18, Finance 6, HR 
 3. **A changed stockroom address moves its assets' location** (business rule "Update asset location on location change" on `alm_stockroom`).
 4. **Groups are never emptied.** People who left a department, and other approvers of requests over $1,000, are reported, not removed.
 5. **Software models only.** Licences, installs and usage come with the software stories (scripts 151, 152, 154). Creative Cloud is licensed per user, so a story that sizes rights from install counts (Per Device) cannot use it; that story stays on Photoshop.
-6. **Product names differ between content-library versions:** `zoom.us` on rlwhtm, `Zoom Workplace` on rlwap4. rlwhtm has no Alteryx product. Script 161 tries both names and reports what is missing.
+6. **Product and publisher names differ between content-library versions:** `zoom.us` on rlwhtm, `Zoom Workplace` on rlwap4 and rlwbz1; Slack is under `Slack Technologies` on rlwhtm and `salesforce.com` on rlwbz1; rlwbz1 lists Box twice (`Box`, linked to a company, and `Box, Inc.`, not linked). rlwhtm has no Alteryx product. Script 161 tries the known names, prefers the linked publisher and reports what is missing.
+7. **Job accounts look like people.** On rlwbz1 six active accounts (`bm.scheduler`, `playbook.automation_runner` and others) have a first and last name, `identity_type` unclassified and no service flag. They have no email, so script 158 counts only users with one.
+8. **A new Brazil instance has few of the sample people.** rlwbz1 has 2 of the 17 (Abel Tuter, Fred Luddy); the rest are added. Several base users point to a location, department or manager that no longer exists, which script 158 treats as blank.
