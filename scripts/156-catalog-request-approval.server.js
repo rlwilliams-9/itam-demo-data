@@ -24,8 +24,8 @@
 // real-flow: rule-text sysrule_approvals.script
 
 var DRY_RUN = true;
-var BUILD_VERSION = 'base-2026.12.29.1';
-var APPROVERS = ['eric.schroeder', 'fred.luddy']; // first active one becomes the member; else the user running the script
+var BUILD_VERSION = 'base-2026.12.30.1';
+var APPROVERS = ['beth.anglin', 'fred.luddy']; // first active one becomes the member; else the user running the script
 
 (function () {
   var TAG = 'source:itam-demo-data;build:' + BUILD_VERSION;

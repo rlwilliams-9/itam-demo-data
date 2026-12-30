@@ -10,11 +10,12 @@ Status key: **Planned** = proposed, no script yet. **Scripted** = script exists,
 
 | Script | Build version | Status |
 |---|---|---|
-| `scripts/01-hardware-models.mjs` | `ham-2026.10.22.4` | Built (live run + verify PASS 2026-10-23; 14 created, 8 updated; re-run is a no-op) |
+| `scripts/01-hardware-models.mjs` | `ham-2026.12.30.1` | Built with 22 models (`ham-2026.10.22.4`, live run + verify PASS 2026-10-23; 14 created, 8 updated). **Scripted, not run:** the two older models added 2026-12-30, `LAT-7430` and `OPT-7090-MFF`. An older build stamp alone no longer counts as a difference |
 | `scripts/02-hardware-assets.mjs` | `ham-2026.10.27.4` | Built (live run + verify PASS 2026-10-27: 30 created (seq 41-70, In stock in Southern California Warehouse), 40 updated for the new stamp; re-run is a no-op) |
 | `scripts/03-hardware-cis.mjs` | `ham-2026.10.27.4` | Built (live run + verify PASS 2026-10-27: 70 CIs linked to 70 assets; the first run stopped on a transient HTTP 502 at seq 68 and the re-run finished it; re-run is a no-op) |
-| `scripts/06-model-costs.mjs` | `ham-2026.10.26.1` | Built (live run + verify PASS 2026-10-26; 22 updated; re-run is a no-op) |
-| `scripts/07-model-lifecycles.mjs` | `ham-2026.10.26.2` | Built (live run + verify PASS 2026-10-26; 66 created; re-run is a no-op) |
+| `scripts/06-model-costs.mjs` | `ham-2026.12.30.1` | Built for 22 models (`ham-2026.10.26.1`, live run + verify PASS 2026-10-26). **Scripted, not run:** costs of the two older models ($1,969 and $750) |
+| `scripts/07-model-lifecycles.mjs` | `ham-2026.12.30.1` | Built for 22 models (`ham-2026.10.26.2`, live run + verify PASS 2026-10-26; 66 created). **Scripted, not run:** 6 rows for the two older models |
+| `scripts/157` to `scripts/161` (standard demo set) | `std-2026.12.30.1` | Scripted, not run. What they load: `reference/use-cases/ITAM_standard_demo_set.md` |
 | `scripts/08-hardware-contracts.mjs` + `scripts/08-activate-contracts.server.js` | `ham-2026.10.26.3` | Built (REST script created the rows and sets the approver; the server-side script ran Submit For Review and the approval for 3 contracts on 2026-10-27, WAR-001 was done by hand in the UI on 2026-10-26; verify PASS 2026-10-27: 4 contracts all active, 4 rate cards, 22 + 22 link rows; rate card processing not started) |
 | `scripts/09-expired-contracts.mjs` + `scripts/09-expired-contracts.server.js` | `ham-2026.10.27.1` | Built (live run 2026-10-27 through the server-side script; REST could not set dates on an expired contract; verify PASS: 3 contracts expired with past dates, 3 rate cards, 15 + 15 link rows; rate card processing not started) |
 | `scripts/10-contract-expense-lines.server.js` + `scripts/10-contract-expense-lines.mjs` | `ham-2026.10.27.2` | Built (live run 2026-10-27 through the server-side script, REST verify PASS: 321 expense lines from the 7 contract rate cards, all on covered assets, TCO rolled up on all 30; the daily job "Process FM Costs" continues on schedule) |
@@ -109,8 +110,10 @@ Lookup key: manufacturer + model number. Manufacturer and category are resolved 
 | Cisco | Catalyst 9610R Chassis | C9610R | Network Gear |
 | Cisco | CW9172I Wi-Fi 7 Access Point | CW9172I | Network Gear |
 | Cisco | Secure Firewall 4215 | FPR4215-NGFW-K9 | Network Gear |
+| Dell Inc. | Latitude 7430 (2022; scripted 2026-12-30, not run) | LAT-7430 | Computer |
+| Dell Inc. | OptiPlex 7090 Micro (2021; scripted 2026-12-30, not run) | OPT-7090-MFF | Computer |
 
-All 22 models have `useful_life` = 36 (months). The 14 added in `.4` come from manufacturer pages checked 2026-10-22 (Dell Pro codes from dell.com listings; Apple identifiers and Cisco SKUs from apple.com and cisco.com), with the vendor identifier in the description. Model numbers are invented short codes, not vendor part numbers (Cisco SKUs and the Dell model codes are used as-is). All eight manufacturers already exist on rlwap4 as `core_company` rows with `manufacturer=true` (checked 2026-10-22). Existing models on rlwap4 are 2012-era base-system data; the script found no existing row for any of the eight before creating them.
+All models have `useful_life` = 36 (months). The 14 added in `.4` come from manufacturer pages checked 2026-10-22 (Dell Pro codes from dell.com listings; Apple identifiers and Cisco SKUs from apple.com and cisco.com), with the vendor identifier in the description. Model numbers are invented short codes, not vendor part numbers (Cisco SKUs and the Dell model codes are used as-is). All eight manufacturers already exist on rlwap4 as `core_company` rows with `manufacturer=true` (checked 2026-10-22). Existing models on rlwap4 are 2012-era base-system data; the script found no existing row for any of the eight before creating them.
 
 ### Assets and CIs (scripts 02, 03)
 
