@@ -18,7 +18,7 @@
 //   node scripts/161-standard-software-models.mjs                                             plan, writes nothing
 //   DRY_RUN=0 ITAM_TARGET_HOST=<host> [ONLY=<key>] node scripts/161-standard-software-models.mjs
 // Tag field and natural key: reference/instance-notes/source_tag_convention.md
-// UNVERIFIED: written 2026-12-30; the product names were read on rlwhtm (older library) and rlwap4, the script itself has not run.
+// UNVERIFIED: written 2026-12-30; the product names were read on rlwhtm (older library) and rlwap4, and the script ran on rlwbz1 (Brazil patch 2) 2026-12-30 (eight models). UNVERIFIED on an older library.
 
 import { spawnSync } from 'node:child_process';
 import path from 'node:path';

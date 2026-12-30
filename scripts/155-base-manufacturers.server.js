@@ -14,7 +14,7 @@
 // Natural key: company name. Idempotent. No deletes. ES5 only.
 // Background script, global scope (Demo Builder, or the MCP SN-Execute-Background-Script tool). Output: syslog, messageSTARTSWITHBASEMFR.
 // DRY_RUN defaults to true: it only reads and logs. It can change base companies, so a live run needs the user's confirmation.
-// UNVERIFIED: written 2026-12-29 from the hand fix on a Brazil patch 2 instance; this script itself has not run on an instance.
+// UNVERIFIED: written 2026-12-29 from the hand fix on a Brazil patch 2 instance; the script ran on rlwbz1 2026-12-30, where all five were in place. UNVERIFIED on an instance: adding one.
 
 var DRY_RUN = true;
 var BUILD_VERSION = 'base-2026.12.29.1';
