@@ -1,8 +1,8 @@
 # HAM: the stocked estate
 
-Instance release: Brazil patch 2 (rlwbz1), asset rules read 2026-12-30 | Plugin versions: sn_hamp 16.0.1, sn_itam_common 16.0.0 | Verified: 2026-12-30 (reads only). **UNVERIFIED: scripts 162 and 163 have not run on an instance.**
+Instance release: Brazil patch 2 (rlwbz1), asset rules read 2026-12-30 | Plugin versions: sn_hamp 16.0.1, sn_itam_common 16.0.0 | Verified: 2026-12-30, run on rlwbz1 with the default settings: 149 laptops and 62 desktops for 151 people and 55 computers in stock, as the dry run had said. `UNVERIFIED`: other sizes.
 
-Everyone in the company has a computer that fits their department, some of them due for replacement, and the two warehouses hold new, loaner, broken and retired stock. No requests, orders or other workflows. It is the simplest of the three ready-made demos of the ITAM Demo Builder, and the inventory the other stories start from.
+Everyone in the company has a computer that fits their department, some of them due for replacement, and the two warehouses hold new, loaner, broken and retired stock. No requests, orders or other workflows. It is the simplest of the three ready-made demos of the ITAM Demo Builder, and the inventory the other stories start from: [`HAM_working_estate.md`](HAM_working_estate.md) runs them on these computers.
 
 Load the standard demo set first ([`ITAM_standard_demo_set.md`](ITAM_standard_demo_set.md)): the scripts use its people, stockrooms and models and stop without them.
 
@@ -14,7 +14,7 @@ Load the standard demo set first ([`ITAM_standard_demo_set.md`](ITAM_standard_de
 | 2 | `163-estate-computer-records.server.js` | Names those configuration items `ITD-LT-`/`ITD-DT-<seq6>` and tags them | `ESTCI` |
 | 3 | `124-base-os-by-make.server.js` with `SCOPE='demo'`, `ADD_CHOICES=true` | Gives each new computer an operating system | `BDOS` |
 
-All three are idempotent. A dry run of 162 with `PART='all'` gives the whole plan in one line ("in short: ..."). Creating an asset takes about 0.7 seconds (rlwbz1, 2026-12-30), so three separate runs keep each one to a minute or two.
+All three are idempotent. A dry run of 162 with `PART='all'` gives the whole plan in one line ("in short: ..."). All 266 computers with their configuration items and operating systems took about 80 seconds (rlwbz1, 2026-12-30).
 
 Narrative for the ITAM Demo Builder planner: *"Give everyone a computer and fill the warehouses."* Recipe: `ham-stocked-estate`.
 
@@ -48,9 +48,9 @@ As on the asset form: model, serial number, cost, vendor, purchase date, warrant
 ## Traps
 
 1. **A blank Installed date makes an old laptop look new.** On insert the business rule "Set install date hardware & enterprise" fills in today for a device In use, and "Populate End of Useful Life" works out first used and end of useful life from it, once. A laptop bought in 2022 then ends its life in 2029. Script 162 sets Installed ten days after the purchase. Scripts 128 and 149 do not set it: their aged devices show an end of useful life three years after the build (read on rlwbz1, 2026-12-30).
-2. **"Eligible for refresh" stays off.** The weekly job looks at when the record was created, not at the purchase, so no new record qualifies. The refresh story has to set up its own candidate (`reference/instance-notes/rlwbz1_brazil_patch2_first_build.md`).
+2. **"Eligible for refresh" stays off.** The weekly job looks at when the record was created, not at the purchase, so no new record qualifies. The refresh story has the platform mark them first: script 165, [`HAM_working_estate.md`](HAM_working_estate.md#eligible-for-refresh).
 3. **People who already have a computer count.** One In use computer means no new laptop, two mean no desktop. The script reports who they are.
-4. **No Mac mini in the hub.** The transfer story moves a Mac mini it puts there itself; another one could be picked instead.
+4. **No Mac mini in the hub.** A transfer story described on its own moves a Mac mini it puts there itself; another one could be picked instead. The working estate moves an OptiPlex Micro 7020 that is there.
 5. **Standard requests use up stock.** The standard laptop request takes any available Dell Pro 14 in San Diego South Warehouse. Running the estate again puts nothing back: the unit still exists, it only moved to a person.
 6. **Moved assets keep their marker.** A laptop that a story reclaimed or retired is still "there" for a re-run, so it is not added again.
 

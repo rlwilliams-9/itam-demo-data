@@ -54,7 +54,7 @@ Own fields, mostly mobile device and MDM enrollment data plus refresh and risk f
 
 | Column Name | Label | Type | Reference Table | Mandatory | Description |
 |---|---|---|---|---|---|
-| `eligible_for_refresh` | Eligible for refresh | boolean | - | No | **Read-only.** Set by system logic, not by a build script directly. What sets it is `UNVERIFIED`. |
+| `eligible_for_refresh` | Eligible for refresh | boolean | - | No | **Read-only.** Set by the weekly job SAM - Calculate Asset Refresh Eligibility (`SAMRefreshEligibityCalculator`) where the record was created longer ago than the model's `useful_life` in months; never cleared (read on rlwbz1, 2026-12-30). Making it happen for new records: script 165, `reference/use-cases/HAM_working_estate.md`. |
 | `upgrade_eligible_date` | Upgrade eligible date | glide_date | - | No | Date the device becomes eligible for upgrade or refresh. Writable. |
 | `risk_score` | Failure risk score | string(40) | - | No | **Read-only.** Calculated failure risk. Calculation source `UNVERIFIED`. |
 | `service_contract` | Service contract | reference | `ast_contract` | No | Contract linked to the device. |
