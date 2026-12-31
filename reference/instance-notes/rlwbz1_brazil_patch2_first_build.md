@@ -142,7 +142,9 @@ Run to stage `complete`: one Mac mini (M4) from Southern California Warehouse to
 
 - The transfer line tasks (Ready for fulfillment, Prepare for shipment, Ship with tracking, Receive, Deliver) were closed by `transfer-order-ui.mjs close|ship` and needed no change.
 - Distribution channels that exist after the run: the central warehouse supplying the destination, plus the other rows the plan could create for the three other stockrooms. Eight planned rows name stockrooms this instance does not have and were skipped.
-- Consume on the classic Source Request page is `UNVERIFIED` (no driver); purchase through the hand-over is `UNVERIFIED`.
+- **Consume on the classic Source Request page** (2026-12-30): `ham-procurement-ui.mjs consume`, and `ham-sourcing-ui.mjs ... consume` hands over to it. Read on REQ0010009 (Standard Laptop, requester at 815 E Street): the page shows Local Stock 4, Transferable Stock 10 and Vendor Purchase 1. Consume adds one Local Order row and fills it by itself: San Diego South Warehouse, quantity 1, reserved for the requester. `UNVERIFIED`: Submit, and what follows it, has not been clicked by this driver. The server code (`ProcSourceRequestManager._processLocalOrders`) reserves a unit and makes a Consume Asset Task.
+- **Transfer for an employee's request on this page** (read 2026-12-30, not submitted): the destination is filled in (San Diego South Warehouse) and the one source offered is Southern California Warehouse, so no destination has to be passed here. On rlwap4 it was empty (`rlwap4_browser_validation.md`).
+- Purchase through the hand-over ran in section 10.
 
 ## 10. Laptop refresh recipe (`ham-laptop-refresh` 0.6.0) on this instance (2026-12-02)
 
