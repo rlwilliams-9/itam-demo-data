@@ -52,7 +52,7 @@ A `.server.js` file is a background script. It runs through the happy-platform M
 | `16-seed-transfer-orders.server.js` | Build | Seeds and requests transfer orders. Movement is then done through the UI (`scripts/ui/transfer-order-ui.mjs`). |
 | `archive/17-remove-direct-staged-data.server.js` | Cleanup / toggle | Removes rows written outside the real flow, with the user's confirmation. |
 | `18-disposal-order.server.js` | Build | One disposal order, left in Draft. |
-| `19-rma-request.server.js` | Build | One RMA request with three lines. |
+| `19-rma-request.server.js` | Build | One RMA request with three lines. Waits for the assessment task of each line; when the flow ran before the lines were there and made none, cancels it and starts it again with the platform's own functions (that restart is `UNVERIFIED`). |
 | `20-loaner-assets.server.js` | Build | Flags stocked assets as loaners (`TAGS` setting, default two Latitude 7450s; `DRY_RUN`, summary line). |
 | `21-reclamation-request.server.js` | Build | One reclamation request. |
 | `22-shipping-carriers.server.js` | Build | Reference data: carriers. |

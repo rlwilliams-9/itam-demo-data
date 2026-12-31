@@ -142,7 +142,7 @@ Run to stage `complete`: one Mac mini (M4) from Southern California Warehouse to
 
 - The transfer line tasks (Ready for fulfillment, Prepare for shipment, Ship with tracking, Receive, Deliver) were closed by `transfer-order-ui.mjs close|ship` and needed no change.
 - Distribution channels that exist after the run: the central warehouse supplying the destination, plus the other rows the plan could create for the three other stockrooms. Eight planned rows name stockrooms this instance does not have and were skipped.
-- **Consume on the classic Source Request page** (2026-12-30): `ham-procurement-ui.mjs consume`, and `ham-sourcing-ui.mjs ... consume` hands over to it. Read on REQ0010009 (Standard Laptop, requester at 815 E Street): the page shows Local Stock 4, Transferable Stock 10 and Vendor Purchase 1. Consume adds one Local Order row and fills it by itself: San Diego South Warehouse, quantity 1, reserved for the requester. `UNVERIFIED`: Submit, and what follows it, has not been clicked by this driver. The server code (`ProcSourceRequestManager._processLocalOrders`) reserves a unit and makes a Consume Asset Task.
+- **Consume on the classic Source Request page** (2026-12-30): `ham-procurement-ui.mjs consume`, and `ham-sourcing-ui.mjs ... consume` hands over to it. Read on REQ0010009 (Standard Laptop, requester at 815 E Street): the page shows Local Stock 4, Transferable Stock 10 and Vendor Purchase 1. Consume adds one Local Order row and fills it by itself: San Diego South Warehouse, quantity 1, reserved for the requester. Submit ran on 2026-12-31: the item was sourced, a Consume Asset Task (Confirm assigned asset) was made, and closing it set the item received.
 - **Transfer for an employee's request on this page** (read 2026-12-30, not submitted): the destination is filled in (San Diego South Warehouse) and the one source offered is Southern California Warehouse, so no destination has to be passed here. On rlwap4 it was empty (`rlwap4_browser_validation.md`).
 - Purchase through the hand-over ran in section 10.
 
@@ -184,3 +184,9 @@ Tagged (source tag in notes or description): the four companies, the 22 models w
 - 3 retired computers still have no OS, on purpose: script 124 leaves retired CIs alone.
 - Which update set took the two choices was not read.
 - After both runs all 16 checks of the builder were clean, with no queued flows.
+
+## Findings of the first Working estate run (2026-12-31)
+
+- **No pick task when the stockroom does not require one.** Both warehouses have Pick task required off. After Consume the request item went from received straight to `deployment`, with the task "Please deploy item to the user"; it never stopped at `awaiting_pick`.
+- **The platform chooses the loaner.** A loaner order whose preparation starts today gets an available loaner at once (`HampLoanerOrderAssetAllocations`, called when the order is inserted). The Prepare form then refused another asset ("Invalid update, Match not found"). A laptop returned minutes earlier can be handed out again.
+- **RMA request without tasks.** The Asset RMA Flow reads the request's lines once, right after the request is inserted. RMAO0001003 got no assessment task and its flow stayed Waiting, which fits a flow that ran before the line insert. The first request of the same run was fine. `scripts/19-rma-request.server.js` now checks for the tasks; its restart of the flow is `UNVERIFIED`.
