@@ -2,6 +2,8 @@
 // Attaches to the browser started by `transfer-order-ui.mjs serve` (sign-in and MFA stay with the person; no credentials here).
 //   (each <...number> may also be sys_id:<id>, which recipes use because record numbers can repeat)
 //   node scripts/ui/ham-procurement-ui.mjs source <SCTASK number>        Source Request page: Purchase, first vendor offered, Submit
+//   node scripts/ui/ham-procurement-ui.mjs consume <SCTASK number>       Source Request page: Consume (local stock), Submit; DRY_RUN=1
+//                                                                         stops before Submit
 //   node scripts/ui/ham-procurement-ui.mjs transfer <SCTASK number> [destination stockroom name]
 //                                                                         Source Request page: Transfer, first source offered, Submit
 //   node scripts/ui/ham-procurement-ui.mjs order <PO number>              Order button on the purchase order form
@@ -67,6 +69,37 @@ try {
     await f.locator('#submit_button').click();
     await page.waitForTimeout(12000);
     console.log(`sourced ${a[0]} by vendor purchase`);
+  } else if (cmd === 'consume') {
+    // Source Request page, Local Stock card: the page adds one Local Order row and fills it by itself (a stockroom serving the
+    // requester's location, quantity 1, reserved for the requester). Submit reserves a unit and makes a Confirm assigned asset task.
+    const form = await open(page, 'sc_task', a[0]);
+    const request = await form.evaluate(() => g_form.getValue('request') || g_form.getValue('parent'));
+    await form.getByRole('button', { name: 'Source Request' }).first().click();
+    const f = await sourcePage(page);
+    const card = f.getByRole('button', { name: 'Consume' }).first();
+    await card.waitFor({ timeout: 30000 });
+    if (await card.isDisabled()) throw new Error('no stock for consume: the Consume button on the Source Request page is disabled (Local Stock is 0). Top up the stockroom (script 127) and run again');
+    await card.click();
+    await f.getByText(/^\s*Local Order \(1\)\s*$/).first().waitFor({ timeout: 20000 });
+    const row = (await f.innerText('body')).split(/Local Order \(1\)/)[1]?.split('\n').map((l) => l.trim()).filter(Boolean).slice(4).join(' | ') ?? '';
+    console.log(`row (consume): ${row}`);
+    if (/Select source stockroom/.test(row)) throw new Error('the Source Request page did not choose a stockroom for Consume');
+    if (process.env.DRY_RUN === '1') console.log('DRY_RUN: stopped before Submit');
+    else {
+      await f.locator('#submit_button').click();
+      // Read with the page's own session until the platform says the item is sourced.
+      let sourced = false;
+      for (let i = 0; i < 30 && !sourced; i += 1) {
+        await page.waitForTimeout(2000);
+        sourced = await page.evaluate(async (req) => {
+          const ck = window.g_ck || [...document.querySelectorAll('iframe')].map((x) => { try { return x.contentWindow.g_ck; } catch { return null; } }).find(Boolean);
+          const r = await fetch(`/api/now/table/sc_req_item?sysparm_query=${encodeURIComponent(`request=${req}^sourced=true`)}&sysparm_fields=sys_id&sysparm_limit=1`, { headers: { Accept: 'application/json', 'X-UserToken': ck } });
+          return ((await r.json()).result ?? []).length > 0;
+        }, request).catch(() => false); // the page may be between two documents right after Submit
+      }
+      if (!sourced) throw new Error(`Submitted consume for ${a[0]}, but the requested item is not sourced after 60 s; read the page and the task`);
+      console.log(`sourced ${a[0]} from local stock`);
+    }
   } else if (cmd === 'transfer') {
     // Source Request page, Transfer card: the source dropdown lists only the inbound distribution channel of the destination
     // stockroom (sn_itam_common_m2m_stockroom_channel). The destination and the quantity are filled in by the page.
@@ -141,5 +174,5 @@ try {
     const tags = Array.from({ length: Number(count) }, (_, i) => `${tagPrefix}${String(Number(first) + i).padStart(6, '0')}`);
     console.log(`received ${po}`);
     console.log(`tags: ${tags.join(',')}`);
-  } else throw new Error('Usage: source <SCTASK> | order <PO> | receive <PO> <tag prefix> <serial prefix> <first seq> <count>');
+  } else throw new Error('Usage: source <SCTASK> | consume <SCTASK> | transfer <SCTASK> [destination] | order <PO> | receive <PO> <tag prefix> <serial prefix> <first seq> <count>');
 } finally { await browser.close(); }
